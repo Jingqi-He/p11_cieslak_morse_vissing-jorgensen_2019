@@ -4,11 +4,10 @@ FINM 32800 Project 11: replication and extension of Cieslak, Morse and
 Vissing-Jorgensen (2019), *Journal of Finance*, 74(5), 2201-2248.
 [Paper and published replication supplement](https://doi.org/10.1111/jofi.12818).
 
-The current implementation completes **Part A: FOMC Calendar and Data Validation**.
-It builds the shared calendar from official Fed records, reproduces Figure 2,
-updates the calendar through a committed cutoff, and independently checks every
-original-sample date against the authors' replication materials. This repository
-was scaffolded with the cookiecutter ChartBook template; `.cruft.json` records it.
+Part A builds the shared FOMC calendar from official Fed records, reproduces
+Figure 2 and validates the calendar against the authors' reference. Part C
+reproduces the original Table 2 and updates the analysis with WRDS data.
+The repository uses the ChartBook template recorded in `.cruft.json`.
 
 ## Run from a clean clone
 
@@ -18,14 +17,14 @@ Use Python **3.12** and a TeX Live/MacTeX installation providing `latexmk` and
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-part-a.txt
-doit
+python -m pip install -r requirements-table2.txt
 ```
 
 Windows: use `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
-The full build downloads public Fed pages, cleans and validates the data, creates
-exhibits, executes the walkthrough, compiles the report, builds the ChartBook site
-and runs tests. No API key or WRDS login is required for Part A.
+After preparing the Table 2 inputs below, run `doit` to build the calendar,
+Table 2 regressions, tests, the combined report and the ChartBook site. `doit part_a`
+builds the standalone calendar, notebook and Part A report without a WRDS login
+or the full author archive.
 
 Without LaTeX, the data/exhibit/test build is:
 
@@ -48,12 +47,53 @@ Principal outputs:
 | Explicitly excluded long-cycle dates | `_output/calendar_excluded_dates.csv` |
 | Validation result and captions | `_output/calendar_validation_summary.json`, `_output/calendar_captions.json` |
 | Executed walkthrough notebook | `_output/02_fomc_calendar.ipynb` |
-| Part A report | `_output/part_a_report.pdf` |
+| Combined LaTeX report | `_output/project_report.pdf` |
+| Table 2 replication and update | `_output/table2_msci.*`, `_output/table2_ftse.*` |
+| Table 2 post-2016 regressions | `_output/table2_ftse_later.*` |
+| Table 2 data checks | `_output/table2_source_comparison.csv`, `_output/table2_matched_source_regressions.csv`, `_output/table2_ftse_quote_gaps.csv` |
 | Local ChartBook site | `docs/index.html` |
 
 To view the site, run `python -m http.server 8000 --directory docs` and open
 <http://localhost:8000>. The build prepares a local site; GitHub Pages deployment
 is a separate team publishing step.
+
+## Table 2 inputs and runs
+
+For the original-sample check, download
+[`jofi12818-sup-0002-ReplicationCode.zip` from Wiley](https://onlinelibrary.wiley.com/doi/abs/10.1111/jofi.12818#support-information-section).
+Save it under `_data/raw/authors/replication.zip`. An extracted
+`_data/raw/authors/fomc_data_base.dta` also works. The task verifies the Stata
+file against the SHA-256 recorded by Part A. It reads `ret_DMxUS` and `ret_EM`
+in their original units and checks every reported coefficient, robust
+t-statistic, significance mark and observation count for 1994-2016.
+
+For the updated table, set `WRDS_USERNAME` in `.env` and configure PostgreSQL
+credentials for `wrds-pgdata.wharton.upenn.edu:9737`, database `wrds`. Use a
+standard `.pgpass` file, or `%APPDATA%/postgresql/pgpass.conf` on Windows. A
+previously generated local cache for the committed start and end dates can also
+be reused. The query takes `pi_` in USD for FTSE Developed ex US (`AWDVXU$`) and
+FTSE Emerging (`AWALEG$`) from `tr_ds_equities.wrds_ds_indexmerged`. Raw inputs
+and vendor series stay in `_data`.
+
+```bash
+doit table2_replication_check
+doit table2_wrds
+doit table2_source_comparison
+```
+
+Both analyses put returns on the full weekday grid before shifting one row
+forward. FTSE returns require quotes on consecutive weekdays. A missing weekday
+quote also makes the next weekday's one-day return unavailable. The update
+reports its last regression date after the shift and caps both markets at their
+common available endpoint. The WRDS task also estimates the same models on dates
+after the original sample. The source-comparison task reports same-date return
+correlations, absolute differences and quote gaps in the original sample. It
+also re-runs all four specifications on identical dates for MSCI, FTSE and the
+paired return difference, then supplies the comparison numbers for the report.
+
+Run `python src/pull_table2_wrds.py --refresh` to refresh the cached WRDS request.
+Run `doit table2_report` to compile the combined report or
+`doit build_chartbook_site` to rebuild the site with the aggregate Table 2 exhibits.
 
 ## Samples and configuration
 
@@ -236,7 +276,7 @@ Submit this contribution through a PR reviewed by a teammate, and review a
 teammate's PR, to preserve the rubric's individual-contribution evidence. The
 local implementation does not itself create, review or merge a GitHub PR.
 
-### Part B — Figure 1
+### Part B - Figure 1
 
 Place the [daily Fama/French 3 Factors CSV](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip)
 in `_data/raw/F-F_Research_Data_Factors_daily.csv` (or the corresponding

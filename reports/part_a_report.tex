@@ -12,7 +12,11 @@
 \begin{document}
 \begin{center}
 {\Large\bfseries Stock Returns over the FOMC Cycle}\par
+\ifdefined\IncludeTableTwo
+{\large FOMC Calendar and International Stock Returns}\par
+\else
 {\large Part A: Calendar Construction and Data Validation}\par
+\fi
 FINM 32800 Project 11 \quad | \quad Sample frozen through \AnalysisEndDate
 \end{center}
 
@@ -64,5 +68,27 @@ Through \AnalysisEndDate, the shared calendar contains \UpdatedWeekdays\ weekday
 \includegraphics[width=0.82\linewidth]{figure2_fomc_meeting_timing_updated.pdf}
 \caption{Updated timing distribution, 1994 through \AnalysisEndDate. The histogram contains \UpdatedMeetings\ completed scheduled policy meetings under the original one-day-bin and last-day conventions. Cancelled, unscheduled and future meetings are excluded; the final year can therefore contain fewer completed meetings than a full calendar year.}
 \end{figure}
+
+\ifdefined\IncludeTableTwo
+\clearpage
+\section*{4. International stock returns over the FOMC cycle}
+\begingroup
+\captionsetup{skip=4pt}
+\setlength{\intextsep}{8pt}
+\input{table2_source_comparison.tex}
+For Table 2, we regress the next weekday's USD-denominated simple returns for two non-U.S. equity indexes on indicators for the current day's FOMC cycle week. Weeks -1, 1, 3, and 5 form the baseline group. Since the two MSCI series used in the paper are not provided in our WRDS access, we use the corresponding FTSE indexes for developed markets excluding the U.S. and for emerging markets. The FTSE series span the original sample and extend through the latest observations in 2026.
+
+To see whether the choice of data source changes the original findings, we compare FTSE and MSCI daily returns from 1994 to 2016. The correlations are \TableTwoDevelopedCorrelation{} for developed markets excluding the U.S. and \TableTwoEmergingCorrelation{} for emerging markets. Then, we also run the same regressions on \TableTwoMatchedCount{} dates common to both sources, and In each market, estimating the week 0 effect and the pooled effect for weeks 2, 4, and 6. With both source, all four estimates are positive and significant at the 1\% level, and the largest difference between the two sources across these four estimates is \TableTwoLargestPooledGap{} basis points. Thus, the original sample conclusion still holds.
+
+The first table below uses our replication code and the authors' original data to check whether we can reproduce the published Table 2. The second uses the same code with the WRDS data through 2026. The third uses only the WRDS data after the paper's sample to see whether the pattern persisted.
+\input{table2_msci.tex}
+\clearpage
+\input{table2_ftse.tex}
+With the authors' data, our code reproduces the published Table 2, representing the correctness of our code. In the FTSE sample through \TableTwoFTSEEndMonth{}, \TableTwoFTSEFullPositive{} still positive and significant at the 5\% level, but \TableTwoFTSEFullSmaller{} smaller than in the \TableTwoFTSEOriginalYears{} FTSE sample. For example, the week 0 estimate falls from \TableTwoFTSEOriginalDeveloped{} to \TableTwoFTSEFullDeveloped{} basis points per day in developed markets outside the U.S., and from \TableTwoFTSEOriginalEmerging{} to \TableTwoFTSEFullEmerging{} in emerging markets.
+\clearpage
+\input{table2_ftse_later.tex}
+We also run the same regressions using only the FTSE data from \TableTwoFTSELateStartYear{} onward. \TableTwoFTSELateNegative{} negative in this period. The week 0 estimate for developed markets outside the U.S. is $\TableTwoFTSELateDeveloped$ basis points per day and is \TableTwoFTSELateDevelopedSignificance{} at the 5\% level. \TableTwoFTSELateOtherInsignificant{} insignificant at that level. The original positive pattern does not carry over to the later sample. The above comparisons show that the positive pattern disappears in the last decade even when we keep the data source and regression code fixed, which explains why the full-sample estimates are weaker. Possible reasons may include changes in market conditions or in how investors respond to Fed announcements.
+\endgroup
+\fi
 
 \end{document}
