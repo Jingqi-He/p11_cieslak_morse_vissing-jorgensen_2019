@@ -56,9 +56,10 @@ TABLE9_SAMPLES = {
     "1994_latest": (REPLICATION_START_DATE, None, "own"),
 }
 
-# Reported in the paper (February 2018 draft) for 1994-2016; Table 9 for
-# 1994-2008. Table 7 Panel B prints 280 even-week days for definition 2, but
-# its own row (630 total, 333 odd) implies 297; the implied value is checked.
+# Reported in the published paper (Journal of Finance, 2019) for 1994-2016;
+# Table IX for 1994-2008. (The 2018 working-paper draft prints 280 even-week
+# days for decline definition 2 in Table 7; the published table corrects it
+# to 297.)
 PAPER = {
     "n_days": 5997,
     "fig4a_q1_even_bps": 30.0,

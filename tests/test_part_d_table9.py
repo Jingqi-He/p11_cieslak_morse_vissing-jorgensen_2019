@@ -178,6 +178,27 @@ def test_build_table9_frame_sums_even_decline_days_only():
     assert f.loc[m, "x3"] == 0
 
 
+def test_first_sample_meetings_take_changes_from_earlier_meetings():
+    idx = pd.bdate_range("1993-01-01", "1994-12-30", name="date")
+    panel = pd.DataFrame({"xret": 0.0, "week_group": "even"}, index=idx)
+    for k in (1, 2, 3):
+        panel[f"decline_{k}"] = False
+    t = _target([("1993-01-01", 3.0), ("1993-11-16", 3.25), ("1994-02-04", 3.5)])
+    meetings = ["1993-09-23", "1993-11-16", "1993-12-21", "1994-02-04", "1994-03-22"]
+    f = t9.build_table9_frame(panel, t, meetings, start="1994-01-01", end="1994-12-31")
+    assert list(f.index) == list(pd.to_datetime(["1994-02-04", "1994-03-22"]))
+    assert f.index.name == "meeting"
+    # y for February 1994 is measured from December 1993; its lags come from
+    # the November and September 1993 meetings, so no sample row is lost.
+    assert f.loc["1994-02-04", ["y", "y_lag1", "y_lag2"]].tolist() == [0.25, 0.0, 0.25]
+    assert f[["y", "y_lag1", "y_lag2"]].notna().all().all()
+
+
+def test_table9_uses_the_published_newey_west_lags():
+    assert t9.HAC_LAGS == 7
+    assert t9.PAPER_TABLE9_N == 120
+
+
 def _regression_frame(n=300, seed=1):
     rng = np.random.default_rng(seed)
     f = pd.DataFrame(
@@ -224,5 +245,5 @@ def test_table9_outputs():
     assert set(tidy["term"]) == {"const", "y_lag1", "y_lag2", "x"}
     assert (
         tidy.loc[(tidy["column"] == 3) & (tidy["term"] == "x"), "paper_coef"].item()
-        == -1.275
+        == -1.313
     )

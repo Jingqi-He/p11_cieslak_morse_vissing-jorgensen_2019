@@ -71,7 +71,9 @@ def test_table9_sample_has_one_row_per_meeting(tmp_path, world):
     expected = sched[(sched >= "1994-01-01") & (sched <= "2008-12-31")]
     assert list(data["meeting"]) == list(expected)
     tidy = pd.read_csv(tmp_path / "table9_1994_2008.csv")
-    assert (tidy["nobs"] == len(expected) - 3).all()  # first meeting + two lags
+    # Every sample meeting is used: the first ones take their changes and lags
+    # from the meetings before 1994, as in the published Table IX.
+    assert (tidy["nobs"] == len(expected)).all()
     assert {"paper_coef", "paper_tstat"} <= set(tidy.columns)
 
 

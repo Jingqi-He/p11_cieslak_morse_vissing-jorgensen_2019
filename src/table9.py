@@ -1,6 +1,8 @@
-"""Table 9: predicting fed funds target changes with even-week returns after declines.
+"""Table IX: predicting fed funds target changes with even-week returns after declines.
 
-The paper's design (1994-2008, one observation per scheduled FOMC meeting)::
+This reproduces Table IX of the published version (Journal of Finance, 2019),
+which the course references. One observation per scheduled FOMC meeting in
+1994-2008::
 
     y_m = a + b1 * y_{m-1} + b2 * y_{m-2} + c * X_m + e_m
 
@@ -11,14 +13,17 @@ The paper's design (1994-2008, one observation per scheduled FOMC meeting)::
   one column per decline definition (``reversals.DECLINE_DEFINITIONS``).
 - The paper finds c < 0: high even-week returns after declines predict cuts.
 
-Choices that reproduce the paper's coefficients and t-statistics (checked
-against all three columns; see the Part D docs):
+Choices that reproduce the published coefficients and t-statistics (checked
+against all three columns; see the Part D README section):
 
+- The first meetings of the sample take ``y`` and its lags from the meetings
+  just before it (late 1993), so every one of the 120 meetings is used.
 - In the target-range period, the target is the upper limit of the range.
 - The look-back is ``m - 1 year < d < m``: the meeting day itself is excluded.
-- ``y`` uses only meetings inside the sample, so the first meeting has no
-  ``y`` and, with two lags, N = number of meetings - 3 (117 for 1994-2008).
-- Newey-West standard errors with 8 lags (one year of meetings).
+- Newey-West standard errors with 7 lags, as stated in the table note.
+
+The February 2018 working-paper draft prints a different Table 9 (N = 117,
+first three meetings dropped); this module follows the published version.
 """
 
 import numpy as np
@@ -26,24 +31,25 @@ import pandas as pd
 
 from reversals import DECLINE_DEFINITIONS
 
-HAC_LAGS = 8
+HAC_LAGS = 7  # "robust to heteroskedasticity and autocorrelation (up to seven lags)"
 # A meeting's decision can take effect up to three calendar days after the
 # announcement (``pull_fed_funds_target.align_changes_to_announcements``,
 # ``max_lag_days``), so the target must be observed that far past a meeting
 # before its post-meeting level is known.
 TARGET_SETTLE_DAYS = 3
 
+# Published Table IX (Journal of Finance 74(5), 2019, p. 2226).
 PAPER_TABLE9 = {
-    1: {"y_lag1": 0.379, "y_lag2": 0.308, "x": -0.731, "const": 0.021},
-    2: {"y_lag1": 0.331, "y_lag2": 0.307, "x": -1.005, "const": 0.022},
-    3: {"y_lag1": 0.315, "y_lag2": 0.325, "x": -1.275, "const": 0.021},
+    1: {"y_lag1": 0.390, "y_lag2": 0.316, "x": -0.806, "const": 0.0335},
+    2: {"y_lag1": 0.342, "y_lag2": 0.314, "x": -1.049, "const": 0.0317},
+    3: {"y_lag1": 0.326, "y_lag2": 0.332, "x": -1.313, "const": 0.0306},
 }
 PAPER_TABLE9_TSTATS = {
-    1: {"y_lag1": 3.22, "y_lag2": 2.14, "x": -1.33, "const": 0.54},
-    2: {"y_lag1": 2.88, "y_lag2": 2.19, "x": -2.32, "const": 0.84},
-    3: {"y_lag1": 2.73, "y_lag2": 2.40, "x": -3.10, "const": 0.86},
+    1: {"y_lag1": 3.45, "y_lag2": 2.17, "x": -1.50, "const": 0.85},
+    2: {"y_lag1": 3.07, "y_lag2": 2.22, "x": -2.44, "const": 1.17},
+    3: {"y_lag1": 2.92, "y_lag2": 2.44, "x": -3.20, "const": 1.19},
 }
-PAPER_TABLE9_N = 117
+PAPER_TABLE9_N = 120
 
 COLUMN_NAMES = {
     1: "(1) Decline: last week",
@@ -114,25 +120,30 @@ def past_year_sums(daily, meeting_dates, years=1, include_meeting_day=False):
 
 
 def build_table9_frame(panel, target, meeting_dates, start=None, end=None, years=1):
-    """Assemble the meeting-level data for Table 9.
+    """Assemble the meeting-level data for Table IX.
 
     ``panel`` needs ``xret``, ``week_group`` and ``decline_<k>`` columns
-    (``reversals.add_decline_flags``). Only meetings with
-    ``start <= m <= end`` are used. Returns ``meeting_target_changes`` plus
-    ``x1``, ``x2``, ``x3``.
+    (``reversals.add_decline_flags``). Rows are the meetings with
+    ``start <= m <= end``. ``y`` and its lags are computed over every meeting
+    in ``meeting_dates`` up to ``end``, so the first meetings of the sample
+    take their changes from the meetings before ``start``, as in the published
+    table. Pass meetings from before ``start`` for that to happen; without
+    them, the first three rows have no ``y`` or lags and drop out of the
+    regression. Returns ``meeting_target_changes`` plus ``x1``, ``x2``, ``x3``.
     """
     meetings = (
         pd.DatetimeIndex(pd.to_datetime(list(meeting_dates))).unique().sort_values()
     )
-    if start is not None:
-        meetings = meetings[meetings >= pd.Timestamp(start)]
     if end is not None:
         meetings = meetings[meetings <= pd.Timestamp(end)]
-    frame = meeting_target_changes(target, meetings)
+    changes = meeting_target_changes(target, meetings)
+    rows = meetings if start is None else meetings[meetings >= pd.Timestamp(start)]
+    frame = changes.loc[rows].copy()
+    frame.index.name = "meeting"
     even = panel["week_group"].eq("even")
     for k in DECLINE_DEFINITIONS:
         daily = panel["xret"].where(even & panel[f"decline_{k}"], 0.0)
-        frame[f"x{k}"] = past_year_sums(daily, meetings, years=years)
+        frame[f"x{k}"] = past_year_sums(daily, rows, years=years)
     return frame
 
 

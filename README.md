@@ -331,19 +331,29 @@ to t-1, with breakpoints set over all 1994-2016 days, and compares day-t returns
 in even and odd weeks (Panel A) and in each week separately (Panel B). The
 decomposition sums daily log market returns, as in Table 7 Panel B.
 
-Table 9 follows the paper. Each observation is one scheduled meeting in
-1994-2008. The target change since the previous meeting is regressed on two
-lags and on the past-year sum of even-week excess returns on days after a
-market decline. There is one column for each of three decline definitions:
+Table 9 follows Table IX of the published paper (Journal of Finance, 2019),
+the version the course references. Each observation is one of the 120
+scheduled meetings in 1994-2008. The target change since the previous meeting
+is regressed on two lags and on the past-year sum of even-week excess returns on
+days after a market decline. There is one column for each of three decline definitions:
 lowest-quintile return over the past week; past week and past month; past week,
 month and three months, with a month of 22 and three months of 65 weekdays.
 
-The paper does not state three choices. All three columns are reproduced by
-using the upper limit of the target range after 2008, excluding the meeting day
-from the look-back, and using Newey-West standard errors with 8 lags. The
-one-year look-back reaches into 1993. Labels for 1993 therefore come from Part
-A's `build_cycle_calendar`, and the build fails unless they equal the published
-calendar on every overlapping date.
+The table note gives Newey-West standard errors with up to 7 lags. The paper
+does not state three other choices; all three columns are reproduced by:
+
+- using the upper limit of the target range after 2008;
+- excluding the meeting day from the look-back;
+- taking the first 1994 meetings' changes and lags from the late-1993 meetings,
+  which gives N = 120.
+
+The one-year look-back also reaches into 1993. Labels for 1993 therefore come
+from Part A's `build_cycle_calendar`, and the build fails unless they equal the
+published calendar on every overlapping date.
+
+The February 2018 working-paper draft prints a different Table 9 (N = 117, with
+coefficients on the return sum of -0.731, -1.005 and -1.275). Part D follows
+the published table.
 
 FRED dates target changes by effective date. Each post-1994 change is re-dated
 to the announcement at most three days earlier. Scheduled meetings are searched
@@ -352,14 +362,12 @@ before conference calls and unscheduled meetings.
 Before publishing, the 1994-2016 replication must meet the predeclared
 `ACCEPTANCE` criteria in `src/build_part_d.py`:
 
-- 5,997 days and Table 9 N = 117, exactly;
+- 5,997 days and Table 9 N = 120, exactly;
 - Figure 4A lowest-quintile returns within 1 basis point;
 - the log decomposition within 0.02;
 - the Table 7 decline-day counts within 2 days.
 
-Table 7 prints 280 even-week days for the second definition, but its own row
-(630 days, 333 in odd weeks) implies 297, which is the value checked. The Table
-9 coefficients and t-statistics are reported in `part_d_paper_check.csv`
+The Table 9 coefficients and t-statistics are reported in `part_d_paper_check.csv`
 against bands of 0.05 and 0.25 but are not enforced, because they depend on the
 FRED vintage.
 
