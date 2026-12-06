@@ -110,10 +110,15 @@ def output_names():
     names = []
     for s in FIGURE4_SAMPLES:
         for stem in ("figure4a", "figure4b"):
-            names += [f"{stem}_{s}.{ext}" for ext in ("csv", "png", "pdf")]
+            names += [f"{stem}_{s}.{ext}" for ext in ("csv", "png", "pdf", "html")]
         names.append(f"reversal_decomposition_{s}.csv")
     for s in TABLE9_SAMPLES:
-        names += [f"table9_{s}.csv", f"table9_{s}.tex", f"table9_data_{s}.csv"]
+        names += [f"table9_{s}.{ext}" for ext in ("csv", "tex", "html")]
+        names.append(f"table9_data_{s}.csv")
+    names += [f"figure4a_regimes.{ext}" for ext in ("csv", "png", "pdf", "html")]
+    names += [f"part_d_regimes.{ext}" for ext in ("csv", "tex", "html")]
+    names += [f"table9_press_conference.{ext}" for ext in ("csv", "tex", "html")]
+    names.append("table9_data_press_conference.csv")
     names += [
         "part_d_paper_check.csv",
         "part_d_sample_windows.csv",
@@ -231,18 +236,106 @@ def _plot_lines(ax, tbl, group_col, title):
     ax.legend(fontsize=8)
 
 
-def plot_figure4(tbl_a, tbl_b, span, stem_a, stem_b, staging):
-    """Panel A (even vs odd) and Panel B (each even week; each odd week)."""
+# ---- Policy regimes for the update the course asks for ----------------------
+# The zero lower bound is read from the target itself: weekdays on which the
+# announcement-dated upper limit of the target range is 0.25% (2008-12-16 to
+# 2015-12-15 and 2020-03-16 to 2022-03-15). The other two are dated by events.
+ZLB_UPPER_LIMIT = 0.25
+PRESS_CONFERENCE_START = "2011-04-27"  # the Chair's first post-meeting press conference
+HIKING_CYCLE = ("2022-03-16", "2023-07-26")  # first and last hike of the 2022-2023 cycle
+REGIMES = {
+    "zlb": "Zero lower bound (target range 0-0.25%)",
+    "press_conference": f"Press-conference era (from {PRESS_CONFERENCE_START})",
+    "hiking_2022_2023": f"2022-2023 hiking cycle ({HIKING_CYCLE[0]} to {HIKING_CYCLE[1]})",
+}
+# Table IX is estimated for a regime only with enough meetings and target moves
+# to identify four coefficients with Newey-West errors.
+TABLE9_MIN_MEETINGS = 30
+TABLE9_MIN_CHANGES = 5
+
+
+# Sample descriptions used in figure and table captions on the ChartBook site.
+SAMPLE_NOTES = {
+    "1994_2016": "Replication of the published figure (1994-2016).",
+    "1994_latest": "Update: the paper's procedure on 1994 to the latest data, "
+    "with quintile cutoffs re-estimated on that sample.",
+    "2017_latest": "Out-of-sample test: days after the paper's sample, sorted with the "
+    "1994-2016 quintile cutoffs held fixed.",
+    "1994_2008": "Replication of the published Table IX (1994-2008).",
+}
+
+
+def html_page(title, body):
+    """Standalone page in the same style as Part A's ChartBook exhibits."""
+    import html
+
+    return (
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        f"<title>{html.escape(title)}</title>"
+        "<style>body{max-width:1000px;margin:40px auto;padding:0 24px;font:17px/1.6 system-ui;"
+        "color:#192d42}h1{font-size:25px}img{width:100%;height:auto}"
+        "figcaption,p.note{color:#425569;border-top:1px solid #dce3e9;padding-top:16px}"
+        "table{border-collapse:collapse;margin:16px 0}th,td{padding:4px 12px;text-align:right}"
+        "th:first-child,td:first-child{text-align:left}thead th{border-bottom:1px solid #192d42}"
+        "</style>"
+        f"<h1>{html.escape(title)}</h1>{body}</html>"
+    )
+
+
+def figure_html(fig, title, caption):
+    """Embed a Matplotlib figure as a PNG with its caption."""
+    import base64
+    import html
+    from io import BytesIO
+
+    png = BytesIO()
+    fig.savefig(png, format="png", dpi=160, bbox_inches="tight")
+    encoded = base64.b64encode(png.getvalue()).decode()
+    body = (
+        f'<figure><img alt="{html.escape(title)}" src="data:image/png;base64,{encoded}">'
+        f"<figcaption>{html.escape(caption)}</figcaption></figure>"
+    )
+    return html_page(title, body)
+
+
+def figure4_captions(tbl_a, sample_days, span, name):
+    """Factual captions for Panels A and B from the plotted table."""
+    q1 = tbl_a[tbl_a["quintile"] == 1].set_index("week_group")["mean"] * 1e4
+    common = (
+        f"{SAMPLE_NOTES[name]} {sample_days:,} weekdays from {span} are sorted into "
+        "quintiles of the excess return over days t-5 to t-1, without conditioning on "
+        "FOMC cycle time. Each point is a quintile's average day-t excess return against "
+        "its average past-week return; bars are 95% normal-approximation confidence "
+        "intervals. Days are on the weekday grid with holidays as zero-return days."
+    )
+    caption_a = (
+        f"{common} After the lowest-quintile weeks, day-t returns average "
+        f"{q1.get('even', float('nan')):.1f} bps on even-week days and "
+        f"{q1.get('odd', float('nan')):.1f} bps on odd-week days."
+    )
+    caption_b = f"{common} Left: each even week (0, 2, 4, 6); right: each odd week (-1, 1, 3, 5)."
+    return caption_a, caption_b
+
+
+def plot_figure4(tbl_a, tbl_b, span, stem_a, stem_b, staging, captions=None):
+    """Panel A (even vs odd) and Panel B (each even week; each odd week).
+
+    Writes PNG and PDF files and, when ``captions`` is given, an HTML page per
+    panel for the ChartBook site.
+    """
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    _plot_lines(ax, tbl_a, "week_group", f"Figure 4A: even vs odd weeks, {span}")
+    title_a = f"Figure 4A: even vs odd weeks, {span}"
+    _plot_lines(ax, tbl_a, "week_group", title_a)
     fig.tight_layout()
     for ext in ("png", "pdf"):
         fig.savefig(staging / f"{stem_a}.{ext}", dpi=150)
+    if captions is not None:
+        (staging / f"{stem_a}.html").write_text(figure_html(fig, title_a, captions[0]))
     plt.close(fig)
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
@@ -253,6 +346,192 @@ def plot_figure4(tbl_a, tbl_b, span, stem_a, stem_b, staging):
     fig.tight_layout()
     for ext in ("png", "pdf"):
         fig.savefig(staging / f"{stem_b}.{ext}", dpi=150)
+    if captions is not None:
+        title_b = f"Figure 4B: each FOMC cycle week, {span}"
+        (staging / f"{stem_b}.html").write_text(figure_html(fig, title_b, captions[1]))
+    plt.close(fig)
+
+
+def regime_masks(days, target_upper):
+    """Boolean Series over ``days`` for each regime in ``REGIMES``.
+
+    The zero-lower-bound mask uses the announcement-dated upper limit of the
+    target range. Days after the target's last observation are never
+    classified as zero lower bound.
+    """
+    days = pd.DatetimeIndex(days)
+    target_upper = target_upper.dropna().sort_index()
+    if target_upper.empty:
+        level = pd.Series(np.nan, index=days)
+    else:
+        target_upper.index = pd.DatetimeIndex(target_upper.index)
+        level = target_upper.reindex(days, method="ffill")
+        level[days > target_upper.index.max()] = np.nan
+    return {
+        "zlb": pd.Series((level <= ZLB_UPPER_LIMIT + 1e-9).to_numpy(), index=days),
+        "press_conference": pd.Series(days >= pd.Timestamp(PRESS_CONFERENCE_START), index=days),
+        "hiking_2022_2023": pd.Series(
+            (days >= pd.Timestamp(HIKING_CYCLE[0])) & (days <= pd.Timestamp(HIKING_CYCLE[1])),
+            index=days,
+        ),
+    }
+
+
+def mask_periods(mask):
+    """Contiguous runs of True in a daily mask, as "YYYY-MM-DD to YYYY-MM-DD"."""
+    on = mask.astype(bool)
+    starts = on & ~on.shift(1, fill_value=False)
+    ends = on & ~on.shift(-1, fill_value=False)
+    pairs = zip(on.index[starts.to_numpy()], on.index[ends.to_numpy()])
+    return "; ".join(f"{a:%Y-%m-%d} to {b:%Y-%m-%d}" for a, b in pairs)
+
+
+def regime_tables(panel, masks, week_bp, decline_bp, aligned, scheduled, last_day):
+    """Figure 4A by regime, the regime summary, and Table IX where it can be estimated.
+
+    All regimes sort with the fixed 1994-2016 cutoffs, so a "decline" means the
+    same thing in every period.
+    """
+    flagged = rv.add_decline_flags(panel, decline_bp)
+    changes = t9.meeting_target_changes(aligned, scheduled)
+    figure_rows, summary_rows, table9 = [], [], None
+    baseline = {"1994_2016": rv.sample(panel, REPLICATION_START_DATE, REPLICATION_END_DATE)}
+    for name, days in {**baseline, **{k: panel[m.reindex(panel.index, fill_value=False)] for k, m in masks.items()}}.items():
+        if rv.sortable_days(days).empty:
+            continue
+        tbl, _ = rv.figure4_panel_a(days, breakpoints=week_bp)
+        figure_rows.append(tbl.assign(regime=name))
+    for name, label in REGIMES.items():
+        mask = masks[name].reindex(panel.index, fill_value=False)
+        days = panel[mask]
+        sortable = rv.sortable_days(days)
+        q1 = sortable[rv.assign_quantile(sortable["past_xret"], week_bp).eq(1)]
+        all_days, low = rv.even_minus_odd(sortable), rv.even_minus_odd(q1)
+        in_regime = mask.reindex(changes.index, fill_value=False) if name == "zlb" else (
+            pd.Series(changes.index >= pd.Timestamp(PRESS_CONFERENCE_START), index=changes.index)
+            if name == "press_conference"
+            else pd.Series(
+                (changes.index >= pd.Timestamp(HIKING_CYCLE[0]))
+                & (changes.index <= pd.Timestamp(HIKING_CYCLE[1])),
+                index=changes.index,
+            )
+        )
+        meetings = changes[in_regime.to_numpy() & changes["y"].notna().to_numpy()]
+        moved = meetings[meetings["y"].abs() > 1e-9]
+        estimable = len(meetings) >= TABLE9_MIN_MEETINGS and len(moved) >= TABLE9_MIN_CHANGES
+        if name == "zlb":
+            reason = (
+                f"The target moved at only {len(moved)} of {len(meetings)} meetings, the moves "
+                "into the zero lower bound; at every other meeting y = 0, so the regression "
+                "has almost no variation to explain. Figure 4 still applies."
+            )
+        elif not estimable:
+            reason = (
+                f"Only {len(meetings)} meetings ({len(moved)} with a target change): too few "
+                f"to estimate four coefficients with Newey-West errors ({t9.HAC_LAGS} lags)."
+            )
+        else:
+            reason = f"Estimated: {len(meetings)} meetings, {len(moved)} with a target change."
+        if estimable and name == "press_conference":
+            frame = t9.build_table9_frame(
+                flagged, aligned, scheduled, PRESS_CONFERENCE_START, last_day
+            )
+            table9 = (frame, t9.run_table9(frame))
+        q1_means = q1.groupby("week_group")["xret"].mean() * 1e4
+        summary_rows.append(
+            {
+                "regime": name,
+                "description": label,
+                "periods": mask_periods(mask),
+                "weekdays": len(sortable),
+                "lowest_quintile_days": len(q1),
+                "q1_even_mean_bps": q1_means.get("even", np.nan),
+                "q1_odd_mean_bps": q1_means.get("odd", np.nan),
+                "q1_even_minus_odd_bps": low["diff_bps"],
+                "q1_even_minus_odd_t": low["tstat"],
+                "all_even_minus_odd_bps": all_days["diff_bps"],
+                "all_even_minus_odd_t": all_days["tstat"],
+                "meetings": len(meetings),
+                "meetings_with_target_change": len(moved),
+                "net_target_change_bps": float(meetings["y"].sum() * 100),
+                "table9_estimated": bool(estimable and name == "press_conference"),
+                "table9_note": reason,
+            }
+        )
+    return pd.concat(figure_rows, ignore_index=True), pd.DataFrame(summary_rows), table9
+
+
+def regimes_to_latex(summary):
+    """Compact booktabs table of the regime summary."""
+    lines = [
+        r"\begin{tabular}{lrrrrrrr}",
+        r"\toprule",
+        r" & Weekdays & Q1 days & Q1 even & Q1 odd & Q1 even$-$odd & All even$-$odd & Meetings (moves) \\",
+        r"\midrule",
+    ]
+    for _, r in summary.iterrows():
+        lines.append(
+            f"{r['description'].split(' (')[0]} & {r['weekdays']:,} & {r['lowest_quintile_days']:,} & "
+            f"{r['q1_even_mean_bps']:.1f} & {r['q1_odd_mean_bps']:.1f} & "
+            f"{r['q1_even_minus_odd_bps']:.1f} [{r['q1_even_minus_odd_t']:.2f}] & "
+            f"{r['all_even_minus_odd_bps']:.1f} [{r['all_even_minus_odd_t']:.2f}] & "
+            f"{r['meetings']} ({r['meetings_with_target_change']}) \\\\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
+def regimes_to_html(summary):
+    """HTML body for the regime summary page."""
+    import html
+
+    head = (
+        "<tr><th>Regime</th><th>Periods</th><th>Weekdays</th><th>Q1 days</th>"
+        "<th>Q1 even (bps)</th><th>Q1 odd (bps)</th><th>Q1 even&minus;odd [t]</th>"
+        "<th>All even&minus;odd [t]</th><th>Meetings (moves)</th></tr>"
+    )
+    rows = []
+    for _, r in summary.iterrows():
+        rows.append(
+            f"<tr><td>{html.escape(r['description'])}</td><td>{html.escape(r['periods'])}</td>"
+            f"<td>{r['weekdays']:,}</td><td>{r['lowest_quintile_days']:,}</td>"
+            f"<td>{r['q1_even_mean_bps']:.1f}</td><td>{r['q1_odd_mean_bps']:.1f}</td>"
+            f"<td>{r['q1_even_minus_odd_bps']:.1f} [{r['q1_even_minus_odd_t']:.2f}]</td>"
+            f"<td>{r['all_even_minus_odd_bps']:.1f} [{r['all_even_minus_odd_t']:.2f}]</td>"
+            f"<td>{r['meetings']} ({r['meetings_with_target_change']})</td></tr>"
+        )
+    notes = "".join(
+        f"<li><strong>{html.escape(r['description'])}:</strong> {html.escape(r['table9_note'])}</li>"
+        for _, r in summary.iterrows()
+    )
+    return (
+        f"<table><thead>{head}</thead><tbody>{''.join(rows)}</tbody></table>"
+        '<p class="note">Day-t excess returns in basis points. Q1 days follow a past-week return '
+        "in the lowest quintile, using the fixed 1994-2016 cutoffs so a decline means the same "
+        "thing in every regime. Differences are even-week minus odd-week means with "
+        "heteroskedasticity-robust t-statistics in brackets. Meetings counts scheduled meetings "
+        "with an observed target, and moves those at which the target changed.</p>"
+        f"<p><strong>Table IX by regime</strong></p><ul>{notes}</ul>"
+    )
+
+
+def plot_regimes(figure_rows, staging, caption):
+    """Figure 4A for the 1994-2016 baseline and each regime, side by side."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    titles = {"1994_2016": "1994-2016 (paper's sample)", **{k: v.split(" (")[0] for k, v in REGIMES.items()}}
+    names = [n for n in titles if n in set(figure_rows["regime"])]
+    fig, axes = plt.subplots(1, len(names), figsize=(4.2 * len(names), 4.2))
+    for ax, name in zip(np.atleast_1d(axes), names):
+        _plot_lines(ax, figure_rows[figure_rows["regime"] == name], "week_group", titles[name])
+    fig.tight_layout()
+    for ext in ("png", "pdf"):
+        fig.savefig(staging / f"figure4a_regimes.{ext}", dpi=150)
+    title = "Figure 4A by policy regime"
+    (staging / "figure4a_regimes.html").write_text(figure_html(fig, title, caption))
     plt.close(fig)
 
 
@@ -307,7 +586,10 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
             tbl_b.to_csv(staging / f"figure4b_{name}.csv", index=False)
             decomp.to_csv(staging / f"reversal_decomposition_{name}.csv", header=["value"])
             span = f"{s.index.min():%Y-%m-%d} to {s.index.max():%Y-%m-%d}"
-            plot_figure4(tbl_a, tbl_b, span, f"figure4a_{name}", f"figure4b_{name}", staging)
+            captions = figure4_captions(tbl_a, len(rv.sortable_days(s)), span, name)
+            plot_figure4(
+                tbl_a, tbl_b, span, f"figure4a_{name}", f"figure4b_{name}", staging, captions
+            )
             windows.append(
                 {
                     "output": "figure4",
@@ -330,6 +612,19 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
             )
             note = f"Newey-West t-statistics, {t9.HAC_LAGS} lags. Target: {TARGET_COLUMN}."
             (staging / f"table9_{name}.tex").write_text(t9.table9_to_latex(res, note))
+            first, last = frame.index.min(), frame.index.max()
+            html_note = (
+                f"{SAMPLE_NOTES.get(name, '')} One observation per scheduled FOMC meeting, "
+                f"{first:%Y-%m-%d} to {last:%Y-%m-%d}; the dependent variable is the change "
+                "in the fed funds target since the previous meeting (percentage points). "
+                f"t-statistics in brackets are Newey-West with {t9.HAC_LAGS} lags. "
+                "The target is the FRED series, using the upper limit of the target "
+                "range after 2008."
+            )
+            (staging / f"table9_{name}.html").write_text(
+                html_page(f"Table IX: predicting target changes, {name.replace('_', '-')}",
+                          t9.table9_to_html(res, html_note))
+            )
             windows.append(
                 {
                     "output": "table9",
@@ -343,6 +638,49 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
                     "breakpoints_from": bp_choice,
                 }
             )
+
+        masks = regime_masks(panel.index, aligned)
+        figure_rows, summary, regime_table9 = regime_tables(
+            panel, masks, week_bp, decline_bp, aligned, scheduled, last_day
+        )
+        figure_rows.to_csv(staging / "figure4a_regimes.csv", index=False)
+        summary.to_csv(staging / "part_d_regimes.csv", index=False)
+        (staging / "part_d_regimes.tex").write_text(regimes_to_latex(summary))
+        (staging / "part_d_regimes.html").write_text(
+            html_page("Part D by policy regime", regimes_to_html(summary))
+        )
+        plot_regimes(
+            figure_rows,
+            staging,
+            "Figure 4A for the paper's 1994-2016 sample and for each policy regime the course "
+            "asks about, all sorted with the fixed 1994-2016 quintile cutoffs. Each point is a "
+            "quintile's average day-t excess return on even- or odd-week days against its "
+            "average past-week return; bars are 95% normal-approximation confidence intervals. "
+            "The zero-lower-bound panel pools 2008-2015 and 2020-2022. Vertical scales "
+            "differ across panels.",
+        )
+        if regime_table9 is not None:
+            frame, res = regime_table9
+        else:  # not estimable with the available data: publish the meeting data only
+            frame = t9.build_table9_frame(
+                rv.add_decline_flags(panel, decline_bp), aligned, scheduled,
+                PRESS_CONFERENCE_START, last_day,
+            )
+            res = []
+        frame.to_csv(staging / "table9_data_press_conference.csv")
+        t9.table9_to_frame(res).to_csv(staging / "table9_press_conference.csv", index=False)
+        note = f"Newey-West t-statistics, {t9.HAC_LAGS} lags. Target: {TARGET_COLUMN}."
+        (staging / "table9_press_conference.tex").write_text(t9.table9_to_latex(res, note))
+        press_note = (
+            f"Press-conference era: scheduled meetings from {PRESS_CONFERENCE_START} with an "
+            "observed target, sorted with the fixed 1994-2016 decline cutoffs. Includes the "
+            "zero-lower-bound meetings (y = 0) and the 2015-2019, 2022-2023 and later "
+            f"hiking and cutting cycles. t-statistics are Newey-West with {t9.HAC_LAGS} lags."
+        )
+        body = t9.table9_to_html(res, press_note) if res else f'<p class="note">{press_note} Not estimated: too few meetings with an observed target.</p>'
+        (staging / "table9_press_conference.html").write_text(
+            html_page("Table IX in the press-conference era", body)
+        )
 
         pd.DataFrame(windows).to_csv(staging / "part_d_sample_windows.csv", index=False)
         publish_staged_files(staging, output_dir, output_names())

@@ -300,10 +300,22 @@ is the default input for both Figure 1 and the ChartBook daily calendar.
 
 ### Part D - Figure 4 and Table 9
 
-Run `doit part_d` after placing the factor file described for Part B. It builds
-the shared calendar, pulls the fed funds target from FRED (`doit part_d_target`,
-no API key), and writes Figure 4, Table 9 and their underlying CSVs to
-`_output/part_d/`.
+Run `doit part_d`. It builds the shared calendar, pulls the fed funds target from
+FRED (`doit part_d_target`, no API key), and writes Figure 4, Table 9 and their
+underlying CSVs to `_output/part_d/`.
+
+The daily factor file described for Part B no longer has to be placed by hand.
+If `_data/raw/F-F_Research_Data_Factors_daily.csv` is missing,
+`doit fama_french_factors` downloads it from the Kenneth R. French Data Library,
+checks it with Part B's reader, and records the source, download time, checksum
+and date coverage in `F-F_Research_Data_Factors_daily_manifest.json`. doit runs
+this before `figure1` and `part_d`. An existing file is never replaced, so a
+chosen vintage stays fixed; delete it to fetch the current one.
+
+On the ChartBook site, Figure 4, Table IX, their data and the comparison with
+the paper are registered under the "Part D" tag, and a Part D page sits under
+Project overview. `doit build_chartbook_site` runs Part D first, so the site
+always shows the current outputs.
 
 The FRED pull is cached: later runs reuse it, so results stay fixed to one data
 vintage. `_data/clean/fed_funds_target_manifest.json` records when the series
@@ -379,6 +391,25 @@ There are two kinds of update.
 - **2017-latest (Figure 4):** an out-of-sample test. It keeps the 1994-2016
   cutoffs fixed, so no post-2016 information enters the sorting.
 
-`part_d_sample_windows.csv` records which cutoffs each output used. `src/fed_funds_futures.py` loads
+`part_d_sample_windows.csv` records which cutoffs each output used.
+
+The course also asks the update to cover three policy regimes, reported in
+`part_d_regimes.csv` and `figure4a_regimes`:
+
+- **zero lower bound:** weekdays on which the upper limit of the target range
+  is 0.25%, read from the target itself (2008-12-16 to 2015-12-15 and
+  2020-03-16 to 2022-03-15);
+- **press-conference era:** from 2011-04-27, the Chair's first post-meeting
+  press conference;
+- **2022-2023 hiking cycle:** 2022-03-16 to 2023-07-26, the first and last
+  hikes.
+
+All regimes sort with the fixed 1994-2016 cutoffs, so a decline means the same
+thing in each. Table IX is estimated only where there are at least 30 meetings
+and 5 target moves. That holds in the press-conference era
+(`table9_press_conference`). At the zero lower bound the target moved only on
+the way down, so the regression has nothing to explain. The hiking cycle has
+too few meetings. The summary explains each case, and Figure 4 covers all
+three. `src/fed_funds_futures.py` loads
 optional futures prices (see `data_manual/data_README.md`); Table 9 does not
 use them.

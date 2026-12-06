@@ -353,3 +353,27 @@ def reversal_decomposition(panel, breakpoints=None, log_return="total"):
             else np.nan,
         }
     )
+
+
+def even_minus_odd(df):
+    """Even-week minus odd-week mean of day-t excess returns, with a robust t-statistic.
+
+    Regresses ``xret`` on a constant and an even-week dummy over the labeled
+    days in ``df``. Returns the difference in basis points, its
+    heteroskedasticity-robust (HC1) t-statistic and the day counts, or NaN
+    values when either group is empty.
+    """
+    import statsmodels.api as sm  # imported here so dodo.py loads without it
+
+    days = df[df["week_group"].notna()]
+    even = days["week_group"].eq("even").astype(float)
+    n_even, n_odd = int(even.sum()), int(len(days) - even.sum())
+    if n_even == 0 or n_odd == 0:
+        return {"diff_bps": np.nan, "tstat": np.nan, "n_even": n_even, "n_odd": n_odd}
+    fit = sm.OLS(days["xret"].astype(float), sm.add_constant(even.rename("even"))).fit(cov_type="HC1")
+    return {
+        "diff_bps": float(fit.params["even"] * 1e4),
+        "tstat": float(fit.tvalues["even"]),
+        "n_even": n_even,
+        "n_odd": n_odd,
+    }

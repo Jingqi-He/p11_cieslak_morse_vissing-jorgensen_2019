@@ -227,3 +227,23 @@ def table9_to_latex(results, note=""):
     if note:
         lines.append("% " + note)
     return "\n".join(lines) + "\n"
+
+
+def table9_to_html(results, note=""):
+    """HTML table in the paper's layout for the ChartBook site (body only)."""
+    import html
+
+    head = "".join(f"<th>{html.escape(r['name'])}</th>" for r in results)
+    rows = []
+    for term in ("y_lag1", "y_lag2", "x", "const"):
+        label = html.escape(TERM_LABELS[term].replace("$", "").replace("{", "").replace("}", ""))
+        coefs = "".join(f"<td>{r['coef'][term]:.3f}</td>" for r in results)
+        tstats = "".join(f"<td>[{r['tstat'][term]:.2f}]</td>" for r in results)
+        rows.append(f"<tr><td>{label}</td>{coefs}</tr><tr><td></td>{tstats}</tr>")
+    nobs = "".join(f"<td>{r['nobs']}</td>" for r in results)
+    r2 = "".join(f"<td>{r['r2']:.3f}</td>" for r in results)
+    rows.append(f"<tr><td>N (FOMC meetings)</td>{nobs}</tr><tr><td>R-squared</td>{r2}</tr>")
+    body = f"<table><thead><tr><th></th>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
+    if note:
+        body += f'<p class="note">{html.escape(note)}</p>'
+    return body

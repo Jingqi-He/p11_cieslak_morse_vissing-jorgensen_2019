@@ -238,3 +238,93 @@ def test_an_old_target_cache_keeps_later_meetings_out_of_table9(tmp_path, world)
     row = windows.loc[("table9", "1994_latest")]
     assert row["target_observed_through"] == "2012-06-30"
     assert row["meetings_with_target"] == (~late).sum()
+
+
+def test_html_pages_for_the_chartbook_site(tmp_path, world):
+    bpd.build_outputs(*world, tmp_path, enforce=False)
+    fig = (tmp_path / "figure4a_1994_2016.html").read_text()
+    assert "data:image/png;base64," in fig
+    assert "lowest-quintile weeks" in fig and "Replication of the published figure" in fig
+    oos = (tmp_path / "figure4a_2017_latest.html").read_text()
+    assert "1994-2016 quintile cutoffs held fixed" in oos
+    table = (tmp_path / "table9_1994_2008.html").read_text()
+    assert table.count("<th>") == 4  # label column + three decline definitions
+    assert "N (FOMC meetings)" in table and "Newey-West with 7 lags" in table
+
+
+def test_chartbook_registers_part_d_outputs():
+    import tomllib
+
+    import dodo
+    from settings import config
+
+    root = config("BASE_DIR")
+    manifest = tomllib.loads((root / "chartbook.toml").read_text())
+    published = set(bpd.output_names())
+    charts = {k: v for k, v in manifest["charts"].items() if "Part D" in v["tags"]}
+    frames = {k: v for k, v in manifest["dataframes"].items() if "Part D" in v["tags"]}
+    assert {"figure4a_1994_2016", "figure4b_1994_2016", "table9_1994_2008"} <= set(charts)
+    for entry in [*charts.values(), *frames.values()]:
+        path = entry["path"]
+        if path.startswith("_output/part_d/"):
+            assert path.rsplit("/", 1)[1] in published, path
+    for chart in charts.values():
+        assert chart["dataframe"] in manifest["dataframes"]
+        assert chart["path"].endswith(".html")
+    site = dodo.task_build_chartbook_site()
+    assert "part_d" in site["task_dep"]
+    site_deps = {str(p) for p in site["file_dep"]}
+    for chart in charts.values():
+        assert str(dodo.OUTPUT / "part_d" / chart["path"].rsplit("/", 1)[1]) in site_deps
+    assert (root / "docs_src/site/project_overview/part_d.md").exists()
+    assert "project_overview/part_d" in (root / "docs_src/site/project_overview.md").read_text()
+
+
+def test_zero_lower_bound_is_read_from_the_target():
+    days = pd.bdate_range("2008-12-01", "2009-01-30", name="date")
+    upper = pd.Series(1.0, index=pd.date_range("2008-01-01", "2009-01-20", freq="D"))
+    upper.loc["2008-12-16":] = 0.25  # into the 0-0.25% range on the announcement day
+    masks = bpd.regime_masks(days, upper)
+    zlb = masks["zlb"]
+    assert not zlb.loc[:"2008-12-15"].any()
+    assert zlb.loc["2008-12-16":"2009-01-20"].all()
+    # After the last target observation nothing is classified as ZLB.
+    assert not zlb.loc["2009-01-21":].any()
+    assert bpd.mask_periods(zlb) == "2008-12-16 to 2009-01-20"
+
+
+def test_regime_dates_match_the_documented_events():
+    days = pd.bdate_range("2011-04-25", "2023-07-28")
+    masks = bpd.regime_masks(days, pd.Series(dtype=float))
+    assert masks["press_conference"].loc["2011-04-26":"2011-04-27"].tolist() == [False, True]
+    hiking = masks["hiking_2022_2023"]
+    assert bpd.mask_periods(hiking) == "2022-03-16 to 2023-07-26"
+
+
+def test_mask_periods_lists_each_run():
+    idx = pd.bdate_range("2020-01-01", periods=8)
+    mask = pd.Series([False, True, True, False, False, True, False, True], index=idx)
+    assert bpd.mask_periods(mask) == "2020-01-02 to 2020-01-03; 2020-01-08 to 2020-01-08; 2020-01-10 to 2020-01-10"
+
+
+def test_regime_summary_explains_where_table9_is_estimated(tmp_path, world):
+    factors, calendar, events, target_daily = world
+    at_zlb = target_daily.clip(lower=0.5)  # keep the random walk off the ZLB...
+    at_zlb.loc["2009-01-01":"2011-12-31", "target_upper"] = 0.25  # ...except here, with no moves
+    bpd.build_outputs(factors, calendar, events, at_zlb, tmp_path, enforce=False)
+    summary = pd.read_csv(tmp_path / "part_d_regimes.csv").set_index("regime")
+    assert list(summary.index) == ["zlb", "press_conference", "hiking_2022_2023"]
+    # The move takes effect 2009-01-01; re-dated to a meeting up to 3 days earlier.
+    start, end = summary.loc["zlb", "periods"].split(" to ")
+    assert pd.Timestamp("2008-12-29") <= pd.Timestamp(start) <= pd.Timestamp("2009-01-01")
+    assert end == "2011-12-30"
+    assert not summary.loc["zlb", "table9_estimated"]
+    assert "moved at only" in summary.loc["zlb", "table9_note"]
+    assert summary.loc["press_conference", "table9_estimated"]
+    tidy = pd.read_csv(tmp_path / "table9_press_conference.csv")
+    assert set(tidy["column"]) == {1, 2, 3}
+    # The synthetic data end in 2019, so the hiking cycle has no meetings.
+    assert summary.loc["hiking_2022_2023", "meetings"] == 0
+    assert not summary.loc["hiking_2022_2023", "table9_estimated"]
+    figure = pd.read_csv(tmp_path / "figure4a_regimes.csv")
+    assert {"1994_2016", "zlb", "press_conference"} <= set(figure["regime"])

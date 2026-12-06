@@ -218,7 +218,7 @@ def task_build_chartbook_site():
     """Build the project ChartBook with the calendar and Table 2."""
     return {
         "actions": [script_action("build_calendar_site.py")],
-        "task_dep": ["calendar_notebook", "table2_source_comparison", "table2_replication_check", "table2_wrds"],
+        "task_dep": ["calendar_notebook", "table2_source_comparison", "table2_replication_check", "table2_wrds", "part_d"],
         "file_dep": [
             "dodo.py",
             *EXHIBIT_FILES,
@@ -228,6 +228,8 @@ def task_build_chartbook_site():
             *table2_files("ftse"),
             *table2_files("ftse_later"),
             OUTPUT / "table2_source_comparison.csv",
+            *[OUTPUT / "part_d" / name for name in part_d_output_names()],
+            CLEAN / f"{TARGET_NAME}.parquet",
             OUTPUT / "02_fomc_calendar.ipynb",
             "chartbook.toml",
             "README.md",
@@ -290,6 +292,23 @@ def task_part_a():
             "calendar_notebook",
             "calendar_report",
         ],
+    }
+
+
+def task_fama_french_factors():
+    """Download Ken French's daily factors if the file is not already in _data/raw."""
+    return {
+        "actions": [script_action("pull_fama_french.py")],
+        "file_dep": [
+            "dodo.py",
+            "src/pull_fama_french.py",
+            "src/clean_fama_french.py",
+            "src/atomic_io.py",
+            "src/settings.py",
+        ],
+        # figure1 and part_d list this file in file_dep, so doit runs this first.
+        # No clean action: `doit clean` must not delete a chosen data vintage.
+        "targets": [DATA / "raw/F-F_Research_Data_Factors_daily.csv"],
     }
 
 
