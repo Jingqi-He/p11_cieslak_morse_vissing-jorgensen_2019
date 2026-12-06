@@ -313,6 +313,13 @@ to a newer vintage, run `doit forget part_d_target` and then `doit part_d`.
 That re-pulls FRED, and Part D is rebuilt whenever the pulled target differs
 from the cached one.
 
+A pull is rejected, and nothing is written, if any of the following holds:
+
+- a FRED value other than the "." missing marker is not a number;
+- a series is empty;
+- the point target and the target range do not meet;
+- the target ends more than 31 days before the pull.
+
 Table 9 only uses meetings whose outcome the cached target actually observes,
 meaning at least three days past the meeting. A later meeting is left out
 rather than forward-filled, so an old cache cannot record a zero change.

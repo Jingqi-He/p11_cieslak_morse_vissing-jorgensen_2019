@@ -41,6 +41,9 @@ MANIFEST_NAME = f"{TARGET_NAME}_manifest.json"
 # Bounded retries with backoff, as in Part A's source downloader, also covering
 # transient server responses.
 RETRY = {"total": 3, "backoff_factor": 1, "status_forcelist": (429, 500, 502, 503, 504)}
+# FRED updates the target range daily; a pull whose latest observation is much
+# older than the pull itself means the download is incomplete.
+MAX_STALENESS_DAYS = 31
 
 
 def raw_file_names():
@@ -73,17 +76,28 @@ def parse_fred_csv(text, series_id):
     """Parse a fredgraph CSV into a float Series indexed by date.
 
     FRED has used both ``DATE`` and ``observation_date`` as the first column
-    name, so the date column is taken by position. Missing values (".") are
-    dropped.
+    name, so the date column is taken by position. FRED marks a missing value
+    with "."; those (and blank cells) are dropped. Any other non-numeric value
+    raises, because dropping it would let the previous rate be carried forward
+    over a real change.
     """
-    df = pd.read_csv(io.StringIO(text), na_values=["."])
+    df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
     if series_id not in df.columns:
         raise ValueError(
             f"Column {series_id!r} not found in FRED CSV: {list(df.columns)}"
         )
-    values = pd.to_numeric(df[series_id], errors="coerce").to_numpy()
+    raw = df[series_id].str.strip()
+    missing = raw.isin([".", ""])
+    values = pd.to_numeric(raw.where(~missing), errors="coerce")
+    bad = values.isna() & ~missing
+    if bad.any():
+        first = bad.to_numpy().nonzero()[0][0]
+        raise ValueError(
+            f"{int(bad.sum())} non-numeric {series_id} values in the FRED CSV, "
+            f"e.g. {raw.iloc[first]!r} on {df.iloc[first, 0]}"
+        )
     index = pd.DatetimeIndex(pd.to_datetime(df[df.columns[0]]), name="date")
-    return pd.Series(values, index=index, name=series_id).dropna().sort_index()
+    return pd.Series(values.to_numpy(), index=index, name=series_id).dropna().sort_index()
 
 
 def fred_session():
@@ -116,6 +130,14 @@ def build_target_series(point, upper, lower):
         ``target_lower`` and ``regime`` ("point" or "range"). Gaps are filled
         forward, since the target stays in force until it is changed.
     """
+    for name, values in (("DFEDTAR", point), ("DFEDTARU", upper), ("DFEDTARL", lower)):
+        if len(values) == 0:
+            raise ValueError(f"{name} has no observations; refusing to build the target.")
+    if upper.index.min() - point.index.max() > pd.Timedelta(days=1):
+        raise ValueError(
+            f"The point target ends {point.index.max():%Y-%m-%d} but the range starts "
+            f"{upper.index.min():%Y-%m-%d}; the target would be carried across the gap."
+        )
     rng = pd.concat({"target_upper": upper, "target_lower": lower}, axis=1)
     if rng.isna().any().any():
         raise ValueError(
@@ -257,7 +279,7 @@ def check_known_changes(aligned_target, known=KNOWN_TARGET_CHANGES, tol=1e-9):
     return known.assign(observed=observed, ok=ok)
 
 
-def pull_fed_funds_target(data_dir=None):
+def pull_fed_funds_target(data_dir=None, now=None):
     """Pull the three FRED series and publish the raw files and the stitched target.
 
     Nothing is written until all three downloads have succeeded and the
@@ -267,6 +289,10 @@ def pull_fed_funds_target(data_dir=None):
     2. the target (CSV and Parquet) and its manifest are published together to
        ``<DATA_DIR>/clean/``. The manifest records the pull time, each raw
        file's checksum and observation range, and the target's coverage.
+
+    The pull is rejected, and nothing is written, if the stitched target ends
+    more than ``MAX_STALENESS_DAYS`` before ``now`` (default: the current UTC
+    time), since that means FRED returned incomplete data.
 
     The target and the manifest that describes it always change in one step,
     so a failure in step 2 leaves the previous target with its own manifest.
@@ -279,9 +305,16 @@ def pull_fed_funds_target(data_dir=None):
         raw = {series: fetch_fred_csv(session, series) for series in TARGET_SERIES_IDS}
     parsed = [parse_fred_csv(raw[s].decode("utf-8"), s) for s in TARGET_SERIES_IDS]
     target = build_target_series(*parsed)
+    now = pd.Timestamp(now) if now is not None else pd.Timestamp(datetime.now(UTC))
+    now = now.tz_localize(None) if now.tzinfo is None else now.tz_convert(None)
+    if now - target.index.max() > pd.Timedelta(days=MAX_STALENESS_DAYS):
+        raise ValueError(
+            f"FRED target ends {target.index.max():%Y-%m-%d}, more than "
+            f"{MAX_STALENESS_DAYS} days before the pull; not publishing it."
+        )
     manifest = {
         "source": FRED_CSV_URL,
-        "pulled_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "pulled_at_utc": now.isoformat(timespec="seconds") + "+00:00",
         "target_first_date": f"{target.index.min():%Y-%m-%d}",
         "target_last_date": f"{target.index.max():%Y-%m-%d}",
         "target_rows": len(target),

@@ -20,6 +20,18 @@ def test_parse_fred_csv_handles_header_and_missing(date_header):
     assert s.dtype == float
 
 
+def test_parse_fred_csv_rejects_malformed_values():
+    text = "observation_date,DFEDTAR\n2008-12-12,1.00\n2008-12-13,n/a\n2008-12-15,1.00\n"
+    with pytest.raises(ValueError, match=r"non-numeric DFEDTAR values.*'n/a' on 2008-12-13"):
+        pt.parse_fred_csv(text, "DFEDTAR")
+
+
+def test_parse_fred_csv_allows_only_the_documented_missing_marker():
+    text = "observation_date,DFEDTAR\n2008-12-12,1.00\n2008-12-13,.\n2008-12-14,\n2008-12-15,0.75\n"
+    s = pt.parse_fred_csv(text, "DFEDTAR")
+    assert s.tolist() == [1.0, 0.75]
+
+
 def test_parse_fred_csv_wrong_series_raises():
     with pytest.raises(ValueError, match="not found"):
         pt.parse_fred_csv("DATE,DFEDTARU\n2009-01-01,0.25\n", "DFEDTAR")
@@ -67,6 +79,21 @@ def test_build_target_series_rejects_inverted_range(pieces):
     point, upper, lower = pieces
     with pytest.raises(ValueError, match="below lower"):
         pt.build_target_series(point, lower, upper)
+
+
+def test_build_target_series_rejects_empty_range_data(pieces):
+    point = pieces[0]
+    empty = pd.Series([], index=pd.DatetimeIndex([]), dtype=float)
+    with pytest.raises(ValueError, match="DFEDTARU has no observations"):
+        pt.build_target_series(point, empty, empty)
+
+
+def test_build_target_series_rejects_a_gap_between_regimes(pieces):
+    point, upper, lower = pieces
+    later_upper = upper.set_axis(upper.index + pd.Timedelta(days=30))
+    later_lower = lower.set_axis(lower.index + pd.Timedelta(days=30))
+    with pytest.raises(ValueError, match="carried across the gap"):
+        pt.build_target_series(point, later_upper, later_lower)
 
 
 def test_target_change_events(pieces):
@@ -167,6 +194,7 @@ def test_scheduled_meeting_takes_priority_over_a_later_call():
     assert ev_no_priority.iloc[0]["announcement_date"] == pd.Timestamp("2015-12-17")
 
 
+PULLED_AT = "2009-01-01"  # the fake FRED data end in December 2008
 FRED_BODIES = {
     "DFEDTAR": "observation_date,DFEDTAR\n2008-12-12,1.00\n2008-12-15,1.00\n",
     "DFEDTARU": "observation_date,DFEDTARU\n2008-12-16,0.25\n",
@@ -207,7 +235,7 @@ def _published(directory):
 
 def test_pull_publishes_raw_files_and_the_target_with_its_manifest(tmp_path, monkeypatch):
     monkeypatch.setattr(pt, "fred_session", lambda: _Session(FRED_BODIES))
-    target = pt.pull_fed_funds_target(tmp_path)
+    target = pt.pull_fed_funds_target(tmp_path, now=PULLED_AT)
     raw, clean = tmp_path / "raw" / "fred", tmp_path / "clean"
     assert sorted(_published(raw)) == sorted(pt.raw_file_names())
     assert sorted(_published(clean)) == sorted(pt.clean_file_names())
@@ -229,14 +257,14 @@ def test_pull_publishes_raw_files_and_the_target_with_its_manifest(tmp_path, mon
 
 def test_failed_download_leaves_the_previous_pull_untouched(tmp_path, monkeypatch):
     monkeypatch.setattr(pt, "fred_session", lambda: _Session(FRED_BODIES))
-    pt.pull_fed_funds_target(tmp_path)
+    pt.pull_fed_funds_target(tmp_path, now=PULLED_AT)
     raw, clean = tmp_path / "raw" / "fred", tmp_path / "clean"
     raw_before, clean_before = _published(raw), _published(clean)
 
     newer = dict(FRED_BODIES, DFEDTAR="observation_date,DFEDTAR\n2008-12-11,1.00\n")
     monkeypatch.setattr(pt, "fred_session", lambda: _Session(newer, fail_on="DFEDTARL"))
     with pytest.raises(pt.requests.ConnectionError):
-        pt.pull_fed_funds_target(tmp_path)
+        pt.pull_fed_funds_target(tmp_path, now=PULLED_AT)
     # The first series downloaded fine, but nothing was published.
     assert _published(raw) == raw_before
     assert _published(clean) == clean_before
@@ -244,7 +272,7 @@ def test_failed_download_leaves_the_previous_pull_untouched(tmp_path, monkeypatc
 
 def test_failed_target_publication_keeps_target_and_manifest_together(tmp_path, monkeypatch):
     monkeypatch.setattr(pt, "fred_session", lambda: _Session(FRED_BODIES))
-    pt.pull_fed_funds_target(tmp_path)
+    pt.pull_fed_funds_target(tmp_path, now=PULLED_AT)
     clean = tmp_path / "clean"
     clean_before = _published(clean)
 
@@ -260,7 +288,7 @@ def test_failed_target_publication_keeps_target_and_manifest_together(tmp_path, 
 
     monkeypatch.setattr(pt, "publish_staged_files", fail_on_clean)
     with pytest.raises(OSError, match="disk full"):
-        pt.pull_fed_funds_target(tmp_path)
+        pt.pull_fed_funds_target(tmp_path, now=PULLED_AT)
     # The target and the manifest describing it are still the previous pair.
     assert _published(clean) == clean_before
     manifest = json.loads((clean / pt.MANIFEST_NAME).read_text())
@@ -275,3 +303,10 @@ def test_fred_session_retries_transient_failures():
         retry = session.get_adapter("https://fred.stlouisfed.org").max_retries
     assert retry.total == 3 and retry.backoff_factor == 1
     assert {429, 500, 502, 503, 504} <= set(retry.status_forcelist)
+
+
+def test_stale_pull_is_rejected_and_nothing_is_written(tmp_path, monkeypatch):
+    monkeypatch.setattr(pt, "fred_session", lambda: _Session(FRED_BODIES))
+    with pytest.raises(ValueError, match="more than 31 days before the pull"):
+        pt.pull_fed_funds_target(tmp_path, now="2026-12-06")
+    assert not (tmp_path / "raw").exists() and not (tmp_path / "clean").exists()

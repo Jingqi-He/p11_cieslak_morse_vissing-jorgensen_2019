@@ -322,13 +322,25 @@ PART_D_TARGET_FILES = [DATA / "raw/fred" / name for name in raw_file_names()] + 
 ]
 
 
+def clean_part_d_target():
+    """Remove the FRED cache while holding the clean-directory publication lock."""
+    from filelock import FileLock
+
+    CLEAN.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(CLEAN / ".publish.lock")):
+        for path in PART_D_TARGET_FILES:
+            path.unlink(missing_ok=True)
+
+
 def task_part_d_target():
     """Pull the fed funds target (point and range) from FRED for Part D."""
     return {
         "actions": [script_action("pull_fed_funds_target.py")],
         "file_dep": ["dodo.py", "src/pull_fed_funds_target.py", "src/atomic_io.py", "src/settings.py"],
         "targets": PART_D_TARGET_FILES,
-        "clean": True,
+        # A plain `clean: True` would delete the target without the lock that
+        # Part D's reader holds, so a concurrent build could fail mid-read.
+        "clean": [clean_part_d_target],
     }
 
 

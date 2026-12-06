@@ -138,7 +138,22 @@ def test_dodo_declares_the_published_outputs():
     assert "dodo.py" in dodo.task_part_d()["file_dep"]
 
 
-def test_inputs_are_read_under_the_publication_lock(tmp_path, world):
+def _tracking_lock(monkeypatch):
+    """Make every new FileLock signal when it starts waiting for the lock."""
+    import filelock
+
+    attempting = threading.Event()
+
+    class TrackingLock(filelock.FileLock):
+        def acquire(self, *args, **kwargs):
+            attempting.set()
+            return super().acquire(*args, **kwargs)
+
+    monkeypatch.setattr(filelock, "FileLock", TrackingLock)
+    return attempting
+
+
+def test_inputs_are_read_under_the_publication_lock(tmp_path, world, monkeypatch):
     _, calendar, events, target_daily = world
     clean = tmp_path / "clean"
     clean.mkdir()
@@ -149,6 +164,7 @@ def test_inputs_are_read_under_the_publication_lock(tmp_path, world):
     )
     publisher = FileLock(str(clean / ".publish.lock"))
     publisher.acquire()  # a calendar refresh is mid-publication
+    attempting = _tracking_lock(monkeypatch)
     done, result = threading.Event(), {}
 
     def read():
@@ -158,6 +174,8 @@ def test_inputs_are_read_under_the_publication_lock(tmp_path, world):
     reader = threading.Thread(target=read)
     reader.start()
     try:
+        # Handshake: only check for blocking once the reader is waiting on the lock.
+        assert attempting.wait(10), "reader never tried to take the lock"
         assert not done.wait(0.3), "inputs were read while a publication held the lock"
     finally:
         publisher.release()
@@ -166,6 +184,33 @@ def test_inputs_are_read_under_the_publication_lock(tmp_path, world):
     cal, ev, tgt = result["inputs"]
     assert len(cal) == len(calendar) and len(ev) == len(events)
     assert tgt.index.name == "date" and "target_upper" in tgt
+
+
+def test_cleaning_the_target_waits_for_the_publication_lock(tmp_path, monkeypatch):
+    import dodo
+
+    clean = tmp_path / "clean"
+    files = [clean / "fed_funds_target.parquet", tmp_path / "raw" / "fred" / "DFEDTAR.csv"]
+    for f in files:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("x")
+    monkeypatch.setattr(dodo, "CLEAN", clean)
+    monkeypatch.setattr(dodo, "PART_D_TARGET_FILES", files)
+    assert dodo.task_part_d_target()["clean"] == [dodo.clean_part_d_target]
+
+    publisher = FileLock(str(clean / ".publish.lock"))
+    publisher.acquire()
+    attempting = _tracking_lock(monkeypatch)
+    cleaner = threading.Thread(target=dodo.clean_part_d_target)
+    cleaner.start()
+    try:
+        assert attempting.wait(10)
+        cleaner.join(0.3)
+        assert all(f.exists() for f in files), "files removed while the lock was held"
+    finally:
+        publisher.release()
+    cleaner.join(10)
+    assert not any(f.exists() for f in files)
 
 
 def test_target_refresh_propagates_to_the_part_d_build():

@@ -123,3 +123,24 @@ def test_kuttner_surprise_weekend_and_edges():
     assert np.isnan(out.loc[1, "surprise"])
     # Before / after the data
     assert out.loc[2:, "surprise"].isna().all()
+
+
+def test_expected_change_rejects_unpaired_dates():
+    rates = fut.implied_rates(_futures({"2023-12-14": [5.33, 5.30, 5.20, 5.10]}))
+    base_level = pd.Series([5.375], index=pd.to_datetime(["2023-12-14"]))
+    with pytest.raises(ValueError, match="pair up"):
+        fut.expected_change(
+            rates, base_level, [pd.Timestamp("2023-12-14")] * 2, [pd.Timestamp("2024-01-31")]
+        )
+
+
+def test_kuttner_surprise_month_end_across_the_contract_roll():
+    # Sunday 2024-03-31 announcement, measured Monday 2024-04-01. Friday's r2
+    # (the April contract) is Monday's r1, so the surprise compares the two.
+    rates = fut.implied_rates(
+        _futures({"2024-03-29": [5.33, 5.30], "2024-04-01": [5.05, 5.00]})
+    )
+    out = fut.kuttner_surprise(rates, ["2024-03-31"])
+    assert out.loc[0, "contract"] == "r2"
+    assert out.loc[0, "measured_on"] == pd.Timestamp("2024-04-01")
+    assert out.loc[0, "surprise"] == pytest.approx(5.05 - 5.30)

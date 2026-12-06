@@ -127,6 +127,11 @@ def expected_change(rates, base_level, base_dates, end_dates, following_month=Tr
     np.ndarray
         Expected change in percentage points; NaN where inputs are missing.
     """
+    base_dates, end_dates = list(base_dates), list(end_dates)
+    if len(base_dates) != len(end_dates):
+        raise ValueError(
+            f"{len(base_dates)} base dates but {len(end_dates)} end dates; they must pair up."
+        )
     out = np.full(len(base_dates), np.nan)
     for i, (b, e) in enumerate(zip(base_dates, end_dates)):
         if pd.isna(b) or pd.isna(e):
@@ -151,6 +156,12 @@ def kuttner_surprise(rates, announcement_dates):
     of a month the unscaled change in the next-month contract is used instead.
     ``t-1`` is the previous row in ``rates``. Announcement dates that are not
     rows of ``rates`` (e.g. a Sunday) are measured on the next available row.
+
+    When ``t-1`` and ``t`` fall in different months, the generic contracts
+    roll: last month's ``r2`` is this month's ``r1``. A late-month
+    announcement is then measured on that same contract month
+    (``r1_t - r2_{t-1}``). An earlier announcement cannot be measured across
+    a month boundary and gets NaN.
     """
     rows = []
     idx = rates.index
@@ -160,21 +171,26 @@ def kuttner_surprise(rates, announcement_dates):
             rows.append((a, pd.NaT, np.nan, None))
             continue
         t, t_prev = idx[pos], idx[pos - 1]
+        rolled = (t_prev.year, t_prev.month) != (t.year, t.month)
         days_in_month = a.days_in_month
         late = a.day > days_in_month - LATE_MONTH_DAYS
         if late:
             if rates.shape[1] < 2:
                 rows.append((a, t, np.nan, "r2"))
                 continue
-            surprise = rates.iloc[pos, 1] - rates.iloc[pos - 1, 1]
+            if rolled:
+                # The contract that was r2 at t-1 is r1 at t.
+                surprise = rates.iloc[pos, 0] - rates.iloc[pos - 1, 1]
+            else:
+                surprise = rates.iloc[pos, 1] - rates.iloc[pos - 1, 1]
             contract = "r2"
+        elif rolled:
+            rows.append((a, t, np.nan, "r1"))
+            continue
         else:
             scale = days_in_month / (days_in_month - a.day)
             surprise = scale * (rates.iloc[pos, 0] - rates.iloc[pos - 1, 0])
             contract = "r1"
-        # Month boundary between t-1 and t changes which contract "r1" is.
-        if t_prev.month != t.month or t_prev.year != t.year:
-            surprise = np.nan
         rows.append((a, t, surprise, contract))
     return pd.DataFrame(
         rows, columns=["announcement_date", "measured_on", "surprise", "contract"]
