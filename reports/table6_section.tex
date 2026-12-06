@@ -1,0 +1,41 @@
+\section*{5. Board discount-rate meetings and U.S. equity returns}
+\begingroup
+\captionsetup{skip=4pt}
+\setlength{\intextsep}{8pt}
+\input{table6_summary.tex}
+
+For Table 6, we regress daily U.S. equity market excess returns on indicators based on the FOMC cycle week and whether a Fed Board discount rate meeting took place in the previous five weekdays. The baseline consists of weekdays in odd FOMC cycle weeks without a meeting in that window. For the update, we use daily returns from the Kenneth French Data Library and take the Board meeting dates from the public Fed minutes starting May 21, 2001. The Fed's public online archive of discount rate minutes begins on that date, so we use the authors' data for the earlier period.
+
+To evaluate whether the choice of meeting date source affects the results, we first compare the public minutes with the authors' data from May 21, 2001 through December 2016. We find \TableSixMatchedDates{} dates in both sources, \TableSixPublicOnlyDates{} in the public minutes only, and \TableSixAuthorOnlyDates{} in the authors' data only. We then rerun the regression on the original sample, changing only the source of the Board meeting dates.
+\ifcase\TableSixCommonSignificantCount\relax
+No post-meeting even-week estimate is positive and statistically significant at the 5\% level in both regressions.
+\or
+The post-meeting estimate for \TableSixCommonSignificantWeeks{} remains positive and statistically significant at the 5\% level.
+\else
+The post-meeting estimates for \TableSixCommonSignificantWeeks{} remain positive and statistically significant at the 5\% level.
+\fi
+The largest absolute difference across the four post-meeting even-week estimates is \TableSixMaxDifference{} basis points per day.
+
+The first table below uses the authors' original data to check whether our calculations reproduce the published Table 6. The second holds the sample period and returns fixed and changes only the Board date source. The third uses the reconstructed Board dates and updated returns to see whether the results persist after 2016.
+
+\input{table6_replication.tex}
+\input{table6_date_comparison.tex}
+\clearpage
+\input{table6_update.tex}
+
+Using the authors' data, our code reproduces the published coefficients, robust t-statistics, and observation count to the reported precision. In the same-sample comparison, we change only the source of the Board meeting dates. Using the reconstructed dates for 1994--2016, the post-meeting estimates for weeks 0, 2, and 4 are \TableSixOriginalExamples{} basis points per day relative to the baseline. \TableSixOriginalSignificance{}
+When we extend the sample through \TableSixUpdateEndMonth{}, the corresponding estimates \TableSixFullExampleVerb{} \TableSixFullExamples{} basis points per day. \TableSixFullSignificance{}
+
+Using only the data from 2017 onward, the post-meeting estimates for weeks 0, 2, and 4 \TableSixLateExampleVerb{} \TableSixLateExamples{} basis points per day. In this sample,
+\ifcase\TableSixLateSignificantCount\relax
+none of the four post-meeting even-week estimates are significant at the 5\% level.
+\or
+the estimate for \TableSixLateSignificantWeeks{} is significant at the 5\% level.
+\else
+the estimates for \TableSixLateSignificantWeeks{} are significant at the 5\% level.
+\fi
+The week 6 point estimate is \TableSixLateWeekSixEstimate{} basis points per day, with only \TableSixLateWeekSixCount{} observations in the post-meeting group.
+\ifnum\TableSixPatternDisappears=1\relax
+Under the same regression specification and data construction, the earlier pattern of positive and statistically significant estimates in weeks 0, 2, and 4 disappears in the later sample.
+\fi
+\endgroup

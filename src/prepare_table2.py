@@ -27,8 +27,8 @@ def author_input_path():
     return extracted if extracted.is_file() and not archive.is_file() else archive
 
 
-def load_author_returns(source):
-    """Read the authors' USD simple returns, already in percentage points."""
+def read_author_stata(source, columns):
+    """Read selected columns from the verified archive member or extracted file."""
     provenance = json.loads((config("MANUAL_DATA_DIR") / "author_reference_provenance.json").read_text())
     if source.suffix == ".zip":
         with zipfile.ZipFile(source) as archive:
@@ -37,8 +37,12 @@ def load_author_returns(source):
         data = source.read_bytes()
     if hashlib.sha256(data).hexdigest() != provenance["input_sha256"]:
         raise ValueError(f"Author data does not match the recorded Stata input: {source}")
-    frame = pd.read_stata(io.BytesIO(data), columns=["year", "month", "day", *MSCI_COLUMNS],
-                          convert_categoricals=False)
+    return pd.read_stata(io.BytesIO(data), columns=columns, convert_categoricals=False)
+
+
+def load_author_returns(source):
+    """Read the authors' USD simple returns, already in percentage points."""
+    frame = read_author_stata(source, ["year", "month", "day", *MSCI_COLUMNS])
     frame["date"] = pd.to_datetime(frame[["year", "month", "day"]])
     return frame.rename(columns=MSCI_COLUMNS)[["date", *MARKETS]]
 
