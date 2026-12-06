@@ -18,19 +18,34 @@ date when an announcement falls within a few days before it. Run it with the
 full announcement list (scheduled and unscheduled) from Part A's calendar.
 """
 
+import hashlib
 import io
+import json
+from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
-from atomic_io import atomic_write_bytes, publish_calendar_frames
+from atomic_io import publish_calendar_frames, publish_staged_files
 from settings import config
 
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
 TARGET_SERIES_IDS = ("DFEDTAR", "DFEDTARU", "DFEDTARL")
 TARGET_NAME = "fed_funds_target"
+MANIFEST_NAME = "manifest.json"
+# Bounded retries with backoff, as in Part A's source downloader, also covering
+# transient server responses.
+RETRY = {"total": 3, "backoff_factor": 1, "status_forcelist": (429, 500, 502, 503, 504)}
+
+
+def raw_file_names():
+    """Files published together to ``<DATA_DIR>/raw/fred/``."""
+    return [f"{series}.csv" for series in TARGET_SERIES_IDS] + [MANIFEST_NAME]
 
 # Well-known announcements, used to sanity-check the pulled series after
 # alignment. Levels are the (midpoint) target in percent after the decision.
@@ -66,12 +81,18 @@ def parse_fred_csv(text, series_id):
     return pd.Series(values, index=index, name=series_id).dropna().sort_index()
 
 
-def download_fred_series(series_id, raw_dir, timeout=30):
-    """Download one FRED series (no API key needed) and keep the raw CSV."""
-    response = requests.get(FRED_CSV_URL.format(series_id=series_id), timeout=timeout)
+def fred_session():
+    """HTTP session that retries transient FRED failures with backoff."""
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=Retry(**RETRY)))
+    return session
+
+
+def fetch_fred_csv(session, series_id, timeout=30):
+    """Download one FRED series as raw CSV bytes (no API key needed)."""
+    response = session.get(FRED_CSV_URL.format(series_id=series_id), timeout=timeout)
     response.raise_for_status()
-    atomic_write_bytes(Path(raw_dir) / f"{series_id}.csv", response.content)
-    return parse_fred_csv(response.text, series_id)
+    return response.content
 
 
 def build_target_series(point, upper, lower):
@@ -232,15 +253,40 @@ def check_known_changes(aligned_target, known=KNOWN_TARGET_CHANGES, tol=1e-9):
 
 
 def pull_fed_funds_target(data_dir=None):
-    """Pull the three FRED series, keep the raw files, publish the stitched target.
+    """Pull the three FRED series and publish the raw files and the stitched target.
 
-    Raw CSVs go to ``<DATA_DIR>/raw/fred/``; the daily target is published as
-    ``<DATA_DIR>/clean/fed_funds_target.{csv,parquet}``.
+    Nothing is written until all three downloads have succeeded and the
+    target has been built, so a failed pull leaves the previous raw files and
+    clean target in place. The raw CSVs and a manifest recording the pull time
+    and checksums are then published together to ``<DATA_DIR>/raw/fred/``,
+    followed by ``<DATA_DIR>/clean/fed_funds_target.{csv,parquet}``.
     """
     data_dir = Path(data_dir) if data_dir is not None else config("DATA_DIR")
     raw_dir = data_dir / "raw" / "fred"
-    point, upper, lower = (download_fred_series(s, raw_dir) for s in TARGET_SERIES_IDS)
-    target = build_target_series(point, upper, lower)
+    with fred_session() as session:
+        raw = {series: fetch_fred_csv(session, series) for series in TARGET_SERIES_IDS}
+    parsed = [parse_fred_csv(raw[s].decode("utf-8"), s) for s in TARGET_SERIES_IDS]
+    target = build_target_series(*parsed)
+    manifest = {
+        "source": FRED_CSV_URL,
+        "pulled_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "series": {
+            series: {
+                "first_observation": f"{values.index.min():%Y-%m-%d}",
+                "last_observation": f"{values.index.max():%Y-%m-%d}",
+                "rows": len(values),
+                "sha256": hashlib.sha256(raw[series]).hexdigest(),
+            }
+            for series, values in zip(TARGET_SERIES_IDS, parsed)
+        },
+    }
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=raw_dir, prefix=".fred-staging-") as tmp:
+        staging = Path(tmp)
+        for series, content in raw.items():
+            (staging / f"{series}.csv").write_bytes(content)
+        (staging / MANIFEST_NAME).write_text(json.dumps(manifest, indent=2) + "\n")
+        publish_staged_files(staging, raw_dir, raw_file_names())
     publish_calendar_frames({TARGET_NAME: target.reset_index()}, data_dir / "clean")
     return target
 

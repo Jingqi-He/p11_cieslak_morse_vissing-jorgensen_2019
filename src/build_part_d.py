@@ -39,8 +39,13 @@ TARGET_COLUMN = "target_upper"
 TABLE9_REPLICATION_END = "2008-12-31"
 UPDATE_START = "2017-01-01"
 
-# name: (start, end, which quintile breakpoints). "replication" holds the
-# 1994-2016 cutoffs fixed, as the paper does and as an out-of-sample test needs.
+# name: (start, end, which quintile breakpoints).
+# - "own" re-estimates the cutoffs on the sample itself. The paper sets its
+#   cutoffs over its full sample, so the 1994-latest updates rerun that
+#   procedure on the longer sample.
+# - "replication" holds the 1994-2016 cutoffs fixed. The 2017-latest
+#   out-of-sample test needs this, and the 1994-2008 Table 9 replication uses
+#   it because the paper sets Table 7's quintiles over 1994-2016.
 FIGURE4_SAMPLES = {
     "1994_2016": (REPLICATION_START_DATE, REPLICATION_END_DATE, "own"),
     "1994_latest": (REPLICATION_START_DATE, None, "own"),
@@ -341,21 +346,38 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
     return comparison
 
 
+def read_inputs(data_dir):
+    """Read Part A's calendar files and the target as one consistent snapshot.
+
+    Part A's publisher holds ``clean/.publish.lock`` while it replaces files,
+    so reading all three under the same lock means a concurrent refresh can
+    never pair one generation of the daily calendar with another of the
+    meeting events.
+    """
+    from filelock import FileLock
+
+    clean = Path(data_dir) / "clean"
+    with FileLock(str(clean / ".publish.lock")):
+        calendar = pd.read_parquet(clean / "fomc_calendar_daily.parquet")
+        events = pd.read_parquet(clean / "fomc_meetings.parquet")
+        target = pd.read_parquet(clean / "fed_funds_target.parquet").set_index("date")
+    return calendar, events, target
+
+
 def main(argv=None):
     from clean_fama_french import read_daily_factors
-    from pull_fed_funds_target import load_fed_funds_target
 
     data = config("DATA_DIR")
     parser = ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--factors", type=Path, default=data / "raw/F-F_Research_Data_Factors_daily.csv")
     args, _ = parser.parse_known_args(argv)
 
-    clean = data / "clean"
+    calendar, events, target = read_inputs(data)
     comparison = build_outputs(
         factors=read_daily_factors(args.factors),
-        calendar=pd.read_parquet(clean / "fomc_calendar_daily.parquet"),
-        events=pd.read_parquet(clean / "fomc_meetings.parquet"),
-        target_daily=load_fed_funds_target(data),
+        calendar=calendar,
+        events=events,
+        target_daily=target,
         output_dir=config("OUTPUT_DIR") / "part_d",
     )
     outside = comparison[~comparison["within_tolerance"]]

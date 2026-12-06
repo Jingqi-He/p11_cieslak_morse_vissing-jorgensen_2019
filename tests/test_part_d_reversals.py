@@ -104,6 +104,24 @@ def test_factor_row_on_a_calendar_holiday_is_zeroed_like_part_b():
     assert panel.loc["2024-01-15", "xret"] == 0
 
 
+def test_look_back_holidays_before_the_calendar_come_from_nyse():
+    # Thanksgiving 1993 is an NYSE closure inside the pre-1994 look-back
+    days = pd.bdate_range("1993-11-15", "1994-01-31", name="date")
+    f = pd.DataFrame({"market_excess": 0.001, "risk_free": 0.0001}, index=days)
+    f = f.drop(pd.Timestamp("1993-11-25"))
+    panel = rv.prepare_daily_panel(f, _calendar(pd.bdate_range("1994-01-03", "1994-01-31")))
+    assert panel.loc["1993-11-25", "is_holiday"] and panel.loc["1993-11-25", "xret"] == 0
+    assert not panel.loc["1993-11-24", "is_holiday"]
+
+
+def test_missing_look_back_trading_day_is_an_error_not_a_holiday():
+    days = pd.bdate_range("1993-11-15", "1994-01-31", name="date")
+    f = pd.DataFrame({"market_excess": 0.001, "risk_free": 0.0001}, index=days)
+    f = f.drop([pd.Timestamp("1993-11-24"), pd.Timestamp("1993-11-25")])
+    with pytest.raises(ValueError, match=r"Missing Fama-French returns on 1 trading days, e\.g\. 1993-11-24"):
+        rv.prepare_daily_panel(f, _calendar(pd.bdate_range("1994-01-03", "1994-01-31")))
+
+
 def test_weekend_factor_rows_are_rejected():
     f = pd.DataFrame(
         {"market_excess": [0.001], "risk_free": [0.0001]}, index=pd.to_datetime(["1950-01-07"])

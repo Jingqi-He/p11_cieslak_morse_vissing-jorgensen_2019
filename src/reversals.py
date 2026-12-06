@@ -71,6 +71,8 @@ def prepare_daily_panel(factors, calendar):
         ``clean_fama_french.read_daily_factors`` output: indexed by trading
         date with decimal ``market_excess`` and ``risk_free``. It may start
         before the calendar; earlier weekdays are only used for look-backs.
+        A weekday without a return must be an NYSE closure, otherwise this
+        raises.
     calendar : pd.DataFrame
         Part A's ``fomc_calendar_daily`` frame (``date``, ``cycle_day``,
         ``cycle_week``, ``is_market_holiday``), a continuous Monday-Friday grid.
@@ -105,23 +107,39 @@ def prepare_daily_panel(factors, calendar):
     panel = pd.DataFrame(
         {"xret": factors["market_excess"], "rf": factors["risk_free"]}
     ).reindex(days)
-    holiday = panel["xret"].isna()
-    # Inside the calendar, the NYSE session flag decides, as in Part B.
-    in_cal = days[(days >= cal.index.min()) & (days <= cal.index.max())]
-    cal_holiday = cal.loc[in_cal, "is_market_holiday"].astype(bool)
-    gaps = in_cal[holiday.loc[in_cal].to_numpy() & ~cal_holiday.to_numpy()]
+    # Closures come from the NYSE calendar everywhere: Part A's flag inside its
+    # calendar and the same pandas-market-calendars source in the look-back
+    # before it, so a missing return on a trading day is never mistaken for a
+    # holiday.
+    inside = (days >= cal.index.min()) & (days <= cal.index.max())
+    closed = pd.Series(False, index=days)
+    closed[inside] = cal.loc[days[inside], "is_market_holiday"].astype(bool).to_numpy()
+    if (~inside).any():
+        closed[~inside] = nyse_closed(days[~inside])
+    gaps = days[panel["xret"].isna().to_numpy() & ~closed.to_numpy()]
     if len(gaps):
         raise ValueError(
             f"Missing Fama-French returns on {len(gaps)} trading days, e.g. {gaps[0]:%Y-%m-%d}"
         )
-    holiday.loc[in_cal] = cal_holiday.to_numpy()
-    panel["is_holiday"] = holiday
-    panel.loc[holiday, ["xret", "rf"]] = 0.0
+    panel["is_holiday"] = closed
+    panel.loc[closed, ["xret", "rf"]] = 0.0
     panel["mkt"] = panel["xret"] + panel["rf"]
     panel = panel.join(cal[["cycle_day", "cycle_week"]], how="left")
     panel["cycle_week"] = panel["cycle_week"].astype("Float64").astype(float)
     panel["week_group"] = label_week_group(panel["cycle_week"])
     return panel
+
+
+def nyse_closed(dates):
+    """True for weekdays without an NYSE session (same source as Part A)."""
+    import pandas_market_calendars as mcal
+
+    sessions = (
+        mcal.get_calendar("NYSE")
+        .valid_days(start_date=dates.min(), end_date=dates.max())
+        .tz_localize(None)
+    )
+    return ~pd.DatetimeIndex(dates).isin(sessions)
 
 
 def label_week_group(cycle_week, even_weeks=EVEN_WEEKS, odd_weeks=ODD_WEEKS):

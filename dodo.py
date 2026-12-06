@@ -15,7 +15,7 @@ from atomic_io import atomic_write_bytes
 from pull_fomc_sources import fed_sources
 from prepare_table2 import author_input_path
 from pull_table2_wrds import ftse_cache_path
-from pull_fed_funds_target import TARGET_NAME, TARGET_SERIES_IDS
+from pull_fed_funds_target import TARGET_NAME, raw_file_names
 from build_part_d import output_names as part_d_output_names
 from settings import config
 
@@ -317,7 +317,7 @@ def task_figure1():
     }
 
 
-PART_D_TARGET_FILES = [DATA / "raw/fred" / f"{series}.csv" for series in TARGET_SERIES_IDS] + [
+PART_D_TARGET_FILES = [DATA / "raw/fred" / name for name in raw_file_names()] + [
     CLEAN / f"{TARGET_NAME}.{ext}" for ext in ("csv", "parquet")
 ]
 

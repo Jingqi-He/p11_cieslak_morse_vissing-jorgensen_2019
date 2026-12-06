@@ -305,6 +305,12 @@ the shared calendar, pulls the fed funds target from FRED (`doit part_d_target`,
 no API key), and writes Figure 4, Table 9 and their underlying CSVs to
 `_output/part_d/`.
 
+The FRED pull is cached: later runs reuse it, so results stay fixed to one data
+vintage. `_data/raw/fred/manifest.json` records when the series were pulled,
+their last observation dates and checksums. To move to a newer vintage, run
+`doit forget part_d_target` and then `doit part_d`. That re-pulls FRED, and
+Part D is rebuilt whenever the pulled target differs from the cached one.
+
 Figure 4 sorts each weekday into quintiles of its excess return over days t-5
 to t-1, with breakpoints set over all 1994-2016 days, and compares day-t returns
 in even and odd weeks (Panel A) and in each week separately (Panel B). The
@@ -342,7 +348,14 @@ Table 7 prints 280 even-week days for the second definition, but its own row
 against bands of 0.05 and 0.25 but are not enforced, because they depend on the
 FRED vintage.
 
-Updates cover 1994-latest for both exhibits, plus 2017-latest for Figure 4,
-sorted with the fixed 1994-2016 breakpoints. `src/fed_funds_futures.py` loads
+There are two kinds of update.
+
+- **1994-latest (both exhibits):** reruns the paper's procedure on the longer
+  sample. The paper sets its quintile cutoffs over its own full sample, so the
+  cutoffs here are re-estimated over 1994-latest.
+- **2017-latest (Figure 4):** an out-of-sample test. It keeps the 1994-2016
+  cutoffs fixed, so no post-2016 information enters the sorting.
+
+`part_d_sample_windows.csv` records which cutoffs each output used. `src/fed_funds_futures.py` loads
 optional futures prices (see `data_manual/data_README.md`); Table 9 does not
 use them.

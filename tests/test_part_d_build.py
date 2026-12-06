@@ -1,9 +1,12 @@
 """Check the Part D build end to end on synthetic data and Part A's real labels."""
 
+import threading
+
 import numpy as np
 import pandas as pd
 import pandas_market_calendars as mcal
 import pytest
+from filelock import FileLock
 
 import build_part_d as bpd
 from clean_fomc_calendar import build_cycle_calendar
@@ -133,3 +136,44 @@ def test_dodo_declares_the_published_outputs():
     targets = dodo.task_part_d()["targets"]
     assert [t.name for t in targets] == bpd.output_names()
     assert "dodo.py" in dodo.task_part_d()["file_dep"]
+
+
+def test_inputs_are_read_under_the_publication_lock(tmp_path, world):
+    _, calendar, events, target_daily = world
+    clean = tmp_path / "clean"
+    clean.mkdir()
+    calendar.to_parquet(clean / "fomc_calendar_daily.parquet", index=False)
+    events.to_parquet(clean / "fomc_meetings.parquet", index=False)
+    target_daily.rename_axis("date").reset_index().to_parquet(
+        clean / "fed_funds_target.parquet", index=False
+    )
+    publisher = FileLock(str(clean / ".publish.lock"))
+    publisher.acquire()  # a calendar refresh is mid-publication
+    done, result = threading.Event(), {}
+
+    def read():
+        result["inputs"] = bpd.read_inputs(tmp_path)
+        done.set()
+
+    reader = threading.Thread(target=read)
+    reader.start()
+    try:
+        assert not done.wait(0.3), "inputs were read while a publication held the lock"
+    finally:
+        publisher.release()
+    assert done.wait(10)
+    reader.join()
+    cal, ev, tgt = result["inputs"]
+    assert len(cal) == len(calendar) and len(ev) == len(events)
+    assert tgt.index.name == "date" and "target_upper" in tgt
+
+
+def test_target_refresh_propagates_to_the_part_d_build():
+    import dodo
+    import pull_fed_funds_target as pt
+
+    target_task = dodo.task_part_d_target()
+    assert [p.name for p in target_task["targets"]][: len(pt.raw_file_names())] == pt.raw_file_names()
+    # `doit forget part_d_target` re-pulls; a changed target then rebuilds Part D.
+    assert dodo.CLEAN / "fed_funds_target.parquet" in dodo.task_part_d()["file_dep"]
+    assert "part_d_target" in dodo.task_part_d()["task_dep"]

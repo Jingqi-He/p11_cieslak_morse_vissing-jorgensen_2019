@@ -29,3 +29,23 @@ Run `python -m doit part_a_data` to build and test data/exhibits; run `python -m
 doit` for the report, executed notebook and ChartBook site as well. Local results
 are recorded in the generated test XML and validation summary. Remote checks and
 the teammate review must run again after this follow-up is pushed to the same PR.
+
+# PR 4 review follow-up (Part D)
+
+Each Sourcery finding was checked against the code. Confirmed findings were
+fixed with a regression test. The others are explained below. All findings were
+rated medium; none affected the replicated numbers.
+
+| Finding | Assessment and resulting change |
+|---|---|
+| Missing weekdays are treated as holidays (`reversals.py`) | Confirmed. Before Part A's calendar starts, a missing factor return was assumed to be a holiday and set to zero. Closures there now come from the same NYSE calendar Part A uses (`pandas-market-calendars`), and a missing return on an NYSE trading day stops the build. The 1992-1993 factor file matches the NYSE sessions exactly, so results are unchanged. Tests cover a 1993 Thanksgiving closure and a missing trading day. |
+| Calendar refresh aborts Part D (`build_part_d.py`) | Confirmed. The build fails closed, so it could not publish wrong outputs, but a concurrent `calendar_clean` could make it fail spuriously. `read_inputs` now reads the daily calendar, the meeting events and the target under the `clean/.publish.lock` that Part A's publisher holds. A two-thread test verifies that the reader waits while a publication holds the lock. |
+| Raw series no longer match the clean target (`pull_fed_funds_target.py`) | Confirmed. The pull now downloads and parses all three series and builds the target before writing anything. The raw CSVs are then published together with `publish_staged_files`, followed by the clean target. A test makes the third download fail and checks that the previous raw and clean files are unchanged. |
+| Transient FRED errors abort updates | Confirmed. Downloads use a session with bounded retries and backoff, the same pattern as `pull_fomc_sources.py`, extended to 429 and 5xx responses. A test checks the retry configuration. |
+| Fed target cache stops updating (`dodo.py`) | Confirmed as a documentation gap. The cache is intentional, because silently re-pulling would change Table 9 between runs. The refresh path is now `doit forget part_d_target` followed by `doit part_d`; this sequence was verified to re-pull and then rebuild. A new `raw/fred/manifest.json` records the pull time, last observations and checksums. A test checks that the target task feeds `part_d`. |
+| Updated thresholds shift over time | Not changed; documented instead. The 1994-latest updates deliberately rerun the paper's procedure, which sets quintile cutoffs over the full sample, on the longer sample. The 2017-latest out-of-sample test keeps the 1994-2016 cutoffs fixed. The README previously described only the latter, which explains the reading; it now describes both, and `part_d_sample_windows.csv` records the cutoffs each output used. |
+| Older results replace newer outputs | Not changed. This concerns the shared `atomic_io` helpers that every part publishes through. doit runs this project's tasks one at a time against a single dependency database, and the publication lock already serializes writers. Generation checks would change the shared contract for all parts, so they belong in a separate PR if the team wants them. |
+| Outputs remain from mixed generations after abrupt termination | Not changed. Publication uses the shared `publish_staged_files`, which rolls back on any exception; PR 1 adopted that design. A hard kill can still interrupt it, but doit records a task as up to date only after success, so the next `doit part_d` republishes the complete set. A directory-swap scheme would rely on symlink behaviour that is not portable to Windows, which the project supports. |
+
+Run `python -m doit part_d` to rebuild and recheck Part D. The full test suite
+still passes with the pinned requirements.

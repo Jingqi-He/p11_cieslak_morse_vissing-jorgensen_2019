@@ -1,5 +1,8 @@
 """Check the fed funds target pull, stitching and announcement re-dating."""
 
+import hashlib
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -163,28 +166,81 @@ def test_scheduled_meeting_takes_priority_over_a_later_call():
     assert ev_no_priority.iloc[0]["announcement_date"] == pd.Timestamp("2015-12-17")
 
 
-def test_pull_keeps_raw_files_and_publishes_the_target(tmp_path, monkeypatch):
-    bodies = {
-        "DFEDTAR": "observation_date,DFEDTAR\n2008-12-12,1.00\n2008-12-15,1.00\n",
-        "DFEDTARU": "observation_date,DFEDTARU\n2008-12-16,0.25\n",
-        "DFEDTARL": "observation_date,DFEDTARL\n2008-12-16,0.00\n",
-    }
+FRED_BODIES = {
+    "DFEDTAR": "observation_date,DFEDTAR\n2008-12-12,1.00\n2008-12-15,1.00\n",
+    "DFEDTARU": "observation_date,DFEDTARU\n2008-12-16,0.25\n",
+    "DFEDTARL": "observation_date,DFEDTARL\n2008-12-16,0.00\n",
+}
 
-    class Response:
-        def __init__(self, text):
-            self.text, self.content = text, text.encode()
 
-        def raise_for_status(self):
-            pass
+class _Response:
+    def __init__(self, text):
+        self.text, self.content = text, text.encode()
 
-    def fake_get(url, timeout):
-        return Response(bodies[url.split("id=")[1]])
+    def raise_for_status(self):
+        pass
 
-    monkeypatch.setattr(pt.requests, "get", fake_get)
+
+class _Session:
+    """Stands in for the retrying FRED session; can fail on one series."""
+
+    def __init__(self, bodies, fail_on=None):
+        self.bodies, self.fail_on = bodies, fail_on
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def get(self, url, timeout):
+        series = url.split("id=")[1]
+        if series == self.fail_on:
+            raise pt.requests.ConnectionError("FRED unavailable")
+        return _Response(self.bodies[series])
+
+
+def _published(directory):
+    return {p.name: p.read_bytes() for p in directory.iterdir() if not p.name.startswith(".")}
+
+
+def test_pull_publishes_raw_files_manifest_and_target(tmp_path, monkeypatch):
+    monkeypatch.setattr(pt, "fred_session", lambda: _Session(FRED_BODIES))
     target = pt.pull_fed_funds_target(tmp_path)
+    raw = tmp_path / "raw" / "fred"
+    assert sorted(_published(raw)) == sorted(pt.raw_file_names())
     for series in pt.TARGET_SERIES_IDS:
-        assert (tmp_path / "raw" / "fred" / f"{series}.csv").read_text() == bodies[series]
+        assert (raw / f"{series}.csv").read_text() == FRED_BODIES[series]
+    manifest = json.loads((raw / "manifest.json").read_text())
+    assert set(manifest["series"]) == set(pt.TARGET_SERIES_IDS)
+    assert manifest["series"]["DFEDTARU"]["last_observation"] == "2008-12-16"
+    assert manifest["series"]["DFEDTAR"]["sha256"] == hashlib.sha256(
+        FRED_BODIES["DFEDTAR"].encode()
+    ).hexdigest()
+    assert manifest["pulled_at_utc"].endswith("+00:00")
     loaded = pt.load_fed_funds_target(tmp_path)
     assert loaded.loc["2008-12-16", "target"] == pytest.approx(0.125)
     assert loaded.loc["2008-12-16", "target_upper"] == 0.25
     assert len(loaded) == len(target)
+
+
+def test_failed_download_leaves_the_previous_pull_untouched(tmp_path, monkeypatch):
+    monkeypatch.setattr(pt, "fred_session", lambda: _Session(FRED_BODIES))
+    pt.pull_fed_funds_target(tmp_path)
+    raw, clean = tmp_path / "raw" / "fred", tmp_path / "clean"
+    raw_before, clean_before = _published(raw), _published(clean)
+
+    newer = dict(FRED_BODIES, DFEDTAR="observation_date,DFEDTAR\n2008-12-11,1.00\n")
+    monkeypatch.setattr(pt, "fred_session", lambda: _Session(newer, fail_on="DFEDTARL"))
+    with pytest.raises(pt.requests.ConnectionError):
+        pt.pull_fed_funds_target(tmp_path)
+    # The first series downloaded fine, but nothing was published.
+    assert _published(raw) == raw_before
+    assert _published(clean) == clean_before
+
+
+def test_fred_session_retries_transient_failures():
+    with pt.fred_session() as session:
+        retry = session.get_adapter("https://fred.stlouisfed.org").max_retries
+    assert retry.total == 3 and retry.backoff_factor == 1
+    assert {429, 500, 502, 503, 504} <= set(retry.status_forcelist)
