@@ -11,10 +11,12 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from atomic_io import atomic_write_bytes
+from atomic_io import atomic_write_bytes, published_files
 from pull_fomc_sources import fed_sources
 from prepare_table2 import author_input_path
 from pull_table2_wrds import ftse_cache_path
+from pull_fed_funds_target import TARGET_NAME, clean_file_names, raw_file_names
+from build_part_d import output_names as part_d_output_names
 from settings import config
 
 DATA = config("DATA_DIR")
@@ -181,7 +183,8 @@ def compile_report(name="part_a_report"):
     if name == "part_c_report":
         assets.extend([
             ROOT / "reports/part_c_report.tex", ROOT / "reports/table6_section.tex",
-            ROOT / "reports/figure1_section.tex", OUTPUT / "table6_summary.tex",
+            ROOT / "reports/figure1_section.tex", ROOT / "reports/part_d_section.tex",
+            OUTPUT / "table6_summary.tex",
             *[OUTPUT / f"table6_{version}.tex" for version in ("replication", "date_comparison", "update")],
             *[path for path in figure1_files() if path.suffix == ".pdf"],
         ])
@@ -189,8 +192,13 @@ def compile_report(name="part_a_report"):
     # Windows TeX Live can reject a Unicode output directory passed to latexmk.
     with TemporaryDirectory(prefix="fomc-report-") as stage:
         stage = Path(stage)
-        for asset in assets:
-            shutil.copyfile(asset, stage / asset.name)
+        with published_files(OUTPUT):
+            for asset in assets:
+                shutil.copyfile(asset, stage / asset.name)
+        if name == "part_c_report":
+            with published_files(OUTPUT / "part_d"):
+                for asset in part_d_report_files():
+                    shutil.copyfile(asset, stage / asset.name)
         result = subprocess.run(
             ["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode", f"{name}.tex"],
             cwd=stage,
@@ -221,11 +229,11 @@ def task_calendar_report():
 
 
 def task_build_chartbook_site():
-    """Build the project ChartBook with the calendar and Parts B and C."""
+    """Build the project ChartBook with the exhibits from all four parts."""
     return {
         "actions": [script_action("build_calendar_site.py")],
         "task_dep": ["calendar_notebook", "figure1", "table2_source_comparison",
-                     "table2_replication_check", "table2_wrds", "table6"],
+                     "table2_replication_check", "table2_wrds", "table6", "part_d"],
         "file_dep": [
             "dodo.py",
             *EXHIBIT_FILES,
@@ -241,9 +249,12 @@ def task_build_chartbook_site():
             CLEAN / "board_meetings_fed.csv",
             CLEAN / "table6_board_audit.csv",
             OUTPUT / "table2_source_comparison.csv",
+            *[OUTPUT / "part_d" / name for name in part_d_output_names()],
+            CLEAN / f"{TARGET_NAME}.parquet",
             OUTPUT / "02_fomc_calendar.ipynb",
             "chartbook.toml",
             "README.md",
+            "src/atomic_io.py",
             "src/build_calendar_site.py",
             *list((ROOT / "docs_src").rglob("*.md")),
         ],
@@ -314,6 +325,22 @@ def figure1_files():
         for ext in ("csv", "png", "pdf")
     ]
 
+def task_fama_french_factors():
+    """Download Ken French's daily factors if the file is not already in _data/raw."""
+    return {
+        "actions": [script_action("pull_fama_french.py")],
+        "file_dep": [
+            "dodo.py",
+            "src/pull_fama_french.py",
+            "src/clean_fama_french.py",
+            "src/atomic_io.py",
+            "src/settings.py",
+        ],
+        # figure1 and part_d list this file in file_dep, so doit runs this first.
+        # No clean action: `doit clean` must not delete a chosen data vintage.
+        "targets": [DATA / "raw/F-F_Research_Data_Factors_daily.csv"],
+    }
+
 
 def task_figure1():
     """Build the original and updated U.S. equity return profiles."""
@@ -332,6 +359,67 @@ def task_figure1():
         "targets": figure1_files(),
         "clean": True,
     }
+
+
+PART_D_TARGET_FILES = [DATA / "raw/fred" / name for name in raw_file_names()] + [
+    CLEAN / name for name in clean_file_names()
+]
+
+
+def clean_part_d_target():
+    """Remove the FRED cache while holding the clean-directory publication lock."""
+    from filelock import FileLock
+
+    CLEAN.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(CLEAN / ".publish.lock")):
+        for path in PART_D_TARGET_FILES:
+            path.unlink(missing_ok=True)
+
+
+def task_part_d_target():
+    """Pull the fed funds target (point and range) from FRED for Part D."""
+    return {
+        "actions": [script_action("pull_fed_funds_target.py")],
+        "file_dep": ["dodo.py", "src/pull_fed_funds_target.py", "src/atomic_io.py", "src/settings.py"],
+        "targets": PART_D_TARGET_FILES,
+        # A plain `clean: True` would delete the target without the lock that
+        # Part D's reader holds, so a concurrent build could fail mid-read.
+        "clean": [clean_part_d_target],
+    }
+
+
+def task_part_d():
+    """Build Figure 4 and Table 9 and check them against the paper."""
+    factors = DATA / "raw/F-F_Research_Data_Factors_daily.csv"
+    return {
+        "actions": [[*script_action("build_part_d.py"), "--factors", str(factors)]],
+        "task_dep": ["calendar_clean", "part_d_target"],
+        "file_dep": [
+            "dodo.py",
+            factors,
+            *CALENDAR_FILES,
+            CLEAN / f"{TARGET_NAME}.parquet",
+            "src/atomic_io.py",
+            "src/build_part_d.py",
+            "src/clean_fama_french.py",
+            "src/clean_fomc_calendar.py",
+            "src/pull_fed_funds_target.py",
+            "src/reversals.py",
+            "src/settings.py",
+            "src/table9.py",
+        ],
+        "targets": [OUTPUT / "part_d" / name for name in part_d_output_names()],
+        "clean": True,
+    }
+
+
+def part_d_report_files():
+    """Return the original and updated Figure 4 and Table 9 report assets."""
+    filenames = [
+        f"figure4{panel}_{sample}.pdf"
+        for sample in ("1994_2016", "1994_latest") for panel in ("a", "b")
+    ] + ["table9_1994_2008.tex", "table9_1994_latest.tex"]
+    return [OUTPUT / "part_d" / name for name in filenames]
 
 
 def table2_files(source):
@@ -424,7 +512,7 @@ def task_table2_report():
 
 
 def task_project():
-    """Run the tested calendar, Table 2 regressions and the project displays."""
+    """Run the project tests, combined PDF and ChartBook."""
     return {"actions": [], "task_dep": ["run_pytest", "part_c_report", "build_chartbook_site"]}
 
 
@@ -471,7 +559,7 @@ def task_table6_replication_check():
     return {
         "actions": [[*script_action("build_table6.py"), "replication"]],
         "task_dep": ["table6_prepare:replication"],
-        "file_dep": ["src/build_table6.py", CLEAN / "table6_replication.parquet"],
+        "file_dep": ["src/build_table6.py", "src/atomic_io.py", CLEAN / "table6_replication.parquet"],
         "targets": table6_files("replication"),
         "clean": True,
     }
@@ -482,7 +570,7 @@ def task_table6_update():
     return {
         "actions": [[*script_action("build_table6.py"), "update"]],
         "task_dep": ["table6_prepare:update"],
-        "file_dep": ["src/build_table6.py", CLEAN / "table6_update.parquet", CLEAN / "table6_author_dates.parquet",
+        "file_dep": ["src/build_table6.py", "src/atomic_io.py", CLEAN / "table6_update.parquet", CLEAN / "table6_author_dates.parquet",
                      CLEAN / "table6_board_audit.parquet"],
         "targets": [*table6_files("update"), *table6_files("date_comparison"), OUTPUT / "table6_summary.tex"],
         "clean": True,
@@ -495,14 +583,15 @@ def task_table6():
 
 
 def task_part_c_report():
-    """Compile the combined interim report with Figure 1 and Tables 2 and 6."""
+    """Compile the combined report with the exhibits from all four parts."""
     interim = task_table2_report()
     return {
         "actions": [(compile_report, ["part_c_report"])],
-        "task_dep": [*interim["task_dep"], "figure1", "table6"],
+        "task_dep": [*interim["task_dep"], "figure1", "table6", "part_d"],
         "file_dep": [
             *interim["file_dep"], "reports/part_c_report.tex", "reports/figure1_section.tex",
-            "reports/table6_section.tex", *figure1_files(), OUTPUT / "table6_summary.tex",
+            "reports/table6_section.tex", "reports/part_d_section.tex",
+            *figure1_files(), *part_d_report_files(), OUTPUT / "table6_summary.tex",
             *[OUTPUT / f"table6_{version}.tex" for version in ("replication", "date_comparison", "update")],
         ],
         "targets": [OUTPUT / "part_c_report.pdf"],

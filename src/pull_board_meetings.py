@@ -8,10 +8,11 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
+from filelock import FileLock
 import pandas as pd
 from pypdf import PdfReader
 
-from atomic_io import publish_calendar_frames
+from atomic_io import publish_calendar_frames, published_files
 from pull_fomc_sources import download
 from settings import config
 
@@ -57,7 +58,7 @@ def download_minutes(directory, refresh=False):
 
     def cache_pdf(document):
         url, _, path = document
-        download(url, path)
+        download(url, path, refresh)
         return document
 
     with ThreadPoolExecutor(max_workers=6) as workers:
@@ -99,14 +100,19 @@ def standalone_meetings(records, calendar):
 def pull_board_meetings(refresh=False):
     """Extract the dated public minutes into the shared data directory."""
     clean = config("DATA_DIR") / "clean"
-    calendar = pd.read_parquet(clean / "fomc_calendar_daily.parquet", columns=["date", "is_scheduled_meeting_day"])
-    records = parse_minutes(download_minutes(board_directory(), refresh))
-    meetings = standalone_meetings(records, calendar)
-    publish_calendar_frames({"board_meetings_fed": meetings}, clean)
+    directory = board_directory()
+    directory.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(directory / ".refresh.lock")):
+        with published_files(clean):
+            calendar = pd.read_parquet(clean / "fomc_calendar_daily.parquet",
+                                       columns=["date", "is_scheduled_meeting_day"])
+        records = parse_minutes(download_minutes(directory, refresh))
+        meetings = standalone_meetings(records, calendar)
+        publish_calendar_frames({"board_meetings_fed": meetings}, clean)
     print(f"Extracted {len(meetings)} official Board dates through {meetings['date'].max():%Y-%m-%d}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--refresh", action="store_true", help="Refresh the Fed index pages.")
+    parser.add_argument("--refresh", action="store_true", help="Refresh the Fed index pages and minutes PDFs.")
     pull_board_meetings(parser.parse_args().refresh)

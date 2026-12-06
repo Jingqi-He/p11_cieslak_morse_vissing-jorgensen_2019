@@ -1,8 +1,16 @@
 """Verify Board-date parsing, the Table 6 lookback and regression outputs."""
 
+import subprocess
+import sys
+from math import sqrt
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
+import prepare_table6 as prep
+import pull_board_meetings as board
+from atomic_io import published_files
 from build_table6 import check_replication, fit_table6, significance_stars, write_report_summary
 from prepare_table6 import (
     author_input_path, meeting_reconciliation, previous_board_meeting,
@@ -32,11 +40,78 @@ def test_minutes_link_and_date_headings():
     assert list(meeting_headings(text)) == list(pd.to_datetime(["2007-07-09", "2007-08-06"]))
 
 
+@pytest.mark.parametrize("refresh", [False, True])
+def test_minutes_refresh_applies_to_indexes_and_pdfs(tmp_path, monkeypatch, refresh):
+    calls = []
+
+    def download(url, path, refresh=False):
+        calls.append((path.suffix, refresh))
+        if path.suffix == ".html":
+            path.write_text('<a href="/minutes.pdf">Board minutes (PDF)</a>')
+
+    monkeypatch.setattr(board, "download", download)
+    assert len(board.download_minutes(tmp_path, refresh)) == 1
+    assert calls == [(".html", refresh), (".html", refresh), (".pdf", refresh)]
+
+
+def test_interrupted_publication_recovers_previous_batch(tmp_path):
+    staging = tmp_path / "stage"
+    staging.mkdir()
+    (tmp_path / "table.csv").write_text("old csv")
+    (tmp_path / "table.tex").write_text("old tex")
+    for name in ("table.csv", "table.html", "table.tex"):
+        (staging / name).write_text("new version")
+    script = """
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from atomic_io import publish_staged_files
+
+replace = Path.replace
+def interrupt_after_html(self, target):
+    result = replace(self, target)
+    if target.name == "table.html":
+        os._exit(42)
+    return result
+
+Path.replace = interrupt_after_html
+directory = Path(sys.argv[2])
+publish_staged_files(directory / "stage", directory, ["table.csv", "table.html", "table.tex"])
+"""
+    src = Path(__file__).resolve().parents[1] / "src"
+    result = subprocess.run([sys.executable, "-c", script, str(src), str(tmp_path)], timeout=20)
+    assert result.returncode == 42
+    assert (tmp_path / "table.csv").read_text() == "new version"
+    with published_files(tmp_path):
+        assert (tmp_path / "table.csv").read_text() == "old csv"
+        assert (tmp_path / "table.tex").read_text() == "old tex"
+        assert not (tmp_path / "table.html").exists()
+    assert not (tmp_path / ".publish-recovery").exists()
+
+
 def test_lookback_includes_lag_five_and_excludes_same_day():
     weekdays = pd.bdate_range("2024-01-12", "2024-01-23")
     assert previous_board_meeting(weekdays, [weekdays[0]]).tolist() == [False, True, True, True, True, True, False, False]
     sunday = pd.Timestamp("2024-01-14")
     assert not previous_board_meeting(weekdays, [sunday]).any()
+
+
+def test_replication_keeps_meeting_history_outside_return_sample(monkeypatch):
+    dates = pd.bdate_range("1993-12-24", "1994-01-05", name="date")
+    source = pd.DataFrame({"year": dates.year, "month": dates.month, "day": dates.day,
+                           "dr": dates.isin(pd.to_datetime(["1993-12-24", "1993-12-27"])),
+                           "mktrf": 0.2, "rf": 0.01})
+    monkeypatch.setattr(prep, "read_author_stata", lambda *_: source)
+    authors = read_author_data(None)
+    sample = dates[dates >= REPLICATION_START_DATE]
+    calendar = pd.DataFrame({"cycle_week": 1, "in_paper_window": True}, index=sample)
+    meetings = authors.index[authors["board_meeting"]]
+    assert meetings.tolist() == [pd.Timestamp("1993-12-27")]
+    panel = regression_panel(calendar, authors["excess_return_pct"], meetings)
+    assert panel["date"].tolist() == list(sample)
+    assert panel["after_board_meeting"].tolist() == [True, False, False]
 
 
 def test_panel_builds_lookback_before_excluding_cycle_days():
@@ -72,13 +147,15 @@ def test_official_calendar_drops_fomc_decision_dates_and_weekends():
 
 def test_table6_estimates_groups_against_odd_without_board_meeting():
     groups = [(0, True), (2, True), (4, True), (6, True), (0, False), (3, True), (-1, False)]
-    panel = pd.DataFrame([(week, after, mean + noise)
-        for (week, after), mean in zip(groups, [6, 5, 4, 3, 2, 1, -1])
+    panel = pd.DataFrame([(week, after, mean + scale * noise)
+        for scale, ((week, after), mean) in enumerate(zip(groups, [6, 5, 4, 3, 2, 1, -1]), start=1)
         for noise in [-0.2, 0, 0.2]], columns=["cycle_week", "after_board_meeting", "excess_return_pct"])
     estimates = fit_table6(panel)
     assert estimates["coefficient"].tolist() == pytest.approx([7, 6, 5, 4, 3, 2, -1])
     assert estimates["group_observations"].tolist() == [3] * 7
-    assert estimates["std_error_hc1"].gt(0).all()
+    # Each group mean has variance scale squared / 75 after HC1 adjustment.
+    variances = [(scale**2 + 7**2) / 75 for scale in range(1, 7)] + [7**2 / 75]
+    assert estimates["std_error_hc1"].tolist() == pytest.approx([sqrt(value) for value in variances])
     with pytest.raises(ValueError, match="replication failed"):
         check_replication(estimates)
 

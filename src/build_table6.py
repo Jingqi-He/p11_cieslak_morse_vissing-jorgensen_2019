@@ -5,9 +5,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pandas as pd
+from filelock import FileLock
 from statsmodels.api import OLS, add_constant
 
-from atomic_io import publish_staged_files
+from atomic_io import publish_staged_files, published_files
 from settings import REPLICATION_END_DATE, config
 
 
@@ -162,8 +163,10 @@ def write_report_summary(audit, comparison, full_sample, out_of_sample, end, out
 
 def build_update(clean, output):
     """Calculate the same-sample date comparison and all update periods."""
-    updated = pd.read_parquet(clean / "table6_update.parquet")
-    author_dates = pd.read_parquet(clean / "table6_author_dates.parquet")
+    with published_files(clean):
+        updated = pd.read_parquet(clean / "table6_update.parquet")
+        author_dates = pd.read_parquet(clean / "table6_author_dates.parquet")
+        audit = pd.read_parquet(clean / "table6_board_audit.parquet")
     original = updated["date"].le(REPLICATION_END_DATE)
     end = updated["date"].max().strftime("%Y-%m-%d")
     update = {"1994-2016": fit_table6(updated.loc[original]),
@@ -175,7 +178,6 @@ def build_update(clean, output):
     write_exhibit("table6_date_comparison", comparison, "Table 6 Board Meeting Date Comparison",
                   "Both columns use the same 1994-2016 Fama-French returns and FOMC calendar. "
                   "The Board dates come from the authors' data in the first column and from the reconstruction in the second.", output)
-    audit = pd.read_parquet(clean / "table6_board_audit.parquet")
     write_report_summary(audit, comparison, update[f"1994 to {end}"], update[f"2017 to {end}"], end, output)
 
 
@@ -183,10 +185,12 @@ def build_table6(version):
     """Build the selected exhibits before replacing any previous outputs."""
     clean, output = config("DATA_DIR") / "clean", config("OUTPUT_DIR")
     output.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output, prefix=".table6-stage-") as temporary:
+    with (FileLock(str(output / ".table6-build.lock")),
+          TemporaryDirectory(dir=output, prefix=".table6-stage-") as temporary):
         staging = Path(temporary)
         if version == "replication":
-            panel = pd.read_parquet(clean / "table6_replication.parquet")
+            with published_files(clean):
+                panel = pd.read_parquet(clean / "table6_replication.parquet")
             estimates = fit_table6(panel)
             check_replication(estimates)
             caption = "This table uses the authors' original Board dates and returns from 1994 to 2016."

@@ -22,7 +22,7 @@ python -m pip install -r requirements-part-c.txt
 
 Windows: use `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
 After preparing the Table 2 and Table 6 inputs, run `doit` to build the calendar,
-Figure 1, Tables 2 and 6, tests, the interim report, and the ChartBook site.
+Figures 1 and 4, Tables 2, 6 and 9, tests, the combined report, and the ChartBook site.
 Use `doit figure1` to build the Part B exhibits independently.
 
 For Part A alone, install `requirements-part-a.txt`. Then `doit part_a` builds
@@ -310,7 +310,7 @@ and [current index](https://www.federalreserve.gov/monetarypolicy/discount-rate-
 doit board_meetings            # Pull and parse the public calendar, no return data needed
 doit table6_replication_check  # Original returns and Board dates, 1994-2016
 doit table6_update             # Public reconstruction, same-sample comparison and update
-doit part_c_report            # Build the interim PDF with Figure 1 and Tables 2 and 6
+doit part_c_report            # Build the combined PDF for Parts A-D
 doit build_chartbook_site      # Build the site with the same exhibits
 ```
 
@@ -320,7 +320,7 @@ standalone weekday Board records. The extractor filters weekend dates and
 discount-rate actions on scheduled FOMC decision dates before writing the calendar.
 This follows the author flags in the public overlap. The audit also records the
 Fed's cancellation of the October 5, 2015 meeting. Each meeting from the public
-minutes links back to its PDF and page. To refresh the minute indexes, run
+minutes links back to its PDF and page. To refresh the indexes and minutes PDFs, run
 `python src/pull_board_meetings.py --refresh`.
 
 The regression reuses Part A's weekday calendar and Part B's daily market excess
@@ -339,3 +339,119 @@ same-period comparison changes only the meeting date source.
 | Same-date and same-return comparison | `_output/table6_date_comparison.{csv,html,tex}` |
 | Reconstructed estimates for 1994-2016, full sample, and 2017 onward | `_output/table6_update.{csv,html,tex}` |
 | LaTeX report section and generated findings | `reports/table6_section.tex`, `_output/table6_summary.tex` |
+
+### Part D - Figure 4 and Table 9
+
+Run `doit part_d`. It builds the shared calendar, pulls the fed funds target from
+FRED (`doit part_d_target`, no API key), and writes Figure 4, Table 9 and their
+underlying CSVs to `_output/part_d/`.
+
+The daily factor file described for Part B no longer has to be placed by hand.
+If `_data/raw/F-F_Research_Data_Factors_daily.csv` is missing,
+`doit fama_french_factors` downloads it from the Kenneth R. French Data Library,
+checks it with Part B's reader, and records the source, download time, checksum
+and date coverage in `F-F_Research_Data_Factors_daily_manifest.json`. doit runs
+this before `figure1` and `part_d`. An existing file is never replaced, so a
+chosen vintage stays fixed; delete it to fetch the current one.
+
+On the ChartBook site, Figure 4, Table IX, their data and the comparison with
+the paper are registered under the "Part D" tag, and a Part D page sits under
+Project overview. `doit build_chartbook_site` runs Part D first, so the site
+always shows the current outputs.
+
+The FRED pull is cached: later runs reuse it, so results stay fixed to one data
+vintage. `_data/clean/fed_funds_target_manifest.json` records when the series
+were pulled, the target's coverage, and each raw file's observation range and
+checksum. It is published in the same step as the target it describes. To move
+to a newer vintage, run `doit forget part_d_target` and then `doit part_d`.
+That re-pulls FRED, and Part D is rebuilt whenever the pulled target differs
+from the cached one.
+
+A pull is rejected, and nothing is written, if any of the following holds:
+
+- a FRED value other than the "." missing marker is not a number;
+- a series is empty;
+- the point target and the target range do not meet;
+- the target ends more than 31 days before the pull.
+
+Table 9 only uses meetings whose outcome the cached target actually observes,
+meaning at least three days past the meeting. A later meeting is left out
+rather than forward-filled, so an old cache cannot record a zero change.
+`part_d_sample_windows.csv` reports the target's coverage and the number of
+meetings used.
+
+Figure 4 sorts each weekday into quintiles of its excess return over days t-5
+to t-1, with breakpoints set over all 1994-2016 days, and compares day-t returns
+in even and odd weeks (Panel A) and in each week separately (Panel B). The
+decomposition sums daily log market returns, as in Table 7 Panel B.
+
+Table 9 follows Table IX of the published paper (Journal of Finance, 2019),
+the version the course references. Each observation is one of the 120
+scheduled meetings in 1994-2008. The target change since the previous meeting
+is regressed on two lags and on the past-year sum of even-week excess returns on
+days after a market decline. There is one column for each of three decline definitions:
+lowest-quintile return over the past week; past week and past month; past week,
+month and three months, with a month of 22 and three months of 65 weekdays.
+
+The table note gives Newey-West standard errors with up to 7 lags. The paper
+does not state three other choices; all three columns are reproduced by:
+
+- using the upper limit of the target range after 2008;
+- excluding the meeting day from the look-back;
+- taking the first 1994 meetings' changes and lags from the late-1993 meetings,
+  which gives N = 120.
+
+The one-year look-back also reaches into 1993. Labels for 1993 therefore come
+from Part A's `build_cycle_calendar`, and the build fails unless they equal the
+published calendar on every overlapping date.
+
+The February 2018 working-paper draft prints a different Table 9 (N = 117, with
+coefficients on the return sum of -0.731, -1.005 and -1.275). Part D follows
+the published table.
+
+FRED dates target changes by effective date. Each post-1994 change is re-dated
+to the announcement at most three days earlier. Scheduled meetings are searched
+before conference calls and unscheduled meetings.
+
+Before publishing, the 1994-2016 replication must meet the predeclared
+`ACCEPTANCE` criteria in `src/build_part_d.py`:
+
+- 5,997 days and Table 9 N = 120, exactly;
+- Figure 4A lowest-quintile returns within 1 basis point;
+- the log decomposition within 0.02;
+- the Table 7 decline-day counts within 2 days.
+
+The Table 9 coefficients and t-statistics are reported in `part_d_paper_check.csv`
+against bands of 0.05 and 0.25 but are not enforced, because they depend on the
+FRED vintage.
+
+There are two kinds of update.
+
+- **1994-latest (both exhibits):** reruns the paper's procedure on the longer
+  sample. The paper sets its quintile cutoffs over its own full sample, so the
+  cutoffs here are re-estimated over 1994-latest.
+- **2017-latest (Figure 4):** an out-of-sample test. It keeps the 1994-2016
+  cutoffs fixed, so no post-2016 information enters the sorting.
+
+`part_d_sample_windows.csv` records which cutoffs each output used.
+
+The course also asks the update to cover three policy regimes, reported in
+`part_d_regimes.csv` and `figure4a_regimes`:
+
+- **zero lower bound:** weekdays on which the upper limit of the target range
+  is 0.25%, read from the target itself (2008-12-16 to 2015-12-15 and
+  2020-03-16 to 2022-03-15);
+- **press-conference era:** from 2011-04-27, the Chair's first post-meeting
+  press conference;
+- **2022-2023 hiking cycle:** 2022-03-16 to 2023-07-26, the first and last
+  hikes.
+
+All regimes sort with the fixed 1994-2016 cutoffs, so a decline means the same
+thing in each. Table IX is estimated only where there are at least 30 meetings
+and 5 target moves. That holds in the press-conference era
+(`table9_press_conference`). At the zero lower bound the target moved only on
+the way down, so the regression has nothing to explain. The hiking cycle has
+too few meetings. The summary explains each case, and Figure 4 covers all
+three. `src/fed_funds_futures.py` loads
+optional futures prices (see `data_manual/data_README.md`); Table 9 does not
+use them.

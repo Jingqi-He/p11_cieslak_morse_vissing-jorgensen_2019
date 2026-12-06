@@ -231,6 +231,7 @@ sources = ["fomc_calendar_daily", "Kenneth French Data Library"]
 provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
 description = "Mean forward five-weekday U.S. equity excess returns by FOMC cycle day in the paper sample."
 docs = "The profile averages cumulative market excess returns for the current and following four weekdays."
+tags = ["Part B", "Replication"]
 
 [dataframes.figure1_updated]
 name = "Figure 1 updated return profiles"
@@ -239,6 +240,7 @@ sources = ["fomc_calendar_daily", "Kenneth French Data Library"]
 provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
 description = "Original, full-sample and post-2016 return profiles on the shared calendar."
 docs = "Each sample reports a mean, its confidence interval, and the observation count by cycle day."
+tags = ["Part B", "Update"]
 
 [charts.figure1_original]
 name = "Figure 1 original-sample replication"
@@ -247,6 +249,7 @@ dataframe = "figure1_original"
 units = "Percentage points"
 description = "Average forward five-weekday U.S. equity excess returns in the paper sample."
 docs = "The horizontal axis is the weekday distance from the scheduled FOMC decision."
+tags = ["Part B", "Replication"]
 
 [charts.figure1_updated]
 name = "Figure 1 updated return profiles"
@@ -255,6 +258,7 @@ dataframe = "figure1_updated"
 units = "Percentage points"
 description = "Comparison of the original, full-sample and post-2016 profiles."
 docs = "The profiles share the same weekday calendar and five-day return construction."
+tags = ["Part B", "Update"]
 
 [files.board_minutes]
 name = "Federal Reserve Board discount-rate minutes"
@@ -265,6 +269,7 @@ provider_links = ["https://www.federalreserve.gov/monetarypolicy/discountrate-ar
 license = "US federal government public information"
 description = "Official PDFs used to reconstruct the Board discount-rate calendar from May 2001."
 docs = "The download task caches historical and current Board minutes locally."
+tags = ["Part C", "Source"]
 
 [dataframes.board_meetings_fed]
 name = "Public Board discount-rate records"
@@ -274,6 +279,7 @@ sources = ["file/board_minutes"]
 license = "Derived public calendar facts"
 description = "Standalone weekday Board discount-rate meeting dates and their PDF page links."
 docs = "Dated section headings in the official PDFs supply the source date. The extractor applies the shared FOMC calendar and weekday rule before publishing the meeting series."
+tags = ["Part C", "Source"]
 
 [dataframes.table6_board_audit]
 name = "Board meeting date reconciliation"
@@ -284,6 +290,7 @@ provider_links = ["https://doi.org/10.1111/jofi.12818"]
 license = "Derived calendar validation results"
 description = "Comparison of standalone Board meeting dates and the authors' flags from May 21, 2001 through December 2016."
 docs = "The audit reports matched, public-only and author-only dates. The October 5, 2015 author-only date links to the Federal Reserve Board's cancellation notice."
+tags = ["Part C", "Validation"]
 
 [dataframes.table6_replication]
 name = "Table 6 author-input estimates"
@@ -293,6 +300,7 @@ provider_links = ["https://doi.org/10.1111/jofi.12818"]
 license = "Project-generated estimates"
 description = "Benchmark regression on the authors' Board dates and market excess returns, 1994-2016."
 docs = "The replication build enforces the paper's sample size and the printed precision of its coefficients and robust t-statistics."
+tags = ["Part C", "Replication"]
 
 [dataframes.table6_update]
 name = "Table 6 public-data estimates"
@@ -302,6 +310,7 @@ provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_
 license = "Project-generated estimates"
 description = "Original-period, expanded-sample and 2017-onward regressions on the reconstructed Board dates."
 docs = "Uses the same regression for all three windows. The baseline is an odd-week weekday without a Board meeting in the preceding five weekdays."
+tags = ["Part C", "Update"]
 
 [dataframes.table6_date_comparison]
 name = "Table 6 same-sample comparison of Board dates"
@@ -310,6 +319,7 @@ sources = ["table6_update", "table6_board_audit", "Kenneth French Data Library"]
 license = "Project-generated estimates"
 description = "Effect of changing Board meeting dates while holding the calendar, returns and estimation sample fixed."
 docs = "The original 1994-2016 sample uses a common Fama-French return series and FOMC calendar. Only the Board date source varies."
+tags = ["Part C", "Validation"]
 
 [charts.table6_replication]
 name = "Table 6 Replication"
@@ -318,6 +328,7 @@ dataframe = "table6_replication"
 units = "Percentage points per day"
 description = "Python reproduction of the published Table 6 with its original inputs."
 docs = "Cells contain the coefficient and its robust t-statistic in parentheses."
+tags = ["Part C", "Replication"]
 
 [charts.table6_update]
 name = "Table 6 Update and Post-2016 Results"
@@ -326,6 +337,7 @@ dataframe = "table6_update"
 units = "Percentage points per day"
 description = "Full sample and post-2016 comparison with the same specification."
 docs = "Compare the post-meeting coefficients with the reference group within each estimation window."
+tags = ["Part C", "Update"]
 
 [charts.table6_date_comparison]
 name = "Table 6 Board Meeting Date Comparison"
@@ -334,3 +346,221 @@ dataframe = "table6_date_comparison"
 units = "Percentage points per day"
 description = "Original-sample comparison holding daily returns and the FOMC cycle fixed."
 docs = "Comparison reruns the original period with each Board date source on a common return series."
+tags = ["Part C", "Validation"]
+
+[dataframes.fed_funds_target]
+name = "Fed funds target rate"
+path = "_data/clean/fed_funds_target.parquet"
+date_col = "date"
+sources = ["FRED series DFEDTAR, DFEDTARU and DFEDTARL"]
+providers = ["Board of Governors of the Federal Reserve System, via FRED"]
+provider_links = ["https://fred.stlouisfed.org/series/DFEDTAR", "https://fred.stlouisfed.org/series/DFEDTARU", "https://fred.stlouisfed.org/series/DFEDTARL"]
+license = "US federal government data distributed by FRED"
+docs = "Daily target, stitching the point target (through 2008-12-15) and the target range (from 2008-12-16). Columns give the point or range midpoint, the upper and lower limits, and the regime. _data/clean/fed_funds_target_manifest.json records the pull time, coverage and raw-file checksums. Part D re-dates each change from its FRED effective date to the FOMC announcement before use."
+description = "Stitched daily fed funds target used for Table IX."
+pull_method = "Download the three FRED CSVs with retries; validate, stitch and publish with the manifest."
+tags = ["Part D", "Data construction"]
+
+[dataframes.part_d_figure4a_1994_2016]
+name = "Figure 4A data, 1994-2016"
+path = "_output/part_d/figure4a_1994_2016.csv"
+sources = ["fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Kenneth R. French Data Library", "Project 11 team"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+license = "Project-generated aggregates of public research data"
+description = "Average day-t excess return by past-week quintile, on even- and odd-week days."
+docs = "One row per quintile and week group: mean, standard error, 95% interval and count, plus the quintile's average past-week return (the x-axis). Quintiles are set over all 1994-2016 weekdays without conditioning on cycle time."
+tags = ["Part D", "Replication"]
+
+[dataframes.part_d_figure4b_1994_2016]
+name = "Figure 4B data, 1994-2016"
+path = "_output/part_d/figure4b_1994_2016.csv"
+sources = ["fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Kenneth R. French Data Library", "Project 11 team"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+license = "Project-generated aggregates of public research data"
+description = "Average day-t excess return by past-week quintile, for each FOMC cycle week."
+docs = "As Figure 4A, split by cycle week -1 to 6, with a parity column for the even- and odd-week charts."
+tags = ["Part D", "Replication"]
+
+[dataframes.part_d_figure4a_1994_latest]
+name = "Figure 4A data, 1994 to latest"
+path = "_output/part_d/figure4a_1994_latest.csv"
+sources = ["fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Kenneth R. French Data Library", "Project 11 team"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+license = "Project-generated aggregates of public research data"
+description = "Figure 4A on the full available sample, with cutoffs re-estimated on that sample."
+docs = "The paper's procedure applied from 1994 through the latest factor data."
+tags = ["Part D", "Update"]
+
+[dataframes.part_d_figure4a_2017_latest]
+name = "Figure 4A data, 2017 to latest (out of sample)"
+path = "_output/part_d/figure4a_2017_latest.csv"
+sources = ["fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Kenneth R. French Data Library", "Project 11 team"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+license = "Project-generated aggregates of public research data"
+description = "Figure 4A on days after the paper's sample, with the 1994-2016 cutoffs held fixed."
+docs = "Holding the cutoffs fixed means no post-2016 information enters the sorting."
+tags = ["Part D", "Update"]
+
+[dataframes.part_d_table9_1994_2008]
+name = "Table IX replication estimates"
+path = "_output/part_d/table9_1994_2008.csv"
+sources = ["part_d_table9_data_1994_2008"]
+providers = ["Project 11 team"]
+provider_links = ["https://doi.org/10.1111/jofi.12818"]
+license = "Project-generated model estimates"
+description = "All three published regressions, with the paper's coefficients and t-statistics alongside."
+docs = "One row per column and term. paper_coef and paper_tstat repeat the published Table IX for comparison."
+tags = ["Part D", "Replication"]
+
+[dataframes.part_d_table9_data_1994_2008]
+name = "Table IX meeting-level data, 1994-2008"
+path = "_output/part_d/table9_data_1994_2008.csv"
+date_col = "meeting"
+sources = ["fed_funds_target", "fomc_meetings", "fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Project 11 team"]
+provider_links = ["https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"]
+license = "Project-generated aggregates of public data"
+description = "One row per scheduled meeting: target after the meeting, its change and lags, and the three return sums."
+docs = "Documents Table IX's two event windows. y is the change in the announcement-dated target from the previous scheduled meeting, including intermeeting moves. x1 to x3 sum daily excess returns over the year before the meeting (meeting day excluded) on even-week days after each decline definition."
+tags = ["Part D", "Replication", "Data construction"]
+
+[dataframes.part_d_table9_1994_latest]
+name = "Table IX update estimates"
+path = "_output/part_d/table9_1994_latest.csv"
+sources = ["fed_funds_target", "fomc_meetings", "fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Project 11 team"]
+provider_links = ["https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"]
+license = "Project-generated model estimates"
+description = "The three Table IX regressions from 1994 through the latest meeting with an observed target."
+docs = "Meetings are used only if the target is observed at least three days past them. The zero-lower-bound years enter with zero target changes."
+tags = ["Part D", "Update"]
+
+[dataframes.part_d_paper_check]
+name = "Part D comparison with the published paper"
+path = "_output/part_d/part_d_paper_check.csv"
+sources = ["part_d_figure4a_1994_2016", "part_d_table9_1994_2008"]
+providers = ["Project 11 team"]
+provider_links = ["https://doi.org/10.1111/jofi.12818"]
+license = "Project-generated validation results"
+description = "Every reproduced number next to the published value, with its tolerance."
+docs = "Enforced checks must pass before Part D publishes anything: 5,997 days and N = 120 exactly, Figure 4A lowest-quintile returns within 1 basis point, the decomposition within 0.02 and the Table VII decline-day counts within 2 days. Table IX coefficients and t-statistics are reported against bands of 0.05 and 0.25."
+tags = ["Part D", "Validation"]
+
+[charts.figure4a_1994_2016]
+name = "Figure 4A: the Fed put in stock returns, 1994-2016"
+description = "Day-t excess returns after each past-week quintile, even vs odd weeks."
+path = "_output/part_d/figure4a_1994_2016.html"
+dataframe = "part_d_figure4a_1994_2016"
+units = "Basis points per day"
+docs = "Reproduces Figure 4, Panel A. After the worst weeks, even-week days rebound and odd-week days do not."
+tags = ["Part D", "Replication"]
+
+[charts.figure4b_1994_2016]
+name = "Figure 4B: each FOMC cycle week, 1994-2016"
+description = "The same sort for each even week and each odd week."
+path = "_output/part_d/figure4b_1994_2016.html"
+dataframe = "part_d_figure4b_1994_2016"
+units = "Basis points per day"
+docs = "Reproduces Figure 4, Panel B. Weeks 0, 2 and 4 look alike; week 6 has few observations."
+tags = ["Part D", "Replication"]
+
+[charts.figure4a_1994_latest]
+name = "Figure 4A update, 1994 to latest"
+description = "Figure 4A on the full available sample."
+path = "_output/part_d/figure4a_1994_latest.html"
+dataframe = "part_d_figure4a_1994_latest"
+units = "Basis points per day"
+docs = "Quintile cutoffs are re-estimated on the longer sample, as the paper sets them on its own full sample."
+tags = ["Part D", "Update"]
+
+[charts.figure4a_2017_latest]
+name = "Figure 4A out of sample, 2017 to latest"
+description = "Figure 4A on days after the paper's sample only."
+path = "_output/part_d/figure4a_2017_latest.html"
+dataframe = "part_d_figure4a_2017_latest"
+units = "Basis points per day"
+docs = "Uses the 1994-2016 quintile cutoffs, so the test uses no post-2016 information to define declines."
+tags = ["Part D", "Update"]
+
+[charts.table9_1994_2008]
+name = "Table IX: predicting target changes, 1994-2008"
+description = "Target changes regressed on their lags and on even-week returns after declines."
+path = "_output/part_d/table9_1994_2008.html"
+dataframe = "part_d_table9_1994_2008"
+units = "Percentage points of the fed funds target"
+docs = "Reproduces the published Table IX: 120 meetings, Newey-West t-statistics with 7 lags."
+tags = ["Part D", "Replication"]
+
+[charts.table9_1994_latest]
+name = "Table IX update, 1994 to latest"
+description = "The same regressions through the latest meeting with an observed target."
+path = "_output/part_d/table9_1994_latest.html"
+dataframe = "part_d_table9_1994_latest"
+units = "Percentage points of the fed funds target"
+docs = "Includes the zero-lower-bound years, when the target did not move, and the later hiking and cutting cycles."
+tags = ["Part D", "Update"]
+
+[dataframes.part_d_figure4a_regimes]
+name = "Figure 4A data by policy regime"
+path = "_output/part_d/figure4a_regimes.csv"
+sources = ["fomc_calendar_daily", "fed_funds_target", "Kenneth R. French daily Fama-French factors"]
+providers = ["Kenneth R. French Data Library", "Project 11 team"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+license = "Project-generated aggregates of public research data"
+description = "Figure 4A for 1994-2016 and for the zero-lower-bound, press-conference and 2022-2023 hiking regimes."
+docs = "One row per regime, quintile and week group. Every regime sorts with the fixed 1994-2016 cutoffs. Zero-lower-bound days are those on which the upper limit of the target range is 0.25%."
+tags = ["Part D", "Update"]
+
+[dataframes.part_d_regimes]
+name = "Part D summary by policy regime"
+path = "_output/part_d/part_d_regimes.csv"
+sources = ["part_d_figure4a_regimes", "fed_funds_target", "fomc_meetings"]
+providers = ["Project 11 team"]
+provider_links = ["https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"]
+license = "Project-generated aggregates of public data"
+description = "For each regime: the even-minus-odd reversal after declines, meetings and target moves, and whether Table IX is estimated."
+docs = "Differences are even-week minus odd-week means of day-t excess returns, with heteroskedasticity-robust t-statistics. Table IX is estimated only with at least 30 meetings and 5 target moves; the note column explains each regime."
+tags = ["Part D", "Update"]
+
+[dataframes.part_d_table9_press_conference]
+name = "Table IX estimates, press-conference era"
+path = "_output/part_d/table9_press_conference.csv"
+sources = ["fed_funds_target", "fomc_meetings", "fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Project 11 team"]
+provider_links = ["https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"]
+license = "Project-generated model estimates"
+description = "The three Table IX regressions on scheduled meetings from 2011-04-27."
+docs = "Same specification as the replication, with the fixed 1994-2016 decline cutoffs. The meeting-level data are in table9_data_press_conference.csv."
+tags = ["Part D", "Update"]
+
+[charts.figure4a_regimes]
+name = "Figure 4A by policy regime"
+description = "The even-week rebound after declines, in 1994-2016 and in each policy regime."
+path = "_output/part_d/figure4a_regimes.html"
+dataframe = "part_d_figure4a_regimes"
+units = "Basis points per day"
+docs = "Panels for the paper's sample, the zero lower bound (2008-2015 and 2020-2022), the press-conference era from April 2011 and the 2022-2023 hiking cycle."
+tags = ["Part D", "Update"]
+
+[charts.part_d_regimes]
+name = "Part D summary by policy regime"
+description = "Even-minus-odd reversals and Table IX feasibility for each regime."
+path = "_output/part_d/part_d_regimes.html"
+dataframe = "part_d_regimes"
+units = "Basis points per day; meeting counts"
+docs = "Explains, regime by regime, why Table IX is or is not estimated. At the zero lower bound the target moved only on the way down, so the regression has nothing to explain there."
+tags = ["Part D", "Update"]
+
+[charts.table9_press_conference]
+name = "Table IX in the press-conference era"
+description = "Target changes regressed on their lags and on even-week returns after declines, from April 2011."
+path = "_output/part_d/table9_press_conference.html"
+dataframe = "part_d_table9_press_conference"
+units = "Percentage points of the fed funds target"
+docs = "The press-conference era is the only regime with enough meetings and target moves to estimate Table IX."
+tags = ["Part D", "Update"]
+
