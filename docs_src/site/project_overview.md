@@ -15,9 +15,13 @@ The local PDF report is generated at `_output/part_a_report.pdf`. The repository
 README explains the one-command build and shared data contract. Parts B-D and the
 small-versus-large-cap extension can build on this calendar.
 
+Part D replicates Figure 4 and Table IX, the "Fed put" evidence, and updates
+both; see the Part D page and the charts and dataframes tagged Part D.
+
 ```{toctree}
 :maxdepth: 1
 project_overview/data_sources
 project_overview/goals
 project_overview/methodology
+project_overview/part_d
 ```

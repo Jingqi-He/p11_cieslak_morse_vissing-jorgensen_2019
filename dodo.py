@@ -15,6 +15,8 @@ from atomic_io import atomic_write_bytes
 from pull_fomc_sources import fed_sources
 from prepare_table2 import author_input_path
 from pull_table2_wrds import ftse_cache_path
+from pull_fed_funds_target import TARGET_NAME, clean_file_names, raw_file_names
+from build_part_d import output_names as part_d_output_names
 from settings import config
 
 DATA = config("DATA_DIR")
@@ -216,7 +218,7 @@ def task_build_chartbook_site():
     """Build the project ChartBook with the calendar and Table 2."""
     return {
         "actions": [script_action("build_calendar_site.py")],
-        "task_dep": ["calendar_notebook", "table2_source_comparison", "table2_replication_check", "table2_wrds"],
+        "task_dep": ["calendar_notebook", "table2_source_comparison", "table2_replication_check", "table2_wrds", "part_d"],
         "file_dep": [
             "dodo.py",
             *EXHIBIT_FILES,
@@ -226,6 +228,8 @@ def task_build_chartbook_site():
             *table2_files("ftse"),
             *table2_files("ftse_later"),
             OUTPUT / "table2_source_comparison.csv",
+            *[OUTPUT / "part_d" / name for name in part_d_output_names()],
+            CLEAN / f"{TARGET_NAME}.parquet",
             OUTPUT / "02_fomc_calendar.ipynb",
             "chartbook.toml",
             "README.md",
@@ -291,6 +295,23 @@ def task_part_a():
     }
 
 
+def task_fama_french_factors():
+    """Download Ken French's daily factors if the file is not already in _data/raw."""
+    return {
+        "actions": [script_action("pull_fama_french.py")],
+        "file_dep": [
+            "dodo.py",
+            "src/pull_fama_french.py",
+            "src/clean_fama_french.py",
+            "src/atomic_io.py",
+            "src/settings.py",
+        ],
+        # figure1 and part_d list this file in file_dep, so doit runs this first.
+        # No clean action: `doit clean` must not delete a chosen data vintage.
+        "targets": [DATA / "raw/F-F_Research_Data_Factors_daily.csv"],
+    }
+
+
 def task_figure1():
     """Build the original and updated U.S. equity return profiles."""
     factors = DATA / "raw/F-F_Research_Data_Factors_daily.csv"
@@ -311,6 +332,58 @@ def task_figure1():
             for suffix in ("", "_updated")
             for ext in ("csv", "png", "pdf")
         ],
+        "clean": True,
+    }
+
+
+PART_D_TARGET_FILES = [DATA / "raw/fred" / name for name in raw_file_names()] + [
+    CLEAN / name for name in clean_file_names()
+]
+
+
+def clean_part_d_target():
+    """Remove the FRED cache while holding the clean-directory publication lock."""
+    from filelock import FileLock
+
+    CLEAN.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(CLEAN / ".publish.lock")):
+        for path in PART_D_TARGET_FILES:
+            path.unlink(missing_ok=True)
+
+
+def task_part_d_target():
+    """Pull the fed funds target (point and range) from FRED for Part D."""
+    return {
+        "actions": [script_action("pull_fed_funds_target.py")],
+        "file_dep": ["dodo.py", "src/pull_fed_funds_target.py", "src/atomic_io.py", "src/settings.py"],
+        "targets": PART_D_TARGET_FILES,
+        # A plain `clean: True` would delete the target without the lock that
+        # Part D's reader holds, so a concurrent build could fail mid-read.
+        "clean": [clean_part_d_target],
+    }
+
+
+def task_part_d():
+    """Build Figure 4 and Table 9 and check them against the paper."""
+    factors = DATA / "raw/F-F_Research_Data_Factors_daily.csv"
+    return {
+        "actions": [[*script_action("build_part_d.py"), "--factors", str(factors)]],
+        "task_dep": ["calendar_clean", "part_d_target"],
+        "file_dep": [
+            "dodo.py",
+            factors,
+            *CALENDAR_FILES,
+            CLEAN / f"{TARGET_NAME}.parquet",
+            "src/atomic_io.py",
+            "src/build_part_d.py",
+            "src/clean_fama_french.py",
+            "src/clean_fomc_calendar.py",
+            "src/pull_fed_funds_target.py",
+            "src/reversals.py",
+            "src/settings.py",
+            "src/table9.py",
+        ],
+        "targets": [OUTPUT / "part_d" / name for name in part_d_output_names()],
         "clean": True,
     }
 
