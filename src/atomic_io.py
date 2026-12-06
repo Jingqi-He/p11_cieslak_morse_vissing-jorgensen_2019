@@ -4,6 +4,7 @@ import os
 from shutil import copy2
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from time import sleep
 
 from filelock import FileLock
 
@@ -21,7 +22,14 @@ def atomic_write_bytes(path, content):
             stream.write(content)
             stream.flush()
             os.fsync(stream.fileno())
-        temporary.replace(path)
+        for attempt in range(4):
+            try:
+                temporary.replace(path)
+                break
+            except PermissionError as error:
+                if getattr(error, "winerror", None) not in (5, 32, 33) or attempt == 3:
+                    raise
+                sleep(0.025 * 2**attempt)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)

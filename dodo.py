@@ -1,15 +1,20 @@
-"""Build Part A from public sources through validated data, exhibits and reports."""
+"""Build the shared FOMC calendar, Table 2 and the project exhibits."""
 
+import locale
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from atomic_io import atomic_write_bytes
 from pull_fomc_sources import fed_sources
+from prepare_table2 import author_input_path
+from pull_table2_wrds import ftse_cache_path
 from settings import config
 
 DATA = config("DATA_DIR")
@@ -20,7 +25,7 @@ PYTHON = sys.executable
 DOIT_CONFIG = {
     "backend": "sqlite3",
     "dep_file": str(ROOT / ".doit-db.sqlite"),
-    "default_tasks": ["part_a"],
+    "default_tasks": ["project"],
 }
 SOURCE_FILES = [DATA / "raw" / name for name in fed_sources()]
 CALENDAR_FILES = [
@@ -63,9 +68,9 @@ EXHIBIT_FILES += [
 ]
 
 
-def script_action(script):
+def script_action(script, *args):
     """Use this interpreter, with argument boundaries preserved on every OS."""
-    return [PYTHON, str(ROOT / "src" / script)]
+    return [PYTHON, str(ROOT / "src" / script), *args]
 
 
 def task_calendar_sources():
@@ -157,38 +162,43 @@ def task_calendar_notebook():
     }
 
 
-def compile_report():
-    """Compile the generated Part A report using the configured output path."""
+def compile_report(name="part_a_report"):
+    """Compile the selected report using the configured output path."""
     if shutil.which("latexmk") is None:
         raise RuntimeError(
             "Install TeX Live/MacTeX with latexmk, or run doit part_a_data for the data-only build."
         )
     env = os.environ.copy()
     env["LC_ALL"] = "C"
-    env["TEXINPUTS"] = str(OUTPUT) + os.pathsep + env.get("TEXINPUTS", "") + os.pathsep
-    result = subprocess.run(
-        [
-            "latexmk",
-            "-pdf",
-            "-halt-on-error",
-            "-interaction=nonstopmode",
-            "-cd",
-            f"-outdir={OUTPUT}",
-            str(ROOT / "reports/part_a_report.tex"),
-        ],
-        check=False,
-        env=env,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    (OUTPUT / "part_a_report_build.log").write_text(result.stdout)
-    if result.returncode:
-        raise RuntimeError(
-            "LaTeX build failed; see _output/part_a_report_build.log\n"
-            + result.stdout[-3000:]
+    assets = [ROOT / ".latexmkrc", ROOT / "reports/part_a_report.tex"]
+    assets.extend(path for path in EXHIBIT_FILES if path.suffix in (".pdf", ".tex"))
+    if name == "project_report":
+        assets.extend([
+            ROOT / "reports/project_report.tex", OUTPUT / "table2_msci.tex", OUTPUT / "table2_ftse.tex",
+            OUTPUT / "table2_source_comparison.tex", OUTPUT / "table2_ftse_later.tex",
+        ])
+
+    # Windows TeX Live can reject a Unicode output directory passed to latexmk.
+    with TemporaryDirectory(prefix="fomc-report-") as stage:
+        stage = Path(stage)
+        for asset in assets:
+            shutil.copyfile(asset, stage / asset.name)
+        result = subprocess.run(
+            ["latexmk", "-pdf", "-halt-on-error", "-interaction=nonstopmode", f"{name}.tex"],
+            cwd=stage,
+            check=False,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
         )
-    print(f"Compiled {OUTPUT / 'part_a_report.pdf'}")
+        log = OUTPUT / f"{name}_build.log"
+        log.write_bytes(result.stdout)
+        if result.returncode:
+            tail = result.stdout[-3000:].decode(locale.getencoding(), errors="replace")
+            raise RuntimeError(f"LaTeX build failed; see {log}\n{tail}")
+        pdf = OUTPUT / f"{name}.pdf"
+        atomic_write_bytes(pdf, (stage / pdf.name).read_bytes())
+    print(f"Compiled {pdf}")
 
 
 def task_calendar_report():
@@ -196,22 +206,26 @@ def task_calendar_report():
     return {
         "actions": [compile_report],
         "task_dep": ["calendar_exhibits"],
-        "file_dep": ["dodo.py", *EXHIBIT_FILES, "reports/part_a_report.tex"],
+        "file_dep": ["dodo.py", ".latexmkrc", *EXHIBIT_FILES, "reports/part_a_report.tex"],
         "targets": [OUTPUT / "part_a_report.pdf"],
         "clean": True,
     }
 
 
 def task_build_chartbook_site():
-    """Build the registered Part A data/chart catalog and walkthrough locally."""
+    """Build the project ChartBook with the calendar and Table 2."""
     return {
         "actions": [script_action("build_calendar_site.py")],
-        "task_dep": ["calendar_notebook"],
+        "task_dep": ["calendar_notebook", "table2_source_comparison", "table2_replication_check", "table2_wrds"],
         "file_dep": [
             "dodo.py",
             *EXHIBIT_FILES,
             *VALIDATION_FILES,
             *CALENDAR_FILES,
+            *table2_files("msci"),
+            *table2_files("ftse"),
+            *table2_files("ftse_later"),
+            OUTPUT / "table2_source_comparison.csv",
             OUTPUT / "02_fomc_calendar.ipynb",
             "chartbook.toml",
             "README.md",
@@ -223,47 +237,56 @@ def task_build_chartbook_site():
     }
 
 
-def task_run_pytest():
-    """Run all unit tests plus validation on the actual built data."""
+def pytest_task(report_name, test_paths=(), extra_requirements=()):
+    """Build a pytest task with its own report and test file dependencies."""
+    report = OUTPUT / report_name
+    test_files = test_paths or list((ROOT / "tests").glob("*.py"))
     return {
         "task_dep": ["calendar_validation"],
-        "actions": [
-            [
-                PYTHON,
-                "-m",
-                "pytest",
-                "-q",
-                f"--junitxml={OUTPUT / 'pytest_results.xml'}",
-            ]
-        ],
+        "actions": [[PYTHON, "-m", "pytest", "-q", f"--junitxml={report}", *test_paths]],
         "file_dep": [
             "dodo.py",
             *CALENDAR_FILES,
             *VALIDATION_FILES,
             "pytest.ini",
             "requirements-part-a.txt",
+            *extra_requirements,
             *list((ROOT / "src").glob("*.py")),
-            *list((ROOT / "tests").glob("*.py")),
+            *test_files,
         ],
-        "targets": [OUTPUT / "pytest_results.xml"],
+        "targets": [report],
         "clean": True,
     }
 
 
+def task_run_pytest():
+    """Run the full project test suite with the Table 2 dependencies installed."""
+    return pytest_task("pytest_results.xml", extra_requirements=("requirements-table2.txt",))
+
+
+def task_run_part_a_pytest():
+    """Run the tests supported by the standalone Part A dependencies."""
+    return pytest_task("pytest_part_a_results.xml", test_paths=(
+        "src/test_misc_tools.py",
+        "tests/test_fomc_calendar.py",
+        "tests/test_fomc_returns.py",
+        "tests/test_pr_review_regressions.py",
+    ))
+
+
 def task_part_a_data():
     """Build and validate all Part A data/exhibits without requiring LaTeX."""
-    return {"actions": [], "task_dep": ["calendar_exhibits", "run_pytest"]}
+    return {"actions": [], "task_dep": ["calendar_exhibits", "run_part_a_pytest"]}
 
 
 def task_part_a():
-    """Complete Part A: validated data, exhibits, notebook, report and site."""
+    """Complete the standalone Part A data, exhibits, notebook and report."""
     return {
         "actions": [],
         "task_dep": [
             "part_a_data",
             "calendar_notebook",
             "calendar_report",
-            "build_chartbook_site",
         ],
     }
 
@@ -290,3 +313,97 @@ def task_figure1():
         ],
         "clean": True,
     }
+
+
+def table2_files(source):
+    """Return the three display and results files for one Table 2 run."""
+    return [OUTPUT / f"table2_{source}.{ext}" for ext in ("csv", "tex", "html")]
+
+
+def task_table2_wrds_source():
+    """Fetch the WRDS price cache when the requested dates are not cached."""
+    return {
+        "actions": [script_action("pull_table2_wrds.py")],
+        "file_dep": ["src/pull_table2_wrds.py", "src/settings.py"],
+        "targets": [ftse_cache_path()],
+    }
+
+
+def task_table2_prepare():
+    """Clean and align each Table 2 input independently."""
+    for source, raw, deps in (
+        ("msci", author_input_path(), ["calendar_validation"]),
+        ("ftse", ftse_cache_path(), ["calendar_clean", "table2_wrds_source"]),
+    ):
+        inputs = [
+            "dodo.py", "src/prepare_table2.py", "src/atomic_io.py", "src/settings.py",
+            "src/pull_table2_wrds.py", CLEAN / "fomc_calendar_daily.parquet", raw,
+        ]
+        if source == "msci":
+            inputs.append(MANUAL / "author_reference_provenance.json")
+        yield {
+            "name": source,
+            "actions": [script_action("prepare_table2.py", source)],
+            "task_dep": deps,
+            "file_dep": inputs,
+            "targets": [CLEAN / f"table2_{source}.parquet"],
+            "clean": True,
+        }
+
+
+def table2_regression_task(source):
+    """Declare the common regression pipeline for one source."""
+    return {
+        "actions": [script_action("build_table2.py", source)],
+        "task_dep": [f"table2_prepare:{source}"],
+        "file_dep": ["dodo.py", "src/build_table2.py", CLEAN / f"table2_{source}.parquet"],
+        "targets": table2_files(source),
+        "clean": True,
+    }
+
+
+def task_table2_replication_check():
+    """Reproduce and check all four columns against the published MSCI table."""
+    return table2_regression_task("msci")
+
+
+def task_table2_wrds():
+    """Run the four specifications on the full and post-2016 FTSE samples."""
+    task = table2_regression_task("ftse")
+    task["targets"].extend([*table2_files("ftse_later"), OUTPUT / "table2_ftse_quote_gaps.csv"])
+    return task
+
+
+def task_table2_source_comparison():
+    """Compare daily series and run matched-date regressions in the paper sample."""
+    return {
+        "actions": [script_action("build_table2.py", "compare")],
+        "task_dep": ["table2_prepare:msci", "table2_prepare:ftse"],
+        "file_dep": ["dodo.py", "src/build_table2.py", CLEAN / "table2_msci.parquet", CLEAN / "table2_ftse.parquet"],
+        "targets": [
+            OUTPUT / "table2_source_comparison.csv",
+            OUTPUT / "table2_matched_source_regressions.csv",
+            OUTPUT / "table2_source_comparison.tex",
+        ],
+        "clean": True,
+    }
+
+
+def task_table2_report():
+    """Build the combined LaTeX report with the original and updated Table 2."""
+    return {
+        "actions": [(compile_report, ["project_report"])],
+        "task_dep": ["calendar_exhibits", "table2_replication_check", "table2_wrds", "table2_source_comparison"],
+        "file_dep": [
+            "dodo.py", ".latexmkrc", "reports/project_report.tex", "reports/part_a_report.tex", *EXHIBIT_FILES,
+            OUTPUT / "table2_msci.tex", OUTPUT / "table2_ftse.tex",
+            OUTPUT / "table2_source_comparison.tex", OUTPUT / "table2_ftse_later.tex",
+        ],
+        "targets": [OUTPUT / "project_report.pdf"],
+        "clean": True,
+    }
+
+
+def task_project():
+    """Run the tested calendar, Table 2 regressions and the project displays."""
+    return {"actions": [], "task_dep": ["run_pytest", "table2_report", "build_chartbook_site"]}

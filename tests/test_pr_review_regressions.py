@@ -12,7 +12,7 @@ import pytest
 import clean_fomc_calendar
 import pull_fomc_sources
 import settings
-from atomic_io import publish_calendar_frames
+from atomic_io import atomic_write_bytes, publish_calendar_frames
 from build_calendar_site import build_site
 
 
@@ -114,9 +114,11 @@ def test_concurrent_refreshes_publish_complete_files(tmp_path, monkeypatch):
             return Response()
 
     original_replace = Path.replace
+    first_attempts = set()
 
     def simultaneous_replace(source, destination):
-        if Path(destination) == target:
+        if Path(destination) == target and source not in first_attempts:
+            first_attempts.add(source)
             barrier.wait(timeout=5)
         return original_replace(source, destination)
 
@@ -136,6 +138,26 @@ def test_concurrent_refreshes_publish_complete_files(tmp_path, monkeypatch):
             future.result(timeout=10)
     assert target.read_bytes() == content
     assert list(tmp_path.glob(".*.tmp")) == []
+
+
+def test_atomic_write_retries_a_windows_sharing_violation(tmp_path, monkeypatch):
+    target = tmp_path / "calendar.html"
+    original_replace = Path.replace
+    calls = []
+
+    def replace(source, destination):
+        calls.append(source)
+        if len(calls) == 1:
+            error = PermissionError("simulated sharing violation")
+            error.winerror = 32
+            raise error
+        return original_replace(source, destination)
+
+    monkeypatch.setattr(Path, "replace", replace)
+    atomic_write_bytes(target, b"complete calendar")
+
+    assert len(calls) == 2
+    assert target.read_bytes() == b"complete calendar"
 
 
 def test_staging_failure_keeps_both_old_calendar_formats(tmp_path, monkeypatch):

@@ -1,6 +1,6 @@
 [project]
 name = "Stock Returns over the FOMC Cycle"
-description = "Project 11, Part A: a shared FOMC calendar and independent date-by-date validation."
+description = "Project 11: the shared FOMC calendar and international equity returns over the cycle."
 maintainer = "FINM 32800 Project 11 Team"
 contributors = ["FINM 32800 Project 11 Team"]
 repo_url = "https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"
@@ -156,3 +156,70 @@ release_timing = "On demand from cached public sources."
 name = "Part A calendar walkthrough"
 description = "Inspect cleaned data, conventions, edge cases, validation and the shared interface."
 path = "_output/02_fomc_calendar.ipynb"
+
+[dataframes.table2_msci_results]
+name = "Table 2 MSCI replication estimates"
+path = "_output/table2_msci.csv"
+sources = ["fomc_calendar_daily", "Cieslak, Morse and Vissing-Jorgensen replication archive"]
+providers = ["Cieslak, Morse and Vissing-Jorgensen"]
+provider_links = ["https://doi.org/10.1111/jofi.12818"]
+description = "All four regressions in the 1994-2016 published table, checked at its printed precision."
+docs = "Only aggregate model estimates. The authors' USD daily MSCI returns are aligned one weekday ahead of FOMC cycle time."
+tags = ["Part C", "Replication"]
+
+[dataframes.table2_ftse_results]
+name = "Table 2 FTSE update estimates"
+path = "_output/table2_ftse.csv"
+sources = ["fomc_calendar_daily", "WRDS LSEG Datastream"]
+providers = ["LSEG Datastream via WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/pages/wrds-research/database-linking-matrix/linking-thomson-refinitiv-with-thomson-refinitiv-3/"]
+description = "The same four regressions from 1994 through the latest available inputs."
+docs = "Only aggregate model estimates. USD FTSE Developed ex US and FTSE Emerging price indices are pulled from Datastream."
+tags = ["Part C", "Update"]
+
+[dataframes.table2_ftse_later_results]
+name = "Table 2 post-2016 FTSE estimates"
+path = "_output/table2_ftse_later.csv"
+sources = ["fomc_calendar_daily", "WRDS LSEG Datastream"]
+providers = ["LSEG Datastream via WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/pages/wrds-research/database-linking-matrix/linking-thomson-refinitiv-with-thomson-refinitiv-3/"]
+description = "The same four regressions beginning after the original 1994-2016 sample."
+docs = "Only aggregate model estimates. Uses the same USD FTSE indices and next-weekday return alignment as the full-sample update."
+tags = ["Part C", "Update"]
+
+[dataframes.table2_source_comparison]
+name = "MSCI and FTSE return comparison"
+path = "_output/table2_source_comparison.csv"
+sources = ["Published replication archive", "WRDS LSEG Datastream"]
+providers = ["Cieslak, Morse and Vissing-Jorgensen", "LSEG Datastream via WRDS"]
+provider_links = ["https://doi.org/10.1111/jofi.12818", "https://wrds-www.wharton.upenn.edu/pages/wrds-research/database-linking-matrix/linking-thomson-refinitiv-with-thomson-refinitiv-3/"]
+description = "Correlations, absolute differences and missing-date counts for the 1994-2016 overlap."
+docs = "Same-date returns are compared only when both sources report a one-weekday return. Differences are expressed in basis points."
+tags = ["Part C", "Validation"]
+
+[charts.table2_msci]
+name = "Table 2 replication (MSCI)"
+description = "The four original-sample regressions, with robust t-statistics."
+path = "_output/table2_msci.html"
+dataframe = "table2_msci_results"
+units = "Percentage points per day"
+docs = "The authors' 1994-2016 MSCI estimates are checked against the published Table 2."
+tags = ["Part C", "Replication"]
+
+[charts.table2_ftse]
+name = "Table 2 full-sample update (FTSE)"
+description = "The four regressions using WRDS FTSE histories starting in 1994."
+path = "_output/table2_ftse.html"
+dataframe = "table2_ftse_results"
+units = "Percentage points per day"
+docs = "These regressions use the complete available FTSE history starting in 1994, including the post-publication period."
+tags = ["Part C", "Update"]
+
+[charts.table2_ftse_later]
+name = "Table 2 post-2016 regression (FTSE)"
+description = "The four regressions using only dates after the paper's sample."
+path = "_output/table2_ftse_later.html"
+dataframe = "table2_ftse_later_results"
+units = "Percentage points per day"
+docs = "The same specification and data source as the full-sample update, using the sample from 2017 onward."
+tags = ["Part C", "Update"]

@@ -1,4 +1,4 @@
-name: Part A calendar tests
+name: Project pipeline tests
 
 on: [push, pull_request]
 
@@ -11,8 +11,14 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-part-a.txt
-      - name: Install tested Part A dependencies
+          cache-dependency-path: |
+            requirements-part-a.txt
+            requirements-table2.txt
+      - name: Install Part A dependencies
         run: python -m pip install -r requirements-part-a.txt
-      - name: Build official data, independent validation, exhibits and tests
+      - name: Build and test standalone Part A
         run: python -m doit part_a_data
+      - name: Install Table 2 dependencies
+        run: python -m pip install -r requirements-table2.txt
+      - name: Run the full test suite
+        run: python -m doit run_pytest
