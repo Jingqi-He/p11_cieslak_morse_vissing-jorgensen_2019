@@ -173,7 +173,21 @@ def test_target_refresh_propagates_to_the_part_d_build():
     import pull_fed_funds_target as pt
 
     target_task = dodo.task_part_d_target()
-    assert [p.name for p in target_task["targets"]][: len(pt.raw_file_names())] == pt.raw_file_names()
+    assert [p.name for p in target_task["targets"]] == pt.raw_file_names() + pt.clean_file_names()
     # `doit forget part_d_target` re-pulls; a changed target then rebuilds Part D.
     assert dodo.CLEAN / "fed_funds_target.parquet" in dodo.task_part_d()["file_dep"]
     assert "part_d_target" in dodo.task_part_d()["task_dep"]
+
+
+def test_an_old_target_cache_keeps_later_meetings_out_of_table9(tmp_path, world):
+    factors, calendar, events, target_daily = world
+    old_cache = target_daily.loc[:"2012-06-30"]
+    bpd.build_outputs(factors, calendar, events, old_cache, tmp_path, enforce=False)
+    data = pd.read_csv(tmp_path / "table9_data_1994_latest.csv", parse_dates=["meeting"])
+    late = data["meeting"] + pd.Timedelta(days=3) > pd.Timestamp("2012-06-30")
+    assert late.any() and data.loc[late, "y"].isna().all()  # never a zero change
+    assert data.loc[~late, "target_after"].notna().all()
+    windows = pd.read_csv(tmp_path / "part_d_sample_windows.csv").set_index(["output", "sample"])
+    row = windows.loc[("table9", "1994_latest")]
+    assert row["target_observed_through"] == "2012-06-30"
+    assert row["meetings_with_target"] == (~late).sum()

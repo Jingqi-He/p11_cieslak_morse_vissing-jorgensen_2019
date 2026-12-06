@@ -306,10 +306,18 @@ no API key), and writes Figure 4, Table 9 and their underlying CSVs to
 `_output/part_d/`.
 
 The FRED pull is cached: later runs reuse it, so results stay fixed to one data
-vintage. `_data/raw/fred/manifest.json` records when the series were pulled,
-their last observation dates and checksums. To move to a newer vintage, run
-`doit forget part_d_target` and then `doit part_d`. That re-pulls FRED, and
-Part D is rebuilt whenever the pulled target differs from the cached one.
+vintage. `_data/clean/fed_funds_target_manifest.json` records when the series
+were pulled, the target's coverage, and each raw file's observation range and
+checksum. It is published in the same step as the target it describes. To move
+to a newer vintage, run `doit forget part_d_target` and then `doit part_d`.
+That re-pulls FRED, and Part D is rebuilt whenever the pulled target differs
+from the cached one.
+
+Table 9 only uses meetings whose outcome the cached target actually observes,
+meaning at least three days past the meeting. A later meeting is left out
+rather than forward-filled, so an old cache cannot record a zero change.
+`part_d_sample_windows.csv` reports the target's coverage and the number of
+meetings used.
 
 Figure 4 sorts each weekday into quintiles of its excess return over days t-5
 to t-1, with breakpoints set over all 1994-2016 days, and compares day-t returns

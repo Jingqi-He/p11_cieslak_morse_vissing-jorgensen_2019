@@ -336,6 +336,8 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
                     "first": frame.index.min().date(),
                     "last": frame.index.max().date(),
                     "meetings": len(frame),
+                    "meetings_with_target": int(frame["target_after"].notna().sum()),
+                    "target_observed_through": aligned.last_valid_index().date(),
                     "regression_n": res[0]["nobs"] if res else 0,
                     "breakpoints_from": bp_choice,
                 }

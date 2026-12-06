@@ -31,21 +31,26 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from atomic_io import publish_calendar_frames, publish_staged_files
+from atomic_io import publish_staged_files
 from settings import config
 
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
 TARGET_SERIES_IDS = ("DFEDTAR", "DFEDTARU", "DFEDTARL")
 TARGET_NAME = "fed_funds_target"
-MANIFEST_NAME = "manifest.json"
+MANIFEST_NAME = f"{TARGET_NAME}_manifest.json"
 # Bounded retries with backoff, as in Part A's source downloader, also covering
 # transient server responses.
 RETRY = {"total": 3, "backoff_factor": 1, "status_forcelist": (429, 500, 502, 503, 504)}
 
 
 def raw_file_names():
-    """Files published together to ``<DATA_DIR>/raw/fred/``."""
-    return [f"{series}.csv" for series in TARGET_SERIES_IDS] + [MANIFEST_NAME]
+    """Raw FRED files published together to ``<DATA_DIR>/raw/fred/``."""
+    return [f"{series}.csv" for series in TARGET_SERIES_IDS]
+
+
+def clean_file_names():
+    """The target and its manifest, published together to ``<DATA_DIR>/clean/``."""
+    return [f"{TARGET_NAME}.csv", f"{TARGET_NAME}.parquet", MANIFEST_NAME]
 
 # Well-known announcements, used to sanity-check the pulled series after
 # alignment. Levels are the (midpoint) target in percent after the decision.
@@ -256,13 +261,20 @@ def pull_fed_funds_target(data_dir=None):
     """Pull the three FRED series and publish the raw files and the stitched target.
 
     Nothing is written until all three downloads have succeeded and the
-    target has been built, so a failed pull leaves the previous raw files and
-    clean target in place. The raw CSVs and a manifest recording the pull time
-    and checksums are then published together to ``<DATA_DIR>/raw/fred/``,
-    followed by ``<DATA_DIR>/clean/fed_funds_target.{csv,parquet}``.
+    target has been built, so a failed pull leaves everything in place. Then:
+
+    1. the raw CSVs are published together to ``<DATA_DIR>/raw/fred/``;
+    2. the target (CSV and Parquet) and its manifest are published together to
+       ``<DATA_DIR>/clean/``. The manifest records the pull time, each raw
+       file's checksum and observation range, and the target's coverage.
+
+    The target and the manifest that describes it always change in one step,
+    so a failure in step 2 leaves the previous target with its own manifest.
+    The raw archives may then be newer; their checksums no longer match the
+    manifest, which identifies the interrupted refresh.
     """
     data_dir = Path(data_dir) if data_dir is not None else config("DATA_DIR")
-    raw_dir = data_dir / "raw" / "fred"
+    raw_dir, clean_dir = data_dir / "raw" / "fred", data_dir / "clean"
     with fred_session() as session:
         raw = {series: fetch_fred_csv(session, series) for series in TARGET_SERIES_IDS}
     parsed = [parse_fred_csv(raw[s].decode("utf-8"), s) for s in TARGET_SERIES_IDS]
@@ -270,6 +282,9 @@ def pull_fed_funds_target(data_dir=None):
     manifest = {
         "source": FRED_CSV_URL,
         "pulled_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "target_first_date": f"{target.index.min():%Y-%m-%d}",
+        "target_last_date": f"{target.index.max():%Y-%m-%d}",
+        "target_rows": len(target),
         "series": {
             series: {
                 "first_observation": f"{values.index.min():%Y-%m-%d}",
@@ -280,14 +295,28 @@ def pull_fed_funds_target(data_dir=None):
             for series, values in zip(TARGET_SERIES_IDS, parsed)
         },
     }
+
     raw_dir.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=raw_dir, prefix=".fred-staging-") as tmp:
         staging = Path(tmp)
         for series, content in raw.items():
             (staging / f"{series}.csv").write_bytes(content)
-        (staging / MANIFEST_NAME).write_text(json.dumps(manifest, indent=2) + "\n")
         publish_staged_files(staging, raw_dir, raw_file_names())
-    publish_calendar_frames({TARGET_NAME: target.reset_index()}, data_dir / "clean")
+
+    clean_dir.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=clean_dir, prefix=".target-staging-") as tmp:
+        staging = Path(tmp)
+        frame = target.reset_index()
+        # Same file formats as Part A's publish_calendar_frames.
+        frame.to_csv(
+            staging / f"{TARGET_NAME}.csv",
+            index=False,
+            date_format="%Y-%m-%d",
+            lineterminator="\n",
+        )
+        frame.to_parquet(staging / f"{TARGET_NAME}.parquet", index=False)
+        (staging / MANIFEST_NAME).write_text(json.dumps(manifest, indent=2) + "\n")
+        publish_staged_files(staging, clean_dir, clean_file_names())
     return target
 
 

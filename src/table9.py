@@ -27,6 +27,11 @@ import pandas as pd
 from reversals import DECLINE_DEFINITIONS
 
 HAC_LAGS = 8
+# A meeting's decision can take effect up to three calendar days after the
+# announcement (``pull_fed_funds_target.align_changes_to_announcements``,
+# ``max_lag_days``), so the target must be observed that far past a meeting
+# before its post-meeting level is known.
+TARGET_SETTLE_DAYS = 3
 
 PAPER_TABLE9 = {
     1: {"y_lag1": 0.379, "y_lag2": 0.308, "x": -0.731, "const": 0.021},
@@ -47,7 +52,7 @@ COLUMN_NAMES = {
 }
 
 
-def meeting_target_changes(target, meeting_dates):
+def meeting_target_changes(target, meeting_dates, settle_days=TARGET_SETTLE_DAYS):
     """Target after each meeting, its change since the previous meeting, and two lags.
 
     Parameters
@@ -56,6 +61,11 @@ def meeting_target_changes(target, meeting_dates):
         Calendar-day target level, dated by announcement.
     meeting_dates : iterable of dates
         Scheduled announcement dates, all inside the sample.
+    settle_days : int
+        Calendar days the target must be observed past a meeting. Meetings
+        closer than this to the last observation (including meetings after it)
+        get a missing level rather than a forward-filled one, so an old FRED
+        cache can never turn an unobserved decision into a zero change.
 
     Returns
     -------
@@ -66,7 +76,13 @@ def meeting_target_changes(target, meeting_dates):
     meetings = (
         pd.DatetimeIndex(pd.to_datetime(list(meeting_dates))).unique().sort_values()
     )
-    level = target.sort_index().reindex(meetings, method="ffill")
+    target = target.sort_index()
+    observed_through = target.last_valid_index()
+    level = target.reindex(meetings, method="ffill")
+    if observed_through is None:
+        level[:] = np.nan
+    else:
+        level[meetings + pd.Timedelta(days=settle_days) > observed_through] = np.nan
     out = pd.DataFrame({"target_after": level.to_numpy()}, index=meetings)
     out.index.name = "meeting"
     out["y"] = out["target_after"].diff()

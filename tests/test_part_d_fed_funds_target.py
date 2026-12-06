@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -204,14 +205,15 @@ def _published(directory):
     return {p.name: p.read_bytes() for p in directory.iterdir() if not p.name.startswith(".")}
 
 
-def test_pull_publishes_raw_files_manifest_and_target(tmp_path, monkeypatch):
+def test_pull_publishes_raw_files_and_the_target_with_its_manifest(tmp_path, monkeypatch):
     monkeypatch.setattr(pt, "fred_session", lambda: _Session(FRED_BODIES))
     target = pt.pull_fed_funds_target(tmp_path)
-    raw = tmp_path / "raw" / "fred"
+    raw, clean = tmp_path / "raw" / "fred", tmp_path / "clean"
     assert sorted(_published(raw)) == sorted(pt.raw_file_names())
+    assert sorted(_published(clean)) == sorted(pt.clean_file_names())
     for series in pt.TARGET_SERIES_IDS:
         assert (raw / f"{series}.csv").read_text() == FRED_BODIES[series]
-    manifest = json.loads((raw / "manifest.json").read_text())
+    manifest = json.loads((clean / pt.MANIFEST_NAME).read_text())
     assert set(manifest["series"]) == set(pt.TARGET_SERIES_IDS)
     assert manifest["series"]["DFEDTARU"]["last_observation"] == "2008-12-16"
     assert manifest["series"]["DFEDTAR"]["sha256"] == hashlib.sha256(
@@ -219,9 +221,10 @@ def test_pull_publishes_raw_files_manifest_and_target(tmp_path, monkeypatch):
     ).hexdigest()
     assert manifest["pulled_at_utc"].endswith("+00:00")
     loaded = pt.load_fed_funds_target(tmp_path)
+    assert manifest["target_last_date"] == f"{loaded.index.max():%Y-%m-%d}"
+    assert manifest["target_rows"] == len(loaded) == len(target)
     assert loaded.loc["2008-12-16", "target"] == pytest.approx(0.125)
     assert loaded.loc["2008-12-16", "target_upper"] == 0.25
-    assert len(loaded) == len(target)
 
 
 def test_failed_download_leaves_the_previous_pull_untouched(tmp_path, monkeypatch):
@@ -237,6 +240,34 @@ def test_failed_download_leaves_the_previous_pull_untouched(tmp_path, monkeypatc
     # The first series downloaded fine, but nothing was published.
     assert _published(raw) == raw_before
     assert _published(clean) == clean_before
+
+
+def test_failed_target_publication_keeps_target_and_manifest_together(tmp_path, monkeypatch):
+    monkeypatch.setattr(pt, "fred_session", lambda: _Session(FRED_BODIES))
+    pt.pull_fed_funds_target(tmp_path)
+    clean = tmp_path / "clean"
+    clean_before = _published(clean)
+
+    newer = dict(FRED_BODIES, DFEDTARU="observation_date,DFEDTARU\n2008-12-16,0.25\n2008-12-17,0.25\n")
+    newer["DFEDTARL"] = "observation_date,DFEDTARL\n2008-12-16,0.00\n2008-12-17,0.00\n"
+    monkeypatch.setattr(pt, "fred_session", lambda: _Session(newer))
+    publish = pt.publish_staged_files
+
+    def fail_on_clean(staging, directory, names):
+        if Path(directory) == clean:
+            raise OSError("disk full while publishing the target")
+        return publish(staging, directory, names)
+
+    monkeypatch.setattr(pt, "publish_staged_files", fail_on_clean)
+    with pytest.raises(OSError, match="disk full"):
+        pt.pull_fed_funds_target(tmp_path)
+    # The target and the manifest describing it are still the previous pair.
+    assert _published(clean) == clean_before
+    manifest = json.loads((clean / pt.MANIFEST_NAME).read_text())
+    assert manifest["target_last_date"] == f"{pt.load_fed_funds_target(tmp_path).index.max():%Y-%m-%d}"
+    # The newer raw archive no longer matches the manifest, which flags the gap.
+    raw_now = (tmp_path / "raw" / "fred" / "DFEDTARU.csv").read_bytes()
+    assert hashlib.sha256(raw_now).hexdigest() != manifest["series"]["DFEDTARU"]["sha256"]
 
 
 def test_fred_session_retries_transient_failures():

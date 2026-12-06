@@ -51,6 +51,43 @@ def test_meeting_changes_sort_and_dedupe_dates():
     assert list(f.index) == list(pd.to_datetime(["1994-02-04", "1994-03-22"]))
 
 
+def test_meetings_beyond_the_target_data_are_missing_not_zero():
+    # Target cache ends 2008-02-01: the March meeting's outcome is unknown
+    t = _target([("2007-01-01", 3.0), ("2008-01-22", 3.5)], start="2007-01-01", end="2008-02-01")
+    f = t9.meeting_target_changes(t, ["2007-12-11", "2008-01-25", "2008-03-01", "2008-04-30"])
+    assert f.loc["2008-01-25", "y"] == pytest.approx(0.5)  # observed 7 days past the meeting
+    assert f.loc["2008-03-01":, "target_after"].isna().all()
+    assert f.loc["2008-03-01":, "y"].isna().all()  # not 0.0
+    assert np.isnan(f.loc["2008-04-30", "y_lag1"])
+
+
+def test_meeting_needs_the_settle_window_observed():
+    # A decision announced Friday 2008-01-25 could take effect Monday the 28th
+    t = _target([("2007-01-01", 3.0)], start="2007-01-01", end="2008-01-27")
+    f = t9.meeting_target_changes(t, ["2007-12-11", "2008-01-25"])
+    assert np.isnan(f.loc["2008-01-25", "target_after"])
+    t_longer = _target([("2007-01-01", 3.0)], start="2007-01-01", end="2008-01-28")
+    f_longer = t9.meeting_target_changes(t_longer, ["2007-12-11", "2008-01-25"])
+    assert f_longer.loc["2008-01-25", "y"] == 0.0
+
+
+def test_regression_drops_meetings_without_an_observed_target():
+    idx = pd.bdate_range("1993-01-01", "1996-12-31", name="date")
+    panel = pd.DataFrame({"xret": 0.001, "week_group": "even"}, index=idx)
+    for k in (1, 2, 3):
+        panel[f"decline_{k}"] = idx.day % (k + 2) == 0
+    meetings = pd.bdate_range("1994-01-03", "1996-12-31", freq="30B")
+    rng = np.random.default_rng(3)
+    full = pd.Series(3.0, index=pd.date_range("1993-01-01", "1996-12-31", freq="D"))
+    for m in meetings:
+        full.loc[m:] = full.loc[m - pd.Timedelta(days=1)] + rng.choice([-0.25, 0.25])
+    cut = full.loc[:"1995-12-31"]
+    n_full = t9.run_table9(t9.build_table9_frame(panel, full, meetings, "1994-01-01"))[0]["nobs"]
+    n_cut = t9.run_table9(t9.build_table9_frame(panel, cut, meetings, "1994-01-01"))[0]["nobs"]
+    assert n_cut < n_full
+    assert n_cut == ((meetings + pd.Timedelta(days=3)) <= pd.Timestamp("1995-12-31")).sum() - 3
+
+
 # ---- Window 2: the year before meeting m ------------------------------------
 
 
