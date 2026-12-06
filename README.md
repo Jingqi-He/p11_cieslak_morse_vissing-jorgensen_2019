@@ -22,9 +22,12 @@ python -m pip install -r requirements-table2.txt
 
 Windows: use `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
 After preparing the Table 2 inputs below, run `doit` to build the calendar,
-Table 2 regressions, tests, the combined report and the ChartBook site. `doit part_a`
-builds the standalone calendar, notebook and Part A report without a WRDS login
-or the full author archive.
+Table 2 regressions, tests, the Part A and Table 2 interim report, and the ChartBook site.
+Build the Part B exhibits separately with `doit figure1`.
+
+For Part A alone, install `requirements-part-a.txt`. Then `doit part_a` builds
+the standalone calendar, notebook and report without a WRDS login or the full
+author archive.
 
 Without LaTeX, the data/exhibit/test build is:
 
@@ -47,7 +50,7 @@ Principal outputs:
 | Explicitly excluded long-cycle dates | `_output/calendar_excluded_dates.csv` |
 | Validation result and captions | `_output/calendar_validation_summary.json`, `_output/calendar_captions.json` |
 | Executed walkthrough notebook | `_output/02_fomc_calendar.ipynb` |
-| Combined LaTeX report | `_output/project_report.pdf` |
+| Part A and Table 2 interim report | `_output/project_report.pdf` |
 | Table 2 replication and update | `_output/table2_msci.*`, `_output/table2_ftse.*` |
 | Table 2 post-2016 regressions | `_output/table2_ftse_later.*` |
 | Table 2 data checks | `_output/table2_source_comparison.csv`, `_output/table2_matched_source_regressions.csv`, `_output/table2_ftse_quote_gaps.csv` |
@@ -69,9 +72,10 @@ t-statistic, significance mark and observation count for 1994-2016.
 
 For the updated table, set `WRDS_USERNAME` in `.env` and configure PostgreSQL
 credentials for `wrds-pgdata.wharton.upenn.edu:9737`, database `wrds`. Use a
-standard `.pgpass` file, or `%APPDATA%/postgresql/pgpass.conf` on Windows. A
-previously generated local cache for the committed start and end dates can also
-be reused. The query takes `pi_` in USD for FTSE Developed ex US (`AWDVXU$`) and
+standard `.pgpass` file, or `%APPDATA%/postgresql/pgpass.conf` on Windows. The
+connection verifies the WRDS certificate and host name against the Requests CA
+bundle. A local cache for the committed start and end dates can also be reused.
+The query takes `pi_` in USD for FTSE Developed ex US (`AWDVXU$`) and
 FTSE Emerging (`AWALEG$`) from `tr_ds_equities.wrds_ds_indexmerged`. Raw inputs
 and vendor series stay in `_data`.
 
@@ -92,7 +96,7 @@ also re-runs all four specifications on identical dates for MSCI, FTSE and the
 paired return difference, then supplies the comparison numbers for the report.
 
 Run `python src/pull_table2_wrds.py --refresh` to refresh the cached WRDS request.
-Run `doit table2_report` to compile the combined report or
+Run `doit table2_report` to compile the interim report or
 `doit build_chartbook_site` to rebuild the site with the aggregate Table 2 exhibits.
 
 ## Samples and configuration

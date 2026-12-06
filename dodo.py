@@ -237,37 +237,46 @@ def task_build_chartbook_site():
     }
 
 
-def task_run_pytest():
-    """Run all unit tests plus validation on the actual built data."""
+def pytest_task(report_name, test_paths=(), extra_requirements=()):
+    """Build a pytest task with its own report and test file dependencies."""
+    report = OUTPUT / report_name
+    test_files = test_paths or list((ROOT / "tests").glob("*.py"))
     return {
         "task_dep": ["calendar_validation"],
-        "actions": [
-            [
-                PYTHON,
-                "-m",
-                "pytest",
-                "-q",
-                f"--junitxml={OUTPUT / 'pytest_results.xml'}",
-            ]
-        ],
+        "actions": [[PYTHON, "-m", "pytest", "-q", f"--junitxml={report}", *test_paths]],
         "file_dep": [
             "dodo.py",
             *CALENDAR_FILES,
             *VALIDATION_FILES,
             "pytest.ini",
             "requirements-part-a.txt",
-            "requirements-table2.txt",
+            *extra_requirements,
             *list((ROOT / "src").glob("*.py")),
-            *list((ROOT / "tests").glob("*.py")),
+            *test_files,
         ],
-        "targets": [OUTPUT / "pytest_results.xml"],
+        "targets": [report],
         "clean": True,
     }
 
 
+def task_run_pytest():
+    """Run the full project test suite with the Table 2 dependencies installed."""
+    return pytest_task("pytest_results.xml", extra_requirements=("requirements-table2.txt",))
+
+
+def task_run_part_a_pytest():
+    """Run the tests supported by the standalone Part A dependencies."""
+    return pytest_task("pytest_part_a_results.xml", test_paths=(
+        "src/test_misc_tools.py",
+        "tests/test_fomc_calendar.py",
+        "tests/test_fomc_returns.py",
+        "tests/test_pr_review_regressions.py",
+    ))
+
+
 def task_part_a_data():
     """Build and validate all Part A data/exhibits without requiring LaTeX."""
-    return {"actions": [], "task_dep": ["calendar_exhibits", "run_pytest"]}
+    return {"actions": [], "task_dep": ["calendar_exhibits", "run_part_a_pytest"]}
 
 
 def task_part_a():
@@ -397,4 +406,4 @@ def task_table2_report():
 
 def task_project():
     """Run the tested calendar, Table 2 regressions and the project displays."""
-    return {"actions": [], "task_dep": ["part_a_data", "table2_report", "build_chartbook_site"]}
+    return {"actions": [], "task_dep": ["run_pytest", "table2_report", "build_chartbook_site"]}

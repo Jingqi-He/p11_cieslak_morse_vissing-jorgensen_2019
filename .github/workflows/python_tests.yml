@@ -14,7 +14,11 @@ jobs:
           cache-dependency-path: |
             requirements-part-a.txt
             requirements-table2.txt
-      - name: Install test dependencies
-        run: python -m pip install -r requirements-table2.txt
-      - name: Build official data, independent validation, exhibits and tests
+      - name: Install Part A dependencies
+        run: python -m pip install -r requirements-part-a.txt
+      - name: Build and test standalone Part A
         run: python -m doit part_a_data
+      - name: Install Table 2 dependencies
+        run: python -m pip install -r requirements-table2.txt
+      - name: Run the full test suite
+        run: python -m doit run_pytest

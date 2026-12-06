@@ -13,7 +13,7 @@
 \begin{center}
 {\Large\bfseries Stock Returns over the FOMC Cycle}\par
 \ifdefined\IncludeTableTwo
-{\large FOMC Calendar and International Stock Returns}\par
+{\large Interim Report for Part A and Table 2}\par
 \else
 {\large Part A: Calendar Construction and Data Validation}\par
 \fi
@@ -78,7 +78,7 @@ Through \AnalysisEndDate, the shared calendar contains \UpdatedWeekdays\ weekday
 \input{table2_source_comparison.tex}
 For Table 2, we regress the next weekday's USD-denominated simple returns for two non-U.S. equity indexes on indicators for the current day's FOMC cycle week. Weeks -1, 1, 3, and 5 form the baseline group. Since the two MSCI series used in the paper are not provided in our WRDS access, we use the corresponding FTSE indexes for developed markets excluding the U.S. and for emerging markets. The FTSE series span the original sample and extend through the latest observations in 2026.
 
-To see whether the choice of data source changes the original findings, we compare FTSE and MSCI daily returns from 1994 to 2016. The correlations are \TableTwoDevelopedCorrelation{} for developed markets excluding the U.S. and \TableTwoEmergingCorrelation{} for emerging markets. Then, we also run the same regressions on \TableTwoMatchedCount{} dates common to both sources, and In each market, estimating the week 0 effect and the pooled effect for weeks 2, 4, and 6. With both source, all four estimates are positive and significant at the 1\% level, and the largest difference between the two sources across these four estimates is \TableTwoLargestPooledGap{} basis points. Thus, the original sample conclusion still holds.
+To see whether the choice of data source changes the original findings, we compare FTSE and MSCI daily returns from 1994 to 2016. The correlations are \TableTwoDevelopedCorrelation{} for developed markets excluding the U.S. and \TableTwoEmergingCorrelation{} for emerging markets. We run the same regressions on \TableTwoMatchedCount{} dates common to both sources. For each market, we estimate the week 0 effect and the pooled effect for weeks 2, 4, and 6. We find \ifnum\TableTwoSignificantInBoth=4\relax{}all four\else\TableTwoSignificantInBoth{} of the four\fi{} effects to be positive and significant at the 1\% level in both sources. The largest difference across the four estimates is \TableTwoLargestPooledGap{} basis points.\ifnum\TableTwoSignificantInBoth=4\relax{} Thus, the original sample conclusion still holds.\fi
 
 The first table below uses our replication code and the authors' original data to check whether we can reproduce the published Table 2. The second uses the same code with the WRDS data through 2026. The third uses only the WRDS data after the paper's sample to see whether the pattern persisted.
 \input{table2_msci.tex}
