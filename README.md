@@ -297,3 +297,52 @@ sample and the separate 2017-onward profile, both capped at September 30, 2026. 
 cycle days are present and compares the four published even-week starting
 returns to a fixed tolerance of 1 basis point. The shared Parquet calendar
 is the default input for both Figure 1 and the ChartBook daily calendar.
+
+### Part D - Figure 4 and Table 9
+
+Run `doit part_d` after placing the factor file described for Part B. It builds
+the shared calendar, pulls the fed funds target from FRED (`doit part_d_target`,
+no API key), and writes Figure 4, Table 9 and their underlying CSVs to
+`_output/part_d/`.
+
+Figure 4 sorts each weekday into quintiles of its excess return over days t-5
+to t-1, with breakpoints set over all 1994-2016 days, and compares day-t returns
+in even and odd weeks (Panel A) and in each week separately (Panel B). The
+decomposition sums daily log market returns, as in Table 7 Panel B.
+
+Table 9 follows the paper. Each observation is one scheduled meeting in
+1994-2008. The target change since the previous meeting is regressed on two
+lags and on the past-year sum of even-week excess returns on days after a
+market decline. There is one column for each of three decline definitions:
+lowest-quintile return over the past week; past week and past month; past week,
+month and three months, with a month of 22 and three months of 65 weekdays.
+
+The paper does not state three choices. All three columns are reproduced by
+using the upper limit of the target range after 2008, excluding the meeting day
+from the look-back, and using Newey-West standard errors with 8 lags. The
+one-year look-back reaches into 1993. Labels for 1993 therefore come from Part
+A's `build_cycle_calendar`, and the build fails unless they equal the published
+calendar on every overlapping date.
+
+FRED dates target changes by effective date. Each post-1994 change is re-dated
+to the announcement at most three days earlier. Scheduled meetings are searched
+before conference calls and unscheduled meetings.
+
+Before publishing, the 1994-2016 replication must meet the predeclared
+`ACCEPTANCE` criteria in `src/build_part_d.py`:
+
+- 5,997 days and Table 9 N = 117, exactly;
+- Figure 4A lowest-quintile returns within 1 basis point;
+- the log decomposition within 0.02;
+- the Table 7 decline-day counts within 2 days.
+
+Table 7 prints 280 even-week days for the second definition, but its own row
+(630 days, 333 in odd weeks) implies 297, which is the value checked. The Table
+9 coefficients and t-statistics are reported in `part_d_paper_check.csv`
+against bands of 0.05 and 0.25 but are not enforced, because they depend on the
+FRED vintage.
+
+Updates cover 1994-latest for both exhibits, plus 2017-latest for Figure 4,
+sorted with the fixed 1994-2016 breakpoints. `src/fed_funds_futures.py` loads
+optional futures prices (see `data_manual/data_README.md`); Table 9 does not
+use them.

@@ -15,6 +15,8 @@ from atomic_io import atomic_write_bytes
 from pull_fomc_sources import fed_sources
 from prepare_table2 import author_input_path
 from pull_table2_wrds import ftse_cache_path
+from pull_fed_funds_target import TARGET_NAME, TARGET_SERIES_IDS
+from build_part_d import output_names as part_d_output_names
 from settings import config
 
 DATA = config("DATA_DIR")
@@ -311,6 +313,46 @@ def task_figure1():
             for suffix in ("", "_updated")
             for ext in ("csv", "png", "pdf")
         ],
+        "clean": True,
+    }
+
+
+PART_D_TARGET_FILES = [DATA / "raw/fred" / f"{series}.csv" for series in TARGET_SERIES_IDS] + [
+    CLEAN / f"{TARGET_NAME}.{ext}" for ext in ("csv", "parquet")
+]
+
+
+def task_part_d_target():
+    """Pull the fed funds target (point and range) from FRED for Part D."""
+    return {
+        "actions": [script_action("pull_fed_funds_target.py")],
+        "file_dep": ["dodo.py", "src/pull_fed_funds_target.py", "src/atomic_io.py", "src/settings.py"],
+        "targets": PART_D_TARGET_FILES,
+        "clean": True,
+    }
+
+
+def task_part_d():
+    """Build Figure 4 and Table 9 and check them against the paper."""
+    factors = DATA / "raw/F-F_Research_Data_Factors_daily.csv"
+    return {
+        "actions": [[*script_action("build_part_d.py"), "--factors", str(factors)]],
+        "task_dep": ["calendar_clean", "part_d_target"],
+        "file_dep": [
+            "dodo.py",
+            factors,
+            *CALENDAR_FILES,
+            CLEAN / f"{TARGET_NAME}.parquet",
+            "src/atomic_io.py",
+            "src/build_part_d.py",
+            "src/clean_fama_french.py",
+            "src/clean_fomc_calendar.py",
+            "src/pull_fed_funds_target.py",
+            "src/reversals.py",
+            "src/settings.py",
+            "src/table9.py",
+        ],
+        "targets": [OUTPUT / "part_d" / name for name in part_d_output_names()],
         "clean": True,
     }
 

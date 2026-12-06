@@ -1,0 +1,190 @@
+"""Check the fed funds target pull, stitching and announcement re-dating."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import pull_fed_funds_target as pt
+
+
+@pytest.mark.parametrize("date_header", ["DATE", "observation_date"])
+def test_parse_fred_csv_handles_header_and_missing(date_header):
+    text = f"{date_header},DFEDTAR\n2008-12-12,1.00\n2008-12-13,.\n2008-12-15,1.00\n"
+    s = pt.parse_fred_csv(text, "DFEDTAR")
+    assert list(s.index) == list(pd.to_datetime(["2008-12-12", "2008-12-15"]))
+    assert s.index.name == "date"
+    assert s.dtype == float
+
+
+def test_parse_fred_csv_wrong_series_raises():
+    with pytest.raises(ValueError, match="not found"):
+        pt.parse_fred_csv("DATE,DFEDTARU\n2009-01-01,0.25\n", "DFEDTAR")
+
+
+def _series(pairs, name):
+    idx = pd.to_datetime([d for d, _ in pairs])
+    return pd.Series([v for _, v in pairs], index=idx, name=name)
+
+
+@pytest.fixture
+def pieces():
+    point = _series([("2008-12-12", 1.0), ("2008-12-15", 1.0)], "DFEDTAR")
+    upper = _series(
+        [("2008-12-16", 0.25), ("2015-12-16", 0.25), ("2015-12-17", 0.50)], "U"
+    )
+    lower = _series(
+        [("2008-12-16", 0.00), ("2015-12-16", 0.00), ("2015-12-17", 0.25)], "L"
+    )
+    return point, upper, lower
+
+
+def test_build_target_series_stitches_and_fills(pieces):
+    df = pt.build_target_series(*pieces)
+    assert df.index.freq == "D" or pd.infer_freq(df.index) == "D"
+    assert df.loc["2008-12-13", "target"] == 1.0  # weekend filled forward
+    assert df.loc["2008-12-15", "regime"] == "point"
+    assert df.loc["2008-12-16", "regime"] == "range"
+    assert df.loc["2008-12-16", "target"] == pytest.approx(0.125)
+    assert df.loc["2015-12-17", "target"] == pytest.approx(0.375)
+    assert df.loc["2010-06-01", "target_upper"] == 0.25
+    assert (
+        df.loc[:"2008-12-15", "target_upper"] == df.loc[:"2008-12-15", "target"]
+    ).all()
+
+
+def test_build_target_series_rejects_overlap(pieces):
+    point, upper, lower = pieces
+    point = pd.concat([point, _series([("2008-12-16", 0.25)], "DFEDTAR")])
+    with pytest.raises(ValueError, match="overlap"):
+        pt.build_target_series(point, upper, lower)
+
+
+def test_build_target_series_rejects_inverted_range(pieces):
+    point, upper, lower = pieces
+    with pytest.raises(ValueError, match="below lower"):
+        pt.build_target_series(point, lower, upper)
+
+
+def test_target_change_events(pieces):
+    df = pt.build_target_series(*pieces)
+    ev = pt.target_change_events(df["target"])
+    assert ev["effective_date"].tolist() == list(
+        pd.to_datetime(["2008-12-16", "2015-12-17"])
+    )
+    assert ev["change_bps"].tolist() == [-87.5, 25.0]
+
+
+def _daily(pairs, start, end):
+    """Calendar-day step series from (effective_date, level) pairs."""
+    idx = pd.date_range(start, end, freq="D")
+    s = pd.Series(np.nan, index=idx)
+    for d, v in pairs:
+        s.loc[d:] = v
+    return s
+
+
+def test_align_moves_next_day_change_to_announcement():
+    # Liftoff: announced 2015-12-16, effective 2015-12-17
+    s = _daily(
+        [("2015-12-01", 0.125), ("2015-12-17", 0.375)], "2015-12-01", "2015-12-31"
+    )
+    aligned, ev = pt.align_changes_to_announcements(s, ["2015-10-28", "2015-12-16"])
+    assert aligned.loc["2015-12-15"] == 0.125
+    assert aligned.loc["2015-12-16"] == 0.375
+    row = ev.iloc[0]
+    assert row["matched"] and row["lag_days"] == 1
+    assert row["announcement_date"] == pd.Timestamp("2015-12-16")
+
+
+def test_align_leaves_same_day_change_alone():
+    s = _daily([("2001-01-01", 6.5), ("2001-01-03", 6.0)], "2001-01-01", "2001-01-10")
+    aligned, ev = pt.align_changes_to_announcements(s, ["2001-01-03"])
+    pd.testing.assert_series_equal(aligned, s)
+    assert ev.iloc[0]["lag_days"] == 0
+
+
+def test_align_handles_weekend_announcement():
+    # Sunday 2020-03-15 announcement, effective Monday 2020-03-16
+    s = _daily(
+        [("2020-03-01", 1.125), ("2020-03-16", 0.125)], "2020-03-01", "2020-03-20"
+    )
+    aligned, _ = pt.align_changes_to_announcements(s, ["2020-03-15"])
+    assert aligned.loc["2020-03-15"] == 0.125
+    assert aligned.loc["2020-03-14"] == 1.125
+
+
+def test_align_flags_unmatched_and_pre_1994_changes():
+    s = _daily(
+        [("1990-01-01", 8.25), ("1990-02-08", 8.0), ("1998-01-20", 7.75)],
+        "1990-01-01",
+        "1998-02-01",
+    )
+    # A 1990 meeting the day before the change, and no announcement near 1998-01-20
+    aligned, ev = pt.align_changes_to_announcements(s, ["1990-02-07", "1997-12-16"])
+    assert not ev["matched"].any()
+    assert aligned.loc["1990-02-07"] == 8.25  # not re-dated: before start_date
+    # With the guard off, the 1990 change is re-dated
+    aligned_all, ev_all = pt.align_changes_to_announcements(
+        s, ["1990-02-07", "1997-12-16"], start_date=None
+    )
+    assert aligned_all.loc["1990-02-07"] == 8.0
+    assert ev_all["matched"].tolist() == [True, False]
+
+
+def test_align_respects_max_lag():
+    s = _daily(
+        [("2016-01-01", 0.375), ("2016-01-08", 0.625)], "2016-01-01", "2016-01-15"
+    )
+    _, ev = pt.align_changes_to_announcements(s, ["2016-01-04"], max_lag_days=3)
+    assert not ev["matched"].iloc[0]
+
+
+def test_check_known_changes():
+    s = _daily(
+        [("2015-12-01", 0.125), ("2015-12-16", 0.375)], "2015-12-01", "2015-12-31"
+    )
+    out = pt.check_known_changes(s)
+    liftoff = out.set_index("announcement_date").loc["2015-12-16"]
+    assert liftoff["ok"] == 1
+    outside = out.set_index("announcement_date").loc["2001-01-03"]
+    assert np.isnan(outside["ok"])
+
+
+def test_scheduled_meeting_takes_priority_over_a_later_call():
+    # Liftoff takes effect the day after the meeting; a call dated in between
+    # must not take the change away from the meeting.
+    s = _daily([("2015-12-01", 0.125), ("2015-12-17", 0.375)], "2015-12-01", "2015-12-31")
+    aligned, ev = pt.align_changes_to_announcements(
+        s, ["2015-12-16", "2015-12-17"], priority_dates=["2015-12-16"]
+    )
+    assert ev.iloc[0]["announcement_date"] == pd.Timestamp("2015-12-16")
+    assert aligned.loc["2015-12-16"] == 0.375
+    _, ev_no_priority = pt.align_changes_to_announcements(s, ["2015-12-16", "2015-12-17"])
+    assert ev_no_priority.iloc[0]["announcement_date"] == pd.Timestamp("2015-12-17")
+
+
+def test_pull_keeps_raw_files_and_publishes_the_target(tmp_path, monkeypatch):
+    bodies = {
+        "DFEDTAR": "observation_date,DFEDTAR\n2008-12-12,1.00\n2008-12-15,1.00\n",
+        "DFEDTARU": "observation_date,DFEDTARU\n2008-12-16,0.25\n",
+        "DFEDTARL": "observation_date,DFEDTARL\n2008-12-16,0.00\n",
+    }
+
+    class Response:
+        def __init__(self, text):
+            self.text, self.content = text, text.encode()
+
+        def raise_for_status(self):
+            pass
+
+    def fake_get(url, timeout):
+        return Response(bodies[url.split("id=")[1]])
+
+    monkeypatch.setattr(pt.requests, "get", fake_get)
+    target = pt.pull_fed_funds_target(tmp_path)
+    for series in pt.TARGET_SERIES_IDS:
+        assert (tmp_path / "raw" / "fred" / f"{series}.csv").read_text() == bodies[series]
+    loaded = pt.load_fed_funds_target(tmp_path)
+    assert loaded.loc["2008-12-16", "target"] == pytest.approx(0.125)
+    assert loaded.loc["2008-12-16", "target_upper"] == 0.25
+    assert len(loaded) == len(target)

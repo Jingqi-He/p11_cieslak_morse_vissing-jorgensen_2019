@@ -1,0 +1,135 @@
+"""Check the Part D build end to end on synthetic data and Part A's real labels."""
+
+import numpy as np
+import pandas as pd
+import pandas_market_calendars as mcal
+import pytest
+
+import build_part_d as bpd
+from clean_fomc_calendar import build_cycle_calendar
+
+
+def _events(first="1992-02-05", last="2020-12-16"):
+    """Scheduled meetings about every six weeks, plus one conference call."""
+    sched = pd.bdate_range(first, last, freq="30B")
+    call = pd.DatetimeIndex([sched[100] + pd.offsets.BDay(12)])
+    frame = pd.concat(
+        [
+            pd.DataFrame({"meeting_end": sched, "event_type": "scheduled_meeting"}),
+            pd.DataFrame({"meeting_end": call, "event_type": "conference_call"}),
+        ]
+    )
+    frame["is_scheduled"] = frame["event_type"].eq("scheduled_meeting")
+    frame["is_cancelled"] = False
+    frame["is_cycle_anchor"] = frame["is_scheduled"]
+    return frame.sort_values("meeting_end").reset_index(drop=True)
+
+
+@pytest.fixture(scope="module")
+def world():
+    events = _events()
+    calendar = build_cycle_calendar(events, start="1994-01-01", end="2019-12-31")
+    sessions = (
+        mcal.get_calendar("NYSE")
+        .valid_days(start_date="1992-01-01", end_date="2019-12-31")
+        .tz_localize(None)
+    )
+    rng = np.random.default_rng(0)
+    factors = pd.DataFrame(
+        {"market_excess": rng.normal(0.0003, 0.011, len(sessions)), "risk_free": 0.0001},
+        index=pd.DatetimeIndex(sessions, name="date"),
+    )
+    # Target changes take effect the day after some scheduled meetings.
+    days = pd.date_range("1990-01-01", "2019-12-31", freq="D")
+    target = pd.Series(5.0, index=days)
+    level = 5.0
+    for d in events.loc[events["is_cycle_anchor"], "meeting_end"]:
+        level = float(np.clip(level + rng.choice([-0.25, 0.0, 0.25]), 0.25, 8))
+        target.loc[d + pd.Timedelta(days=1) :] = level
+    target_daily = pd.DataFrame({"target": target, "target_upper": target})
+    return factors, calendar, events, target_daily
+
+
+def test_build_publishes_every_declared_output(tmp_path, world):
+    comparison = bpd.build_outputs(*world, tmp_path, enforce=False)
+    published = sorted(p.name for p in tmp_path.iterdir() if not p.name.startswith("."))
+    assert published == sorted(bpd.output_names())
+    assert {"paper", "this_project", "tolerance", "enforced", "within_tolerance"} <= set(
+        comparison.columns
+    )
+    assert set(bpd.ACCEPTANCE) <= set(comparison.index[comparison["enforced"]])
+
+
+def test_table9_sample_has_one_row_per_meeting(tmp_path, world):
+    bpd.build_outputs(*world, tmp_path, enforce=False)
+    data = pd.read_csv(tmp_path / "table9_data_1994_2008.csv", parse_dates=["meeting"])
+    events = world[2]
+    sched = events.loc[events["is_cycle_anchor"], "meeting_end"]
+    expected = sched[(sched >= "1994-01-01") & (sched <= "2008-12-31")]
+    assert list(data["meeting"]) == list(expected)
+    tidy = pd.read_csv(tmp_path / "table9_1994_2008.csv")
+    assert (tidy["nobs"] == len(expected) - 3).all()  # first meeting + two lags
+    assert {"paper_coef", "paper_tstat"} <= set(tidy.columns)
+
+
+def test_next_day_target_changes_are_credited_to_the_meeting(tmp_path, world):
+    bpd.build_outputs(*world, tmp_path, enforce=False)
+    changes = pd.read_csv(tmp_path / "part_d_target_changes.csv", parse_dates=["effective_date"])
+    post = changes[changes["effective_date"] >= "1994-01-01"]
+    assert post["matched"].all()
+    assert set(post["lag_days"]) <= {1.0, 3.0}  # Friday meetings take effect Saturday or Monday
+
+
+def test_failed_acceptance_publishes_nothing(tmp_path, world):
+    # Random synthetic returns cannot match the paper, so acceptance must fail
+    with pytest.raises(ValueError, match="outside predeclared tolerance"):
+        bpd.build_outputs(*world, tmp_path, enforce=True)
+    assert not [p for p in tmp_path.iterdir() if not p.name.startswith(".")]
+
+
+def test_extended_labels_match_part_a_and_reach_1993(world):
+    _, calendar, events, _ = world
+    ext = bpd.extended_labels(events, calendar)
+    assert ext["date"].min() == pd.Timestamp("1993-01-01")
+    overlap = ext[ext["date"] >= calendar["date"].min()].reset_index(drop=True)
+    pd.testing.assert_series_equal(overlap["cycle_day"], calendar["cycle_day"], check_names=False)
+
+
+def test_extended_labels_refuse_a_drifted_calendar(world):
+    _, calendar, events, _ = world
+    tampered = calendar.copy()
+    tampered.loc[100, "cycle_day"] = tampered.loc[100, "cycle_day"] + 1
+    with pytest.raises(ValueError, match="differs from Part A"):
+        bpd.extended_labels(events, tampered)
+
+
+def _comparison(**changes):
+    values = dict(bpd.PAPER)
+    values.update(changes)
+    frame = pd.DataFrame({"paper": pd.Series(bpd.PAPER), "this_project": pd.Series(values)})
+    frame["difference"] = frame["this_project"] - frame["paper"]
+    tol = pd.Series(bpd.ACCEPTANCE, dtype=float)
+    frame["enforced"] = frame.index.isin(tol.index)
+    frame["tolerance"] = tol.reindex(frame.index).fillna(bpd.REPORTED_COEF_TOLERANCE)
+    frame["within_tolerance"] = frame["difference"].abs() <= frame["tolerance"]
+    return frame
+
+
+def test_acceptance_enforces_exact_counts_and_bands():
+    bpd.check_acceptance(_comparison())
+    with pytest.raises(ValueError, match="n_days"):
+        bpd.check_acceptance(_comparison(n_days=5996))
+    with pytest.raises(ValueError, match="fig4a_q1_even_bps"):
+        bpd.check_acceptance(_comparison(fig4a_q1_even_bps=31.5))
+
+
+def test_table9_coefficients_are_reported_not_enforced():
+    bpd.check_acceptance(_comparison(table9_col3_x=-1.0))
+
+
+def test_dodo_declares_the_published_outputs():
+    import dodo
+
+    targets = dodo.task_part_d()["targets"]
+    assert [t.name for t in targets] == bpd.output_names()
+    assert "dodo.py" in dodo.task_part_d()["file_dep"]
