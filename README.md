@@ -6,7 +6,7 @@ Vissing-Jorgensen (2019), *Journal of Finance*, 74(5), 2201-2248.
 
 Part A builds the shared FOMC calendar from official Fed records, reproduces
 Figure 2 and validates the calendar against the authors' reference. Part C
-reproduces the original Table 2 and updates the analysis with WRDS data.
+reproduces and updates Tables 2 and 6 on the shared calendar.
 The repository uses the ChartBook template recorded in `.cruft.json`.
 
 ## Run from a clean clone
@@ -17,13 +17,13 @@ Use Python **3.12** and a TeX Live/MacTeX installation providing `latexmk` and
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-table2.txt
+python -m pip install -r requirements-part-c.txt
 ```
 
 Windows: use `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
-After preparing the Table 2 inputs below, run `doit` to build the calendar,
-Table 2 regressions, tests, the Part A and Table 2 interim report, and the ChartBook site.
-Build the Part B exhibits separately with `doit figure1`.
+After preparing the Table 2 and Table 6 inputs, run `doit` to build the calendar,
+Figures 1 and 4, Tables 2, 6 and 9, tests, the combined report, and the ChartBook site.
+Use `doit figure1` to build the Part B exhibits independently.
 
 For Part A alone, install `requirements-part-a.txt`. Then `doit part_a` builds
 the standalone calendar, notebook and report without a WRDS login or the full
@@ -51,6 +51,7 @@ Principal outputs:
 | Validation result and captions | `_output/calendar_validation_summary.json`, `_output/calendar_captions.json` |
 | Executed walkthrough notebook | `_output/02_fomc_calendar.ipynb` |
 | Part A and Table 2 interim report | `_output/project_report.pdf` |
+| Interim report with Figure 1 and Tables 2 and 6 | `_output/part_c_report.pdf` |
 | Table 2 replication and update | `_output/table2_msci.*`, `_output/table2_ftse.*` |
 | Table 2 post-2016 regressions | `_output/table2_ftse_later.*` |
 | Table 2 data checks | `_output/table2_source_comparison.csv`, `_output/table2_matched_source_regressions.csv`, `_output/table2_ftse_quote_gaps.csv` |
@@ -96,8 +97,8 @@ also re-runs all four specifications on identical dates for MSCI, FTSE and the
 paired return difference, then supplies the comparison numbers for the report.
 
 Run `python src/pull_table2_wrds.py --refresh` to refresh the cached WRDS request.
-Run `doit table2_report` to compile the interim report or
-`doit build_chartbook_site` to rebuild the site with the aggregate Table 2 exhibits.
+Run `doit table2_report` for the Part A and Table 2 report or
+`doit part_c_report` for the interim report that also includes Figure 1 and Table 6.
 
 ## Samples and configuration
 
@@ -297,6 +298,47 @@ sample and the separate 2017-onward profile, both capped at September 30, 2026. 
 cycle days are present and compares the four published even-week starting
 returns to a fixed tolerance of 1 basis point. The shared Parquet calendar
 is the default input for both Figure 1 and the ChartBook daily calendar.
+
+### Part C - Table 6
+
+Reuse the verified authors' ZIP or extracted Stata input from Table 2.
+Use the same daily Fama-French file as Figure 1. Keep both raw inputs outside Git. The Board minutes
+downloader uses the Fed's [archive](https://www.federalreserve.gov/monetarypolicy/discountrate-archive.htm)
+and [current index](https://www.federalreserve.gov/monetarypolicy/discount-rate-minutes.htm).
+
+```bash
+doit board_meetings            # Pull and parse the public calendar, no return data needed
+doit table6_replication_check  # Original returns and Board dates, 1994-2016
+doit table6_update             # Public reconstruction, same-sample comparison and update
+doit part_c_report            # Build the combined PDF for Parts A-D
+doit build_chartbook_site      # Build the site with the same exhibits
+```
+
+The reconstruction uses the authors' dated flags before May 21, 2001. Starting
+that day, it reads meeting-date headings from the public minutes and keeps
+standalone weekday Board records. The extractor filters weekend dates and
+discount-rate actions on scheduled FOMC decision dates before writing the calendar.
+This follows the author flags in the public overlap. The audit also records the
+Fed's cancellation of the October 5, 2015 meeting. Each meeting from the public
+minutes links back to its PDF and page. To refresh the indexes and minutes PDFs, run
+`python src/pull_board_meetings.py --refresh`.
+
+The regression reuses Part A's weekday calendar and Part B's daily market excess
+returns. Its Board flag uses the preceding five weekdays before limiting the
+estimation to the paper's cycle days. Returns enter in percentage points with
+HC1 inference. The author-input build checks the published sample size exactly
+and the coefficient and t-statistic at the precision shown in the paper. The
+update shares Figure 1's committed daily return cutoff and ends earlier if the
+calendar, return file or eligible Board dates end earlier. Its
+same-period comparison changes only the meeting date source.
+
+| Output | Path |
+|---|---|
+| Official standalone Board dates and overlapping date audit | `_data/clean/board_meetings_fed.csv`, `_data/clean/table6_board_audit.csv` |
+| Author-data replication | `_output/table6_replication.{csv,html,tex}` |
+| Same-date and same-return comparison | `_output/table6_date_comparison.{csv,html,tex}` |
+| Reconstructed estimates for 1994-2016, full sample, and 2017 onward | `_output/table6_update.{csv,html,tex}` |
+| LaTeX report section and generated findings | `reports/table6_section.tex`, `_output/table6_summary.tex` |
 
 ### Part D - Figure 4 and Table 9
 

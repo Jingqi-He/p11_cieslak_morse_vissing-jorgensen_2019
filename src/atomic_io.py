@@ -1,7 +1,9 @@
 """Publish complete cached bytes and calendar-format generations safely."""
 
+import json
 import os
-from shutil import copy2
+from contextlib import contextmanager
+from shutil import copy2, rmtree
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import sleep
@@ -58,25 +60,49 @@ def publish_calendar_frames(frames, directory):
         publish_staged_files(staging, directory, [target.name for target in sorted(targets, key=lambda path: path.suffix == ".csv")])
 
 
-def publish_staged_files(staging, directory, names):
-    """Serialize publishers and restore the previous files on replacement failure."""
+def restore_publication(directory, backup):
+    """Roll back an unfinished batch before any of its files are read."""
+    journal = backup / "journal.json"
+    if journal.exists():
+        for name in json.loads(journal.read_text()):
+            previous = backup / "files" / name
+            target = directory / name
+            if previous.exists():
+                atomic_write_bytes(target, previous.read_bytes())
+            else:
+                target.unlink(missing_ok=True)
+        journal.unlink()
+    if backup.exists():
+        rmtree(backup)
+
+
+@contextmanager
+def published_files(directory):
+    """Hold a stable set of published files for a read or write."""
+    directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     with FileLock(str(directory / ".publish.lock")):
-        with TemporaryDirectory(dir=directory, prefix=".publish-backup-") as temporary:
-            backup = Path(temporary)
+        restore_publication(directory, directory / ".publish-recovery")
+        yield
+
+
+def publish_staged_files(staging, directory, names):
+    """Publish a batch with a rollback journal that survives termination."""
+    directory = Path(directory)
+    with published_files(directory):
+        backup = directory / ".publish-recovery"
+        files = backup / "files"
+        files.mkdir(parents=True)
+        journal = backup / "journal.json"
+        for name in names:
+            if (directory / name).exists():
+                copy2(directory / name, files / name)
+        atomic_write_bytes(journal, json.dumps(names).encode())
+        try:
             for name in names:
-                if (directory / name).exists():
-                    copy2(directory / name, backup / name)
-            published = []
-            try:
-                for name in names:
-                    (staging / name).replace(directory / name)
-                    published.append(name)
-            except BaseException:
-                for name in reversed(published):
-                    previous = backup / name
-                    if previous.exists():
-                        previous.replace(directory / name)
-                    else:
-                        (directory / name).unlink()
-                raise
+                (staging / name).replace(directory / name)
+        except BaseException:
+            restore_publication(directory, backup)
+            raise
+        journal.unlink()
+        rmtree(backup)

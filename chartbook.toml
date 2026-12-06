@@ -1,6 +1,6 @@
 [project]
 name = "Stock Returns over the FOMC Cycle"
-description = "Project 11: the shared FOMC calendar and international equity returns over the cycle."
+description = "Project 11: U.S. and international equity returns and Board discount-rate meetings over the FOMC cycle."
 maintainer = "FINM 32800 Project 11 Team"
 contributors = ["FINM 32800 Project 11 Team"]
 repo_url = "https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"
@@ -223,6 +223,130 @@ dataframe = "table2_ftse_later_results"
 units = "Percentage points per day"
 docs = "The same specification and data source as the full-sample update, using the sample from 2017 onward."
 tags = ["Part C", "Update"]
+
+[dataframes.figure1_original]
+name = "Figure 1 original-sample return profile"
+path = "_output/figure1/figure1_fomc_stock_returns.csv"
+sources = ["fomc_calendar_daily", "Kenneth French Data Library"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+description = "Mean forward five-weekday U.S. equity excess returns by FOMC cycle day in the paper sample."
+docs = "The profile averages cumulative market excess returns for the current and following four weekdays."
+tags = ["Part B", "Replication"]
+
+[dataframes.figure1_updated]
+name = "Figure 1 updated return profiles"
+path = "_output/figure1/figure1_fomc_stock_returns_updated.csv"
+sources = ["fomc_calendar_daily", "Kenneth French Data Library"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+description = "Original, full-sample and post-2016 return profiles on the shared calendar."
+docs = "Each sample reports a mean, its confidence interval, and the observation count by cycle day."
+tags = ["Part B", "Update"]
+
+[charts.figure1_original]
+name = "Figure 1 original-sample replication"
+path = "_output/figure1/figure1_fomc_stock_returns.png"
+dataframe = "figure1_original"
+units = "Percentage points"
+description = "Average forward five-weekday U.S. equity excess returns in the paper sample."
+docs = "The horizontal axis is the weekday distance from the scheduled FOMC decision."
+tags = ["Part B", "Replication"]
+
+[charts.figure1_updated]
+name = "Figure 1 updated return profiles"
+path = "_output/figure1/figure1_fomc_stock_returns_updated.png"
+dataframe = "figure1_updated"
+units = "Percentage points"
+description = "Comparison of the original, full-sample and post-2016 profiles."
+docs = "The profiles share the same weekday calendar and five-day return construction."
+tags = ["Part B", "Update"]
+
+[files.board_minutes]
+name = "Federal Reserve Board discount-rate minutes"
+path = "_data/raw/board/*.pdf"
+sources = ["Federal Reserve Board"]
+providers = ["Board of Governors of the Federal Reserve System"]
+provider_links = ["https://www.federalreserve.gov/monetarypolicy/discountrate-archive.htm", "https://www.federalreserve.gov/monetarypolicy/discount-rate-minutes.htm"]
+license = "US federal government public information"
+description = "Official PDFs used to reconstruct the Board discount-rate calendar from May 2001."
+docs = "The download task caches historical and current Board minutes locally."
+tags = ["Part C", "Source"]
+
+[dataframes.board_meetings_fed]
+name = "Public Board discount-rate records"
+path = "_data/clean/board_meetings_fed.csv"
+date_col = "date"
+sources = ["file/board_minutes"]
+license = "Derived public calendar facts"
+description = "Standalone weekday Board discount-rate meeting dates and their PDF page links."
+docs = "Dated section headings in the official PDFs supply the source date. The extractor applies the shared FOMC calendar and weekday rule before publishing the meeting series."
+tags = ["Part C", "Source"]
+
+[dataframes.table6_board_audit]
+name = "Board meeting date reconciliation"
+path = "_data/clean/table6_board_audit.csv"
+date_col = "date"
+sources = ["board_meetings_fed", "fomc_calendar_daily", "Cieslak, Morse and Vissing-Jorgensen (2019) replication supplement"]
+provider_links = ["https://doi.org/10.1111/jofi.12818"]
+license = "Derived calendar validation results"
+description = "Comparison of standalone Board meeting dates and the authors' flags from May 21, 2001 through December 2016."
+docs = "The audit reports matched, public-only and author-only dates. The October 5, 2015 author-only date links to the Federal Reserve Board's cancellation notice."
+tags = ["Part C", "Validation"]
+
+[dataframes.table6_replication]
+name = "Table 6 author-input estimates"
+path = "_output/table6_replication.csv"
+sources = ["fomc_calendar_daily", "Cieslak, Morse and Vissing-Jorgensen (2019) replication supplement"]
+provider_links = ["https://doi.org/10.1111/jofi.12818"]
+license = "Project-generated estimates"
+description = "Benchmark regression on the authors' Board dates and market excess returns, 1994-2016."
+docs = "The replication build enforces the paper's sample size and the printed precision of its coefficients and robust t-statistics."
+tags = ["Part C", "Replication"]
+
+[dataframes.table6_update]
+name = "Table 6 public-data estimates"
+path = "_output/table6_update.csv"
+sources = ["board_meetings_fed", "fomc_calendar_daily", "Kenneth French Data Library", "Cieslak, Morse and Vissing-Jorgensen (2019) Board dates before May 21, 2001"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://doi.org/10.1111/jofi.12818"]
+license = "Project-generated estimates"
+description = "Original-period, expanded-sample and 2017-onward regressions on the reconstructed Board dates."
+docs = "Uses the same regression for all three windows. The baseline is an odd-week weekday without a Board meeting in the preceding five weekdays."
+tags = ["Part C", "Update"]
+
+[dataframes.table6_date_comparison]
+name = "Table 6 same-sample comparison of Board dates"
+path = "_output/table6_date_comparison.csv"
+sources = ["table6_update", "table6_board_audit", "Kenneth French Data Library"]
+license = "Project-generated estimates"
+description = "Effect of changing Board meeting dates while holding the calendar, returns and estimation sample fixed."
+docs = "The original 1994-2016 sample uses a common Fama-French return series and FOMC calendar. Only the Board date source varies."
+tags = ["Part C", "Validation"]
+
+[charts.table6_replication]
+name = "Table 6 Replication"
+path = "_output/table6_replication.html"
+dataframe = "table6_replication"
+units = "Percentage points per day"
+description = "Python reproduction of the published Table 6 with its original inputs."
+docs = "Cells contain the coefficient and its robust t-statistic in parentheses."
+tags = ["Part C", "Replication"]
+
+[charts.table6_update]
+name = "Table 6 Update and Post-2016 Results"
+path = "_output/table6_update.html"
+dataframe = "table6_update"
+units = "Percentage points per day"
+description = "Full sample and post-2016 comparison with the same specification."
+docs = "Compare the post-meeting coefficients with the reference group within each estimation window."
+tags = ["Part C", "Update"]
+
+[charts.table6_date_comparison]
+name = "Table 6 Board Meeting Date Comparison"
+path = "_output/table6_date_comparison.html"
+dataframe = "table6_date_comparison"
+units = "Percentage points per day"
+description = "Original-sample comparison holding daily returns and the FOMC cycle fixed."
+docs = "Comparison reruns the original period with each Board date source on a common return series."
+tags = ["Part C", "Validation"]
 
 [dataframes.fed_funds_target]
 name = "Fed funds target rate"

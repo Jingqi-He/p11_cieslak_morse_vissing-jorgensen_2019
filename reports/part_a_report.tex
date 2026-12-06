@@ -12,10 +12,14 @@
 \begin{document}
 \begin{center}
 {\Large\bfseries Stock Returns over the FOMC Cycle}\par
+\ifdefined\IncludePartC
+{\large Combined Project Report}\par
+\else
 \ifdefined\IncludeTableTwo
 {\large Interim Report for Part A and Table 2}\par
 \else
 {\large Part A: Calendar Construction and Data Validation}\par
+\fi
 \fi
 FINM 32800 Project 11 \quad | \quad Sample frozen through \AnalysisEndDate
 \end{center}
@@ -69,6 +73,11 @@ Through \AnalysisEndDate, the shared calendar contains \UpdatedWeekdays\ weekday
 \caption{Updated timing distribution, 1994 through \AnalysisEndDate. The histogram contains \UpdatedMeetings\ completed scheduled policy meetings under the original one-day-bin and last-day conventions. Cancelled, unscheduled and future meetings are excluded; the final year can therefore contain fewer completed meetings than a full calendar year.}
 \end{figure}
 
+\ifdefined\IncludePartC
+\clearpage
+\input{figure1_section.tex}
+\fi
+
 \ifdefined\IncludeTableTwo
 \clearpage
 \section*{4. International stock returns over the FOMC cycle}
@@ -89,6 +98,13 @@ With the authors' data, our code reproduces the published Table 2, representing 
 \input{table2_ftse_later.tex}
 We also run the same regressions using only the FTSE data from \TableTwoFTSELateStartYear{} onward. \TableTwoFTSELateNegative{} negative in this period. The week 0 estimate for developed markets outside the U.S. is $\TableTwoFTSELateDeveloped$ basis points per day and is \TableTwoFTSELateDevelopedSignificance{} at the 5\% level. \TableTwoFTSELateOtherInsignificant{} insignificant at that level. The original positive pattern does not carry over to the later sample. The above comparisons show that the positive pattern disappears in the last decade even when we keep the data source and regression code fixed, which explains why the full-sample estimates are weaker. Possible reasons may include changes in market conditions or in how investors respond to Fed announcements.
 \endgroup
+\fi
+
+\ifdefined\IncludePartC
+\clearpage
+\input{table6_section.tex}
+\clearpage
+\input{part_d_section.tex}
 \fi
 
 \end{document}
