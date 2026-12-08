@@ -252,7 +252,7 @@ arguments and restores its temporary working-directory/environment changes.
 **Question:** Does the FOMC even-minus-odd return spread differ between small and
 large caps after accounting for market beta?
 
-The team plans to use the smallest and largest value-weighted US size-decile
+The extension uses the smallest and largest value-weighted US size-decile
 portfolios from the Kenneth French Data Library. The extension will report each
 portfolio's even- and odd-week excess returns, raw and beta-adjusted differences,
 and Newey-West 95% confidence intervals for 1994-2016 and 2017 through the latest
@@ -266,7 +266,13 @@ comparison. Acceptance depends on reproducible estimates, confidence intervals
 and observation counts regardless of the estimates' signs or significance.
 Part A supplies the shared `is_even_week`, `is_week_zero`,
 `is_even_week_ex_week_zero` and `in_paper_window` fields and independent validation;
-the portfolio-return analysis is not implemented in this Part A contribution.
+the size analysis uses those shared labels.
+
+Download the [daily size portfolios CSV](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_ME_daily_CSV.zip)
+and extract it as `_data/raw/Portfolios_Formed_on_ME_daily.csv`. Run
+`doit size_extension` to generate the CSV, HTML and LaTeX tables. The
+combined report and ChartBook also build these results. Newey–West uses five
+lags in the retained observation sequence.
 
 ## Team integration and contribution credit
 
