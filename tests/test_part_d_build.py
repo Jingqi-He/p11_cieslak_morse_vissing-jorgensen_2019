@@ -71,9 +71,11 @@ def test_table9_sample_has_one_row_per_meeting(tmp_path, world):
     expected = sched[(sched >= "1994-01-01") & (sched <= "2008-12-31")]
     assert list(data["meeting"]) == list(expected)
     tidy = pd.read_csv(tmp_path / "table9_1994_2008.csv")
-    # Every sample meeting is used: the first ones take their changes and lags
-    # from the meetings before 1994, as in the published Table IX.
-    assert (tidy["nobs"] == len(expected)).all()
+    # Working paper: the first meeting has no change and two lags are needed.
+    assert (tidy["nobs"] == len(expected) - 3).all()
+    # Published Table IX: the first ones take their changes from late 1993.
+    published = pd.read_csv(tmp_path / "table9_1994_2008_published.csv")
+    assert (published["nobs"] == len(expected)).all()
     assert {"paper_coef", "paper_tstat"} <= set(tidy.columns)
 
 
@@ -249,7 +251,9 @@ def test_html_pages_for_the_chartbook_site(tmp_path, world):
     assert "1994-2016 quintile cutoffs held fixed" in oos
     table = (tmp_path / "table9_1994_2008.html").read_text()
     assert table.count("<th>") == 4  # label column + three decline definitions
-    assert "N (FOMC meetings)" in table and "Newey-West with 7 lags" in table
+    assert "N (FOMC meetings)" in table and "Newey-West with 8 lags" in table
+    published = (tmp_path / "table9_1994_2008_published.html").read_text()
+    assert "all 120 scheduled meetings" in published
 
 
 def test_chartbook_registers_part_d_outputs():
@@ -328,3 +332,37 @@ def test_regime_summary_explains_where_table9_is_estimated(tmp_path, world):
     assert not summary.loc["hiking_2022_2023", "table9_estimated"]
     figure = pd.read_csv(tmp_path / "figure4a_regimes.csv")
     assert {"1994_2016", "zlb", "press_conference"} <= set(figure["regime"])
+
+
+def test_report_section_uses_only_generated_macros_and_files(tmp_path, world):
+    import re
+
+    import dodo
+    from settings import config
+
+    bpd.build_outputs(*world, tmp_path, enforce=False)
+    reports = config("BASE_DIR") / "reports"
+    section = (reports / "part_d_section.tex").read_text() + (reports / "part_d_appendix.tex").read_text()
+    assert "part_d_appendix.tex" in (reports / "part_a_report.tex").read_text()
+    defined = set(re.findall(r"\\newcommand\{\\(PartD\w+)\}", (tmp_path / "part_d_summary.tex").read_text()))
+    used = set(re.findall(r"\\(PartD\w+)", section))
+    assert used and used <= defined, sorted(used - defined)
+    flags = re.findall(r"\\newcommand\{\\(PartD\w+(?:HeldUp|Significant|Estimated|Reversed|Smaller|Within|Monotone))\}\{(.*?)\}",
+                       (tmp_path / "part_d_summary.tex").read_text())
+    assert flags and all(value in ("0", "1") for _, value in flags)
+    included = set(re.findall(r"(?:includegraphics(?:\[[^]]*\])?|input)\{([^}]+)\}", section))
+    report_files = {p.name for p in dodo.part_d_report_files()}
+    assert included <= report_files <= set(bpd.output_names())
+
+
+def test_press_conference_table9_keeps_its_first_meetings(tmp_path, world):
+    bpd.build_outputs(*world, tmp_path, enforce=False)
+    data = pd.read_csv(tmp_path / "table9_data_press_conference.csv", parse_dates=["meeting"])
+    assert bpd.REGIME_TABLE9_HISTORY is True
+    assert data["meeting"].min() >= pd.Timestamp(bpd.PRESS_CONFERENCE_START)
+    # The first meetings of the era have a change and both lags from earlier meetings...
+    assert data.loc[:2, ["y", "y_lag1", "y_lag2"]].notna().all().all()
+    # ...so every meeting with an observed target and a return sum is used.
+    tidy = pd.read_csv(tmp_path / "table9_press_conference.csv")
+    usable = data[["y", "y_lag1", "y_lag2", "x1"]].dropna()
+    assert (tidy.loc[tidy["column"] == 1, "nobs"] == len(usable)).all()

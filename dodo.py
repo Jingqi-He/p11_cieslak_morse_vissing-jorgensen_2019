@@ -188,6 +188,7 @@ def compile_report(name="part_a_report"):
             OUTPUT / "table6_summary.tex",
             *[OUTPUT / f"table6_{version}.tex" for version in ("replication", "date_comparison", "update")],
             *[path for path in figure1_files() if path.suffix == ".pdf"],
+            ROOT / "reports/part_d_appendix.tex",
         ])
 
     # Windows TeX Live can reject a Unicode output directory passed to latexmk.
@@ -416,11 +417,16 @@ def task_part_d():
 
 
 def part_d_report_files():
-    """Return the original and updated Figure 4 and Table 9 report assets."""
+    """Return the Part D exhibits and generated statistics used by the report."""
     filenames = [
         f"figure4{panel}_{sample}.pdf"
         for sample in ("1994_2016", "1994_latest") for panel in ("a", "b")
-    ] + ["table9_1994_2008.tex", "table9_1994_latest.tex"]
+    ] + [
+        "figure4a_2017_latest.pdf", "figure4a_regimes.pdf",
+        "table9_1994_2008.tex", "table9_1994_2008_published.tex", "table9_1994_latest.tex",
+        "table9_press_conference.tex", "part_d_regimes.tex",
+        "part_d_paper_check.tex", "part_d_summary.tex",
+    ]
     return [OUTPUT / "part_d" / name for name in filenames]
 
 
@@ -596,6 +602,7 @@ def task_part_c_report():
             "reports/size_extension_section.tex", OUTPUT / "size_extension.tex",
             *figure1_files(), *part_d_report_files(), OUTPUT / "table6_summary.tex",
             *[OUTPUT / f"table6_{version}.tex" for version in ("replication", "date_comparison", "update")],
+            "reports/part_d_appendix.tex",
         ],
         "targets": [OUTPUT / "part_c_report.pdf"],
         "clean": True,

@@ -1,8 +1,6 @@
-"""Table IX: predicting fed funds target changes with even-week returns after declines.
+"""Table 9: predicting fed funds target changes with even-week returns after declines.
 
-This reproduces Table IX of the published version (Journal of Finance, 2019),
-which the course references. One observation per scheduled FOMC meeting in
-1994-2008::
+One observation per scheduled FOMC meeting in 1994-2008::
 
     y_m = a + b1 * y_{m-1} + b2 * y_{m-2} + c * X_m + e_m
 
@@ -13,17 +11,18 @@ which the course references. One observation per scheduled FOMC meeting in
   one column per decline definition (``reversals.DECLINE_DEFINITIONS``).
 - The paper finds c < 0: high even-week returns after declines predict cuts.
 
-Choices that reproduce the published coefficients and t-statistics (checked
-against all three columns; see the Part D README section):
+Two versions of the paper print different numbers for this table:
 
-- The first meetings of the sample take ``y`` and its lags from the meetings
-  just before it (late 1993), so every one of the 120 meetings is used.
-- In the target-range period, the target is the upper limit of the range.
-- The look-back is ``m - 1 year < d < m``: the meeting day itself is excluded.
-- Newey-West standard errors with 7 lags, as stated in the table note.
+- the working paper (February 2018), which the course project description
+  links and which is the primary replication target here: the first three
+  meetings of 1994 drop out (no prior change or lags), so N = 117;
+- the published version (Journal of Finance, 2019), Table IX: the first 1994
+  meetings take their changes and lags from late 1993, so N = 120, with
+  Newey-West standard errors up to seven lags as its table note states.
 
-The February 2018 working-paper draft prints a different Table 9 (N = 117,
-first three meetings dropped); this module follows the published version.
+``TABLE9_VERSIONS`` holds both specifications and their printed values. Both
+use the upper limit of the target range after 2008 and exclude the meeting
+day from the look-back; these choices reproduce every column of both tables.
 """
 
 import numpy as np
@@ -31,25 +30,51 @@ import pandas as pd
 
 from reversals import DECLINE_DEFINITIONS
 
-HAC_LAGS = 7  # "robust to heteroskedasticity and autocorrelation (up to seven lags)"
 # A meeting's decision can take effect up to three calendar days after the
 # announcement (``pull_fed_funds_target.align_changes_to_announcements``,
 # ``max_lag_days``), so the target must be observed that far past a meeting
 # before its post-meeting level is known.
 TARGET_SETTLE_DAYS = 3
 
-# Published Table IX (Journal of Finance 74(5), 2019, p. 2226).
-PAPER_TABLE9 = {
-    1: {"y_lag1": 0.390, "y_lag2": 0.316, "x": -0.806, "const": 0.0335},
-    2: {"y_lag1": 0.342, "y_lag2": 0.314, "x": -1.049, "const": 0.0317},
-    3: {"y_lag1": 0.326, "y_lag2": 0.332, "x": -1.313, "const": 0.0306},
+TABLE9_VERSIONS = {
+    "working_paper": {
+        "label": "working paper (February 2018), the version the course links",
+        "history": False,
+        "hac_lags": 8,
+        "n": 117,
+        "coef": {
+            1: {"y_lag1": 0.379, "y_lag2": 0.308, "x": -0.731, "const": 0.021},
+            2: {"y_lag1": 0.331, "y_lag2": 0.307, "x": -1.005, "const": 0.022},
+            3: {"y_lag1": 0.315, "y_lag2": 0.325, "x": -1.275, "const": 0.021},
+        },
+        "tstat": {
+            1: {"y_lag1": 3.22, "y_lag2": 2.14, "x": -1.33, "const": 0.54},
+            2: {"y_lag1": 2.88, "y_lag2": 2.19, "x": -2.32, "const": 0.84},
+            3: {"y_lag1": 2.73, "y_lag2": 2.40, "x": -3.10, "const": 0.86},
+        },
+    },
+    "published": {
+        "label": "published version (Journal of Finance, 2019), Table IX",
+        "history": True,
+        "hac_lags": 7,
+        "n": 120,
+        "coef": {
+            1: {"y_lag1": 0.390, "y_lag2": 0.316, "x": -0.806, "const": 0.0335},
+            2: {"y_lag1": 0.342, "y_lag2": 0.314, "x": -1.049, "const": 0.0317},
+            3: {"y_lag1": 0.326, "y_lag2": 0.332, "x": -1.313, "const": 0.0306},
+        },
+        "tstat": {
+            1: {"y_lag1": 3.45, "y_lag2": 2.17, "x": -1.50, "const": 0.85},
+            2: {"y_lag1": 3.07, "y_lag2": 2.22, "x": -2.44, "const": 1.17},
+            3: {"y_lag1": 2.92, "y_lag2": 2.44, "x": -3.20, "const": 1.19},
+        },
+    },
 }
-PAPER_TABLE9_TSTATS = {
-    1: {"y_lag1": 3.45, "y_lag2": 2.17, "x": -1.50, "const": 0.85},
-    2: {"y_lag1": 3.07, "y_lag2": 2.22, "x": -2.44, "const": 1.17},
-    3: {"y_lag1": 2.92, "y_lag2": 2.44, "x": -3.20, "const": 1.19},
-}
-PAPER_TABLE9_N = 120
+PRIMARY_VERSION = "working_paper"
+HAC_LAGS = TABLE9_VERSIONS[PRIMARY_VERSION]["hac_lags"]
+PAPER_TABLE9 = TABLE9_VERSIONS[PRIMARY_VERSION]["coef"]
+PAPER_TABLE9_TSTATS = TABLE9_VERSIONS[PRIMARY_VERSION]["tstat"]
+PAPER_TABLE9_N = TABLE9_VERSIONS[PRIMARY_VERSION]["n"]
 
 COLUMN_NAMES = {
     1: "(1) Decline: last week",
@@ -119,25 +144,28 @@ def past_year_sums(daily, meeting_dates, years=1, include_meeting_day=False):
     return np.asarray(out)
 
 
-def build_table9_frame(panel, target, meeting_dates, start=None, end=None, years=1):
-    """Assemble the meeting-level data for Table IX.
+def build_table9_frame(
+    panel, target, meeting_dates, start=None, end=None, years=1, history=True
+):
+    """Assemble the meeting-level data for Table 9.
 
     ``panel`` needs ``xret``, ``week_group`` and ``decline_<k>`` columns
     (``reversals.add_decline_flags``). Rows are the meetings with
-    ``start <= m <= end``. ``y`` and its lags are computed over every meeting
-    in ``meeting_dates`` up to ``end``, so the first meetings of the sample
-    take their changes from the meetings before ``start``, as in the published
-    table. Pass meetings from before ``start`` for that to happen; without
-    them, the first three rows have no ``y`` or lags and drop out of the
-    regression. Returns ``meeting_target_changes`` plus ``x1``, ``x2``, ``x3``.
+    ``start <= m <= end``. With ``history=True`` (the published version), ``y``
+    and its lags are computed over every meeting in ``meeting_dates`` up to
+    ``end``, so the first rows take their changes from meetings before
+    ``start``. With ``history=False`` (the working paper), changes are computed
+    only among the sample's own meetings, so the first three rows have no
+    ``y`` or lags and drop out of the regression. Returns
+    ``meeting_target_changes`` plus ``x1``, ``x2``, ``x3``.
     """
     meetings = (
         pd.DatetimeIndex(pd.to_datetime(list(meeting_dates))).unique().sort_values()
     )
     if end is not None:
         meetings = meetings[meetings <= pd.Timestamp(end)]
-    changes = meeting_target_changes(target, meetings)
     rows = meetings if start is None else meetings[meetings >= pd.Timestamp(start)]
+    changes = meeting_target_changes(target, meetings if history else rows)
     frame = changes.loc[rows].copy()
     frame.index.name = "meeting"
     even = panel["week_group"].eq("even")
@@ -175,8 +203,9 @@ def run_table9(frame, hac_lags=HAC_LAGS):
     return results
 
 
-def table9_to_frame(results, with_paper=False):
-    """Tidy table, one row per (column, term); optionally with the paper's values."""
+def table9_to_frame(results, with_paper=False, version=PRIMARY_VERSION):
+    """Tidy table, one row per (column, term); optionally with one version's printed values."""
+    printed = TABLE9_VERSIONS[version]
     rows = []
     for r in results:
         for term in r["coef"].index:
@@ -189,9 +218,9 @@ def table9_to_frame(results, with_paper=False):
                 "r2": r["r2"],
             }
             if with_paper:
-                row["paper_coef"] = PAPER_TABLE9[r["column"]][term]
-                row["paper_tstat"] = PAPER_TABLE9_TSTATS[r["column"]][term]
-                row["paper_nobs"] = PAPER_TABLE9_N
+                row["paper_coef"] = printed["coef"][r["column"]][term]
+                row["paper_tstat"] = printed["tstat"][r["column"]][term]
+                row["paper_nobs"] = printed["n"]
             rows.append(row)
     return pd.DataFrame(rows)
 

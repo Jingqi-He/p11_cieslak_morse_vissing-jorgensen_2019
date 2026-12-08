@@ -357,7 +357,7 @@ providers = ["Board of Governors of the Federal Reserve System, via FRED"]
 provider_links = ["https://fred.stlouisfed.org/series/DFEDTAR", "https://fred.stlouisfed.org/series/DFEDTARU", "https://fred.stlouisfed.org/series/DFEDTARL"]
 license = "US federal government data distributed by FRED"
 docs = "Daily target, stitching the point target (through 2008-12-15) and the target range (from 2008-12-16). Columns give the point or range midpoint, the upper and lower limits, and the regime. _data/clean/fed_funds_target_manifest.json records the pull time, coverage and raw-file checksums. Part D re-dates each change from its FRED effective date to the FOMC announcement before use."
-description = "Stitched daily fed funds target used for Table IX."
+description = "Stitched daily fed funds target used for Table 9."
 pull_method = "Download the three FRED CSVs with retries; validate, stitch and publish with the manifest."
 tags = ["Part D", "Data construction"]
 
@@ -406,18 +406,18 @@ docs = "Holding the cutoffs fixed means no post-2016 information enters the sort
 tags = ["Part D", "Update"]
 
 [dataframes.part_d_table9_1994_2008]
-name = "Table IX replication estimates"
+name = "Table 9 replication estimates (working paper)"
 path = "_output/part_d/table9_1994_2008.csv"
 sources = ["part_d_table9_data_1994_2008"]
 providers = ["Project 11 team"]
 provider_links = ["https://doi.org/10.1111/jofi.12818"]
 license = "Project-generated model estimates"
 description = "All three published regressions, with the paper's coefficients and t-statistics alongside."
-docs = "One row per column and term. paper_coef and paper_tstat repeat the published Table IX for comparison."
+docs = "One row per column and term. paper_coef and paper_tstat repeat Table 9 of the working paper the course links. The published Table IX is in part_d_table9_1994_2008_published."
 tags = ["Part D", "Replication"]
 
 [dataframes.part_d_table9_data_1994_2008]
-name = "Table IX meeting-level data, 1994-2008"
+name = "Table 9 meeting-level data, 1994-2008"
 path = "_output/part_d/table9_data_1994_2008.csv"
 date_col = "meeting"
 sources = ["fed_funds_target", "fomc_meetings", "fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
@@ -425,17 +425,17 @@ providers = ["Project 11 team"]
 provider_links = ["https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"]
 license = "Project-generated aggregates of public data"
 description = "One row per scheduled meeting: target after the meeting, its change and lags, and the three return sums."
-docs = "Documents Table IX's two event windows. y is the change in the announcement-dated target from the previous scheduled meeting, including intermeeting moves. x1 to x3 sum daily excess returns over the year before the meeting (meeting day excluded) on even-week days after each decline definition."
+docs = "Documents Table 9's two event windows. y is the change in the announcement-dated target from the previous scheduled meeting, including intermeeting moves. x1 to x3 sum daily excess returns over the year before the meeting (meeting day excluded) on even-week days after each decline definition."
 tags = ["Part D", "Replication", "Data construction"]
 
 [dataframes.part_d_table9_1994_latest]
-name = "Table IX update estimates"
+name = "Table 9 update estimates"
 path = "_output/part_d/table9_1994_latest.csv"
 sources = ["fed_funds_target", "fomc_meetings", "fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
 providers = ["Project 11 team"]
 provider_links = ["https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"]
 license = "Project-generated model estimates"
-description = "The three Table IX regressions from 1994 through the latest meeting with an observed target."
+description = "The three Table 9 regressions from 1994 through the latest meeting with an observed target."
 docs = "Meetings are used only if the target is observed at least three days past them. The zero-lower-bound years enter with zero target changes."
 tags = ["Part D", "Update"]
 
@@ -447,7 +447,7 @@ providers = ["Project 11 team"]
 provider_links = ["https://doi.org/10.1111/jofi.12818"]
 license = "Project-generated validation results"
 description = "Every reproduced number next to the published value, with its tolerance."
-docs = "Enforced checks must pass before Part D publishes anything: 5,997 days and N = 120 exactly, Figure 4A lowest-quintile returns within 1 basis point, the decomposition within 0.02 and the Table VII decline-day counts within 2 days. Table IX coefficients and t-statistics are reported against bands of 0.05 and 0.25."
+docs = "Enforced checks must pass before Part D publishes anything: 5,997 days and N = 117 exactly (Table 9 of the working paper), Figure 4A lowest-quintile returns within 1 basis point, the decomposition within 0.02 and the Table 7 decline-day counts within 2 days. Table 9 coefficients and t-statistics, and the published Table IX, are reported against bands of 0.05 and 0.25."
 tags = ["Part D", "Validation"]
 
 [charts.figure4a_1994_2016]
@@ -487,16 +487,36 @@ docs = "Uses the 1994-2016 quintile cutoffs, so the test uses no post-2016 infor
 tags = ["Part D", "Update"]
 
 [charts.table9_1994_2008]
-name = "Table IX: predicting target changes, 1994-2008"
+name = "Table 9: predicting target changes, 1994-2008"
 description = "Target changes regressed on their lags and on even-week returns after declines."
 path = "_output/part_d/table9_1994_2008.html"
 dataframe = "part_d_table9_1994_2008"
 units = "Percentage points of the fed funds target"
-docs = "Reproduces the published Table IX: 120 meetings, Newey-West t-statistics with 7 lags."
+docs = "Reproduces Table 9 of the working paper the course links: 117 meetings, Newey-West t-statistics with 8 lags. The published Table IX is shown separately."
+tags = ["Part D", "Replication"]
+
+[dataframes.part_d_table9_1994_2008_published]
+name = "Table IX estimates as published"
+path = "_output/part_d/table9_1994_2008_published.csv"
+sources = ["part_d_table9_data_1994_2008"]
+providers = ["Project 11 team"]
+provider_links = ["https://doi.org/10.1111/jofi.12818"]
+license = "Project-generated model estimates"
+description = "The published version's Table IX (120 meetings, Newey-West with 7 lags), with its printed values alongside."
+docs = "The published table differs from the working paper's Table 9: the first 1994 meetings take their changes and lags from late 1993, and the table note gives up to seven lags."
+tags = ["Part D", "Replication"]
+
+[charts.table9_1994_2008_published]
+name = "Table IX as published, 1994-2008"
+description = "The published version of the target-change regressions."
+path = "_output/part_d/table9_1994_2008_published.html"
+dataframe = "part_d_table9_1994_2008_published"
+units = "Percentage points of the fed funds target"
+docs = "Shown alongside the working-paper Table 9, which is the course's replication target."
 tags = ["Part D", "Replication"]
 
 [charts.table9_1994_latest]
-name = "Table IX update, 1994 to latest"
+name = "Table 9 update, 1994 to latest"
 description = "The same regressions through the latest meeting with an observed target."
 path = "_output/part_d/table9_1994_latest.html"
 dataframe = "part_d_table9_1994_latest"
@@ -522,18 +542,18 @@ sources = ["part_d_figure4a_regimes", "fed_funds_target", "fomc_meetings"]
 providers = ["Project 11 team"]
 provider_links = ["https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"]
 license = "Project-generated aggregates of public data"
-description = "For each regime: the even-minus-odd reversal after declines, meetings and target moves, and whether Table IX is estimated."
-docs = "Differences are even-week minus odd-week means of day-t excess returns, with heteroskedasticity-robust t-statistics. Table IX is estimated only with at least 30 meetings and 5 target moves; the note column explains each regime."
+description = "For each regime: the even-minus-odd reversal after declines, meetings and target moves, and whether Table 9 is estimated."
+docs = "Differences are even-week minus odd-week means of day-t excess returns, with heteroskedasticity-robust t-statistics. Table 9 is estimated only with at least 30 meetings and 5 target moves; the note column explains each regime."
 tags = ["Part D", "Update"]
 
 [dataframes.part_d_table9_press_conference]
-name = "Table IX estimates, press-conference era"
+name = "Table 9 estimates, press-conference era"
 path = "_output/part_d/table9_press_conference.csv"
 sources = ["fed_funds_target", "fomc_meetings", "fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
 providers = ["Project 11 team"]
 provider_links = ["https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"]
 license = "Project-generated model estimates"
-description = "The three Table IX regressions on scheduled meetings from 2011-04-27."
+description = "The three Table 9 regressions on scheduled meetings from 2011-04-27."
 docs = "Same specification as the replication, with the fixed 1994-2016 decline cutoffs. The meeting-level data are in table9_data_press_conference.csv."
 tags = ["Part D", "Update"]
 
@@ -548,15 +568,15 @@ tags = ["Part D", "Update"]
 
 [charts.part_d_regimes]
 name = "Part D summary by policy regime"
-description = "Even-minus-odd reversals and Table IX feasibility for each regime."
+description = "Even-minus-odd reversals and Table 9 feasibility for each regime."
 path = "_output/part_d/part_d_regimes.html"
 dataframe = "part_d_regimes"
 units = "Basis points per day; meeting counts"
-docs = "Explains, regime by regime, why Table IX is or is not estimated. At the zero lower bound the target moved only on the way down, so the regression has nothing to explain there."
+docs = "Explains, regime by regime, why Table 9 is or is not estimated. At the zero lower bound the target moved only on the way down, so the regression has nothing to explain there."
 tags = ["Part D", "Update"]
 
 [charts.table9_press_conference]
-name = "Table IX in the press-conference era"
+name = "Table 9 in the press-conference era"
 description = "Target changes regressed on their lags and on even-week returns after declines, from April 2011."
 path = "_output/part_d/table9_press_conference.html"
 dataframe = "part_d_table9_press_conference"

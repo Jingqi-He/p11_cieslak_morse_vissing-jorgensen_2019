@@ -70,3 +70,17 @@ rated medium; none affected the replicated numbers.
 
 Run `python -m doit part_d` to rebuild and recheck Part D. The full test suite
 still passes with the pinned requirements.
+
+# PR 8 review follow-up (Part D)
+
+PR 8 makes the working paper's Table 9 the primary replication target, writes
+the update findings into the report, and adds a Part D appendix to the PDF.
+
+| Finding | Assessment and resulting change |
+|---|---|
+| Press-era regression uses the wrong sample history (`build_part_d.py`) | Intentional, now explicit, documented and tested. The working paper drops the first three meetings only because its data begin in 1994. The press-conference era starts mid-history, so its first meetings take their changes and lags from the meetings just before April 2011 instead of discarding three real observations. `REGIME_TABLE9_HISTORY` now passes this rule explicitly. The appendix caption and the README state it, and a test checks that the era's first meetings keep their changes and lags. |
+| Older report overwrites newer report (`dodo.py`, `compile_report`) | Not changed in this PR. This concerns the shared report compiler, not Part D. doit runs the project's tasks one at a time, as discussed for the same class of finding in PR 4. |
+| Figure 1 metadata promises absent intervals (`chartbook.toml`) | Not Part D. The Figure 1 entry belongs to Part B and is flagged to its owner; this PR does not edit it. |
+| Four threads on `dodo.py` and `README.md` | Raised on the intermediate commit 92a0b1f, before `main` was merged into the branch. They are resolved by the merge in 1cd7376, so the branch now differs from `main` only by the Part D changes. |
+
+Run `python -m doit part_d` to rebuild and recheck Part D.

@@ -56,10 +56,12 @@ TABLE9_SAMPLES = {
     "1994_latest": (REPLICATION_START_DATE, None, "own"),
 }
 
-# Reported in the published paper (Journal of Finance, 2019) for 1994-2016;
-# Table IX for 1994-2008. (The 2018 working-paper draft prints 280 even-week
-# days for decline definition 2 in Table 7; the published table corrects it
-# to 297.)
+# Reported in the paper for 1994-2016; Table 9 for 1994-2008. Figure 4 and
+# Table 7 are the same in both versions. Table 9 is checked against the working
+# paper the course links (t9.PRIMARY_VERSION); the published Table IX is
+# reproduced too and reported alongside. (The working paper prints 280
+# even-week days for decline definition 2 in Table 7; its own row implies 297,
+# which the published table prints.)
 PAPER = {
     "n_days": 5997,
     "fig4a_q1_even_bps": 30.0,
@@ -77,10 +79,14 @@ PAPER = {
     "table7_decline3_even_days": 170,
     "table9_n": t9.PAPER_TABLE9_N,
 }
+PUBLISHED = t9.TABLE9_VERSIONS["published"]
+PAPER["table9pub_n"] = PUBLISHED["n"]
 for _k in (1, 2, 3):
     for _term in ("y_lag1", "y_lag2", "x"):
         PAPER[f"table9_col{_k}_{_term}"] = t9.PAPER_TABLE9[_k][_term]
         PAPER[f"table9_col{_k}_{_term}_t"] = t9.PAPER_TABLE9_TSTATS[_k][_term]
+        PAPER[f"table9pub_col{_k}_{_term}"] = PUBLISHED["coef"][_k][_term]
+        PAPER[f"table9pub_col{_k}_{_term}_t"] = PUBLISHED["tstat"][_k][_term]
 
 # Predeclared tolerances. Enforced: the build fails if any is exceeded.
 ACCEPTANCE = {
@@ -119,6 +125,8 @@ def output_names():
     names += [f"part_d_regimes.{ext}" for ext in ("csv", "tex", "html")]
     names += [f"table9_press_conference.{ext}" for ext in ("csv", "tex", "html")]
     names.append("table9_data_press_conference.csv")
+    names += [f"table9_1994_2008_published.{ext}" for ext in ("csv", "tex", "html")]
+    names += ["part_d_summary.tex", "part_d_paper_check.tex"]
     names += [
         "part_d_paper_check.csv",
         "part_d_sample_windows.csv",
@@ -179,14 +187,17 @@ def compare_with_paper(panel, target_aligned, scheduled):
         ours[f"table7_decline{k}_days"] = int(flag.sum())
         ours[f"table7_decline{k}_even_days"] = int((flag & fs["week_group"].eq("even")).sum())
 
-    frame = t9.build_table9_frame(
-        flagged, target_aligned, scheduled, REPLICATION_START_DATE, TABLE9_REPLICATION_END
-    )
-    for r in t9.run_table9(frame):
-        ours["table9_n"] = r["nobs"]
-        for term in ("y_lag1", "y_lag2", "x"):
-            ours[f"table9_col{r['column']}_{term}"] = r["coef"][term]
-            ours[f"table9_col{r['column']}_{term}_t"] = r["tstat"][term]
+    for prefix, version in (("table9", t9.PRIMARY_VERSION), ("table9pub", "published")):
+        spec = t9.TABLE9_VERSIONS[version]
+        frame = t9.build_table9_frame(
+            flagged, target_aligned, scheduled, REPLICATION_START_DATE,
+            TABLE9_REPLICATION_END, history=spec["history"],
+        )
+        for r in t9.run_table9(frame, hac_lags=spec["hac_lags"]):
+            ours[f"{prefix}_n"] = r["nobs"]
+            for term in ("y_lag1", "y_lag2", "x"):
+                ours[f"{prefix}_col{r['column']}_{term}"] = r["coef"][term]
+                ours[f"{prefix}_col{r['column']}_{term}_t"] = r["tstat"][term]
 
     out = pd.DataFrame({"paper": pd.Series(PAPER, dtype=float), "this_project": pd.Series(ours, dtype=float)})
     out.index.name = "quantity"
@@ -197,10 +208,11 @@ def compare_with_paper(panel, target_aligned, scheduled):
         {
             k: REPORTED_TSTAT_TOLERANCE if k.endswith("_t") else REPORTED_COEF_TOLERANCE
             for k in out.index
-            if k.startswith("table9_col")
+            if k.startswith(("table9_col", "table9pub_col"))
         },
         dtype=float,
     )
+    reported["table9pub_n"] = 0.0
     out["tolerance"] = tol.reindex(out.index).fillna(reported.reindex(out.index))
     out["within_tolerance"] = out["difference"].abs() <= out["tolerance"] + 1e-9
     return out
@@ -252,6 +264,11 @@ REGIMES = {
 # to identify four coefficients with Newey-West errors.
 TABLE9_MIN_MEETINGS = 30
 TABLE9_MIN_CHANGES = 5
+# A regime starts in the middle of the meeting history, so its first meetings
+# take their target changes and lags from the meetings just before it (the
+# published table's rule) instead of being dropped (the working paper's rule,
+# which only reflects where its 1994 data begin).
+REGIME_TABLE9_HISTORY = True
 
 
 # Sample descriptions used in figure and table captions on the ChartBook site.
@@ -261,7 +278,7 @@ SAMPLE_NOTES = {
     "with quintile cutoffs re-estimated on that sample.",
     "2017_latest": "Out-of-sample test: days after the paper's sample, sorted with the "
     "1994-2016 quintile cutoffs held fixed.",
-    "1994_2008": "Replication of the published Table IX (1994-2008).",
+    "1994_2008": "Replication of Table 9 in the working paper the course links (1994-2008).",
 }
 
 
@@ -434,7 +451,8 @@ def regime_tables(panel, masks, week_bp, decline_bp, aligned, scheduled, last_da
             reason = f"Estimated: {len(meetings)} meetings, {len(moved)} with a target change."
         if estimable and name == "press_conference":
             frame = t9.build_table9_frame(
-                flagged, aligned, scheduled, PRESS_CONFERENCE_START, last_day
+                flagged, aligned, scheduled, PRESS_CONFERENCE_START, last_day,
+                history=REGIME_TABLE9_HISTORY,
             )
             table9 = (frame, t9.run_table9(frame))
         q1_means = q1.groupby("week_group")["xret"].mean() * 1e4
@@ -535,6 +553,133 @@ def plot_regimes(figure_rows, staging, caption):
     plt.close(fig)
 
 
+CHECK_LABELS = {
+    "n_days": "Weekdays, 1994-2016",
+    "fig4a_q1_even_bps": "Figure 4A, lowest quintile, even weeks (bps)",
+    "fig4a_q1_odd_bps": "Figure 4A, lowest quintile, odd weeks (bps)",
+    "total_even_log": "Even-week log return, total",
+    "lowest_quintile_even_log": "Even-week log return, lowest quintile",
+    "other_even_log": "Even-week log return, other days",
+    "reversal_share_paper": "Share of even-week return from reversals",
+    "table7_decline1_days": "Decline days, definition 1",
+    "table7_decline2_days": "Decline days, definition 2",
+    "table7_decline3_days": "Decline days, definition 3",
+    "table9_n": "Table 9 meetings (working paper)",
+    "table9_col1_x": "Table 9 return-sum coefficient, column 1",
+    "table9_col2_x": "Table 9 return-sum coefficient, column 2",
+    "table9_col3_x": "Table 9 return-sum coefficient, column 3",
+    "table9pub_n": "Table IX meetings (published)",
+    "table9pub_col3_x": "Table IX return-sum coefficient, column 3",
+}
+
+
+def paper_check_to_latex(comparison):
+    """Validation table for the report: the paper's numbers next to ours."""
+    lines = [
+        r"\begin{tabular}{lrrrl}",
+        r"\toprule",
+        r"Quantity & Paper & This project & Tolerance & Within \\",
+        r"\midrule",
+    ]
+    for key, label in CHECK_LABELS.items():
+        if key not in comparison.index:
+            continue
+        r = comparison.loc[key]
+        integer = key.endswith("_n") or key.startswith(("n_", "table7"))
+        fmt = (lambda v: f"{v:,.0f}") if integer else (lambda v: f"{v:.3f}")
+        tol = "exact" if r["tolerance"] == 0 else f"{r['tolerance']:g}"
+        kind = "" if r["enforced"] else " (reported)"
+        mark = "yes" if r["within_tolerance"] else "no"
+        lines.append(
+            f"{label} & {fmt(r['paper'])} & {fmt(r['this_project'])} & {tol}{kind} & {mark} \\\\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
+def _num(value, digits=1):
+    """A number for LaTeX text (math mode keeps the minus sign right), or n/a."""
+    return "n/a" if pd.isna(value) else f"${value:.{digits}f}$"
+
+
+def _date(value):
+    value = pd.Timestamp(value)
+    return f"{value:%B} {value.day}, {value.year}"
+
+
+def summary_macros(comparison, panel, week_bp, table9_results, summary, press_results):
+    """\\newcommand macros for every Part D statistic quoted in the report."""
+    def q1_diff(days):
+        days = rv.sortable_days(days)
+        return rv.even_minus_odd(days[rv.assign_quantile(days["past_xret"], week_bp).eq(1)])
+
+    rep = q1_diff(rv.sample(panel, REPLICATION_START_DATE, REPLICATION_END_DATE))
+    full_days = rv.sample(panel, REPLICATION_START_DATE, None)
+    full = q1_diff(full_days)  # sorted with the 1994-2016 cutoffs, comparable to rep
+    oos_days = rv.sample(panel, UPDATE_START, None)
+    oos = q1_diff(oos_days)
+    update = {r["column"]: r for r in table9_results.get("1994_latest", [])}
+    press = {r["column"]: r for r in (press_results or [])}
+    regimes = summary.set_index("regime")
+
+    def significant_positive(d):
+        return int(pd.notna(d["diff_bps"]) and d["diff_bps"] > 0 and d["tstat"] >= 1.96)
+
+    values = {
+        "PartDReplicationEvenBps": _num(comparison.loc["fig4a_q1_even_bps", "this_project"]),
+        "PartDReplicationOddBps": _num(comparison.loc["fig4a_q1_odd_bps", "this_project"]),
+        "PartDReplicationDiff": _num(rep["diff_bps"]),
+        "PartDReplicationDiffT": _num(rep["tstat"], 2),
+        "PartDOutOfSampleStart": _date(oos_days.index.min()),
+        "PartDOutOfSampleEnd": _date(oos_days.index.max()),
+        "PartDOutOfSampleDiff": _num(oos["diff_bps"]),
+        "PartDOutOfSampleDiffT": _num(oos["tstat"], 2),
+        "PartDOutOfSampleHeldUp": str(significant_positive(oos)),
+        "PartDOutOfSampleReversed": str(int(pd.notna(oos["diff_bps"]) and oos["diff_bps"] < 0)),
+        "PartDFullEnd": _date(full_days.index.max()),
+        "PartDFullDiff": _num(full["diff_bps"]),
+        "PartDFullDiffT": _num(full["tstat"], 2),
+        "PartDFullSmaller": str(int(pd.notna(full["diff_bps"]) and full["diff_bps"] < rep["diff_bps"])),
+        "PartDTableNineN": f"{comparison.loc['table9_n', 'this_project']:.0f}",
+        "PartDTableNinePubN": f"{comparison.loc['table9pub_n', 'this_project']:.0f}",
+    }
+    for k, word in ((1, "One"), (2, "Two"), (3, "Three")):
+        values[f"PartDTableNineCoef{word}"] = _num(comparison.loc[f"table9_col{k}_x", "this_project"], 3)
+        values[f"PartDTableNinePaperCoef{word}"] = _num(comparison.loc[f"table9_col{k}_x", "paper"], 3)
+    coefs = [comparison.loc[f"table9_col{k}_x", "this_project"] for k in (1, 2, 3)]
+    values["PartDTableNineMonotone"] = str(int(all(c < 0 for c in coefs) and coefs[0] > coefs[1] > coefs[2]))
+    values["PartDAllWithin"] = str(int(comparison["within_tolerance"].all()))
+    values["PartDEnforcedWithin"] = str(int(comparison.loc[comparison["enforced"], "within_tolerance"].all()))
+    values["PartDTableNinePubCoefThree"] = _num(comparison.loc["table9pub_col3_x", "this_project"], 3)
+    values["PartDTableNinePubPaperCoefThree"] = _num(comparison.loc["table9pub_col3_x", "paper"], 3)
+    words = {1: "One", 2: "Two", 3: "Three"}
+    values["PartDUpdateEnd"] = _date(update[3]["last_meeting"]) if 3 in update else "n/a"
+    significant = 0
+    for k, word in words.items():
+        coef = update[k]["coef"]["x"] if k in update else np.nan
+        t = update[k]["tstat"]["x"] if k in update else np.nan
+        values[f"PartDUpdateCoef{word}"], values[f"PartDUpdateT{word}"] = _num(coef, 3), _num(t, 2)
+        significant += int(pd.notna(t) and coef < 0 and t <= -1.96)
+    values["PartDUpdateSignificantCount"] = str(significant)
+    for key, word in (("zlb", "Zlb"), ("press_conference", "Press"), ("hiking_2022_2023", "Hiking")):
+        row = regimes.loc[key]
+        d = {"diff_bps": row["q1_even_minus_odd_bps"], "tstat": row["q1_even_minus_odd_t"]}
+        values[f"PartD{word}Diff"] = _num(d["diff_bps"])
+        values[f"PartD{word}DiffT"] = _num(d["tstat"], 2)
+        values[f"PartD{word}Significant"] = str(significant_positive(d))
+        values[f"PartD{word}Meetings"] = f"{row['meetings']:.0f}"
+        values[f"PartD{word}Moves"] = f"{row['meetings_with_target_change']:.0f}"
+    values["PartDPressEstimated"] = str(int(3 in press))
+    negative = 0
+    for k, word in words.items():
+        coef = press[k]["coef"]["x"] if k in press else np.nan
+        t = press[k]["tstat"]["x"] if k in press else np.nan
+        values[f"PartDPressCoef{word}"], values[f"PartDPressT{word}"] = _num(coef, 3), _num(t, 2)
+        negative += int(pd.notna(coef) and coef < 0)
+    values["PartDPressNegativeCount"] = str(negative)
+    return "".join(f"\\newcommand{{\\{name}}}{{{value}}}\n" for name, value in values.items())
+
+
 def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=True):
     """Compute, check and publish every Part D output. Returns the comparison table."""
     from pull_fed_funds_target import (
@@ -601,11 +746,16 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
                 }
             )
 
+        table9_results = {}
         for name, (start, end, bp_choice) in TABLE9_SAMPLES.items():
             end = end or last_day
             bp = decline_bp if bp_choice == "replication" else rv.decline_breakpoints(rv.sample(panel, start, end))
-            frame = t9.build_table9_frame(rv.add_decline_flags(panel, bp), aligned, scheduled, start, end)
+            frame = t9.build_table9_frame(
+                rv.add_decline_flags(panel, bp), aligned, scheduled, start, end,
+                history=t9.TABLE9_VERSIONS[t9.PRIMARY_VERSION]["history"],
+            )
             res = t9.run_table9(frame)
+            table9_results[name] = res
             frame.to_csv(staging / f"table9_data_{name}.csv")
             t9.table9_to_frame(res, with_paper=name == "1994_2008").to_csv(
                 staging / f"table9_{name}.csv", index=False
@@ -622,7 +772,7 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
                 "range after 2008."
             )
             (staging / f"table9_{name}.html").write_text(
-                html_page(f"Table IX: predicting target changes, {name.replace('_', '-')}",
+                html_page(f"Table 9: predicting target changes, {name.replace('_', '-')}",
                           t9.table9_to_html(res, html_note))
             )
             windows.append(
@@ -664,7 +814,7 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
         else:  # not estimable with the available data: publish the meeting data only
             frame = t9.build_table9_frame(
                 rv.add_decline_flags(panel, decline_bp), aligned, scheduled,
-                PRESS_CONFERENCE_START, last_day,
+                PRESS_CONFERENCE_START, last_day, history=REGIME_TABLE9_HISTORY,
             )
             res = []
         frame.to_csv(staging / "table9_data_press_conference.csv")
@@ -680,6 +830,33 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
         body = t9.table9_to_html(res, press_note) if res else f'<p class="note">{press_note} Not estimated: too few meetings with an observed target.</p>'
         (staging / "table9_press_conference.html").write_text(
             html_page("Table IX in the press-conference era", body)
+        )
+
+        pub = t9.TABLE9_VERSIONS["published"]
+        pub_frame = t9.build_table9_frame(
+            rv.add_decline_flags(panel, decline_bp), aligned, scheduled,
+            REPLICATION_START_DATE, TABLE9_REPLICATION_END, history=pub["history"],
+        )
+        pub_res = t9.run_table9(pub_frame, hac_lags=pub["hac_lags"])
+        t9.table9_to_frame(pub_res, with_paper=True, version="published").to_csv(
+            staging / "table9_1994_2008_published.csv", index=False
+        )
+        (staging / "table9_1994_2008_published.tex").write_text(
+            t9.table9_to_latex(pub_res, f"Newey-West t-statistics, {pub['hac_lags']} lags.")
+        )
+        pub_note = (
+            "The published version's Table IX: all 120 scheduled meetings of 1994-2008, the "
+            "first ones taking their changes and lags from late 1993, with Newey-West "
+            f"t-statistics ({pub['hac_lags']} lags) as in its table note. The working-paper "
+            "table, which the course links, is the primary replication."
+        )
+        (staging / "table9_1994_2008_published.html").write_text(
+            html_page("Table IX as published (1994-2008)", t9.table9_to_html(pub_res, pub_note))
+        )
+        (staging / "part_d_paper_check.tex").write_text(paper_check_to_latex(comparison))
+        (staging / "part_d_summary.tex").write_text(
+            summary_macros(comparison, panel, week_bp, table9_results, summary,
+                           regime_table9[1] if regime_table9 is not None else None)
         )
 
         pd.DataFrame(windows).to_csv(staging / "part_d_sample_windows.csv", index=False)
