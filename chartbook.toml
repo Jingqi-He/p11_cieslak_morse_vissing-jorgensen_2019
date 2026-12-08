@@ -406,6 +406,28 @@ description = "Figure 4A on days after the paper's sample, with the 1994-2016 cu
 docs = "Holding the cutoffs fixed means no post-2016 information enters the sorting."
 tags = ["Part D", "Update"]
 
+[dataframes.part_d_figure4b_1994_latest]
+name = "Figure 4B data, 1994 to latest"
+path = "_output/part_d/figure4b_1994_latest.csv"
+sources = ["fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Kenneth R. French Data Library", "Project 11 team"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+license = "Project-generated aggregates of public research data"
+description = "Average day-t excess returns by past-week quintile for each FOMC cycle week in the full sample."
+docs = "Quintile cutoffs are re-estimated on the full sample, as in the corresponding Figure 4A."
+tags = ["Part D", "Update"]
+
+[dataframes.part_d_figure4b_2017_latest]
+name = "Figure 4B data, 2017 to latest (out of sample)"
+path = "_output/part_d/figure4b_2017_latest.csv"
+sources = ["fomc_calendar_daily", "Kenneth R. French daily Fama-French factors"]
+providers = ["Kenneth R. French Data Library", "Project 11 team"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+license = "Project-generated aggregates of public research data"
+description = "Average day-t excess returns by past-week quintile for each cycle week after 2016."
+docs = "Uses the original sample's 1994-2016 quintile cutoffs, as in the corresponding Figure 4A."
+tags = ["Part D", "Update"]
+
 [dataframes.part_d_table9_1994_2008]
 name = "Table 9 replication estimates (working paper)"
 path = "_output/part_d/table9_1994_2008.csv"
@@ -485,6 +507,24 @@ path = "_output/part_d/figure4a_2017_latest.html"
 dataframe = "part_d_figure4a_2017_latest"
 units = "Basis points per day"
 docs = "Uses the 1994-2016 quintile cutoffs, so the test uses no post-2016 information to define declines."
+tags = ["Part D", "Update"]
+
+[charts.figure4b_1994_latest]
+name = "Figure 4B update, 1994 to latest"
+description = "Return profiles by individual FOMC cycle week in the expanded sample."
+path = "_output/part_d/figure4b_1994_latest.html"
+dataframe = "part_d_figure4b_1994_latest"
+units = "Basis points per day"
+docs = "Separates the cycle weeks behind the full-sample even- and odd-week averages in Figure 4A."
+tags = ["Part D", "Update"]
+
+[charts.figure4b_2017_latest]
+name = "Figure 4B out of sample, 2017 to latest"
+description = "Return profiles by individual FOMC cycle week after the original sample."
+path = "_output/part_d/figure4b_2017_latest.html"
+dataframe = "part_d_figure4b_2017_latest"
+units = "Basis points per day"
+docs = "Shows how the out-of-sample reversal pattern varies by cycle week, with the original quintile cutoffs held fixed."
 tags = ["Part D", "Update"]
 
 [charts.table9_1994_2008]

@@ -89,6 +89,36 @@ def build_panel(sizes, factors, calendar):
     return panel
 
 
+def intervals_cover_zero(results):
+    """Identify confidence intervals that contain or touch zero."""
+    return results["95% lower"].le(0) & results["95% upper"].ge(0)
+
+
+def render_report_summary(results):
+    """Generate the report's size findings from the same estimates as the table."""
+    gaps = results.pivot(index="Sample", columns="Specification", values="Adjusted spread")
+    with_week_zero = " and ".join(
+        f"${gap:.2f}$ ({sample.replace('-', '--')})"
+        for sample, gap in gaps["Include week 0"].items()
+    )
+    without_week_zero = " and ".join(f"${gap:.2f}$" for gap in gaps["Exclude week 0"])
+    intervals = results.dropna(subset=["95% lower", "95% upper"])
+    count = int(intervals_cover_zero(intervals).sum())
+    if count == len(results):
+        finding = (rf"All {count} 95\% confidence intervals include zero, so the evidence "
+                   r"for a size difference is inconclusive at the 5\% level.")
+    elif intervals.empty:
+        finding = r"The 95\% confidence intervals are unavailable."
+    else:
+        finding = rf"{count} of the {len(intervals)} available 95\% confidence intervals include zero."
+    text = (
+        "With week 0 included, the beta-adjusted small-minus-large gaps are "
+        f"{with_week_zero} basis points per weekday. Excluding week 0, "
+        f"the corresponding gaps are {without_week_zero}. {finding}"
+    )
+    return rf"\newcommand{{\SizeExtensionFindings}}{{{text}}}" + "\n"
+
+
 def render_site_table(results):
     """Split the site exhibit into compact descriptive and regression tables."""
     labels = ["Sample", "Specification"]
@@ -100,7 +130,7 @@ def render_site_table(results):
         for lower, upper in zip(results["95% lower"], results["95% upper"])
     ]
     regression = regression.rename(columns={"Adjusted spread": "Adjusted gap"})
-    count = int(((results["95% lower"] <= 0) & (results["95% upper"] >= 0)).sum())
+    count = int(intervals_cover_zero(results).sum())
     conclusion = f"The 95% interval includes zero in {count} of {len(results)} specifications."
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8">'
@@ -132,17 +162,17 @@ def main():
         calendar = pd.read_parquet(data / "clean/fomc_calendar_daily.parquet")
     results = estimate_spreads(build_panel(sizes, factors, calendar))
     exports = {
-        "csv": results.to_csv(index=False),
-        "html": render_site_table(results),
-        "tex": results.to_latex(index=False, escape=True, float_format="%.2f"),
+        "size_extension.csv": results.to_csv(index=False),
+        "size_extension.html": render_site_table(results),
+        "size_extension.tex": results.to_latex(index=False, escape=True, float_format="%.2f"),
+        "size_extension_summary.tex": render_report_summary(results),
     }
     output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output, prefix=".size-extension-") as temporary:
         staging = Path(temporary)
-        names = [f"size_extension.{ext}" for ext in exports]
-        for name, content in zip(names, exports.values()):
+        for name, content in exports.items():
             (staging / name).write_bytes(content.encode("utf-8"))
-        publish_staged_files(staging, output, names)
+        publish_staged_files(staging, output, list(exports))
 
 
 if __name__ == "__main__":

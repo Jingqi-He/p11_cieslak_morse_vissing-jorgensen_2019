@@ -185,6 +185,7 @@ def compile_report(name="part_a_report"):
             ROOT / "reports/part_c_report.tex", ROOT / "reports/table6_section.tex",
             ROOT / "reports/figure1_section.tex", ROOT / "reports/part_d_section.tex",
             ROOT / "reports/size_extension_section.tex", OUTPUT / "size_extension.tex",
+            OUTPUT / "size_extension_summary.tex",
             OUTPUT / "table6_summary.tex",
             *[OUTPUT / f"table6_{version}.tex" for version in ("replication", "date_comparison", "update")],
             *[path for path in figure1_files() if path.suffix == ".pdf"],
@@ -420,9 +421,9 @@ def part_d_report_files():
     """Return the Part D exhibits and generated statistics used by the report."""
     filenames = [
         f"figure4{panel}_{sample}.pdf"
-        for sample in ("1994_2016", "1994_latest") for panel in ("a", "b")
+        for sample in ("1994_2016", "1994_latest", "2017_latest") for panel in ("a", "b")
     ] + [
-        "figure4a_2017_latest.pdf", "figure4a_regimes.pdf",
+        "figure4a_regimes.pdf",
         "table9_1994_2008.tex", "table9_1994_2008_published.tex", "table9_1994_latest.tex",
         "table9_press_conference.tex", "part_d_regimes.tex",
         "part_d_paper_check.tex", "part_d_summary.tex",
@@ -600,6 +601,7 @@ def task_part_c_report():
             *interim["file_dep"], "reports/part_c_report.tex", "reports/figure1_section.tex",
             "reports/table6_section.tex", "reports/part_d_section.tex",
             "reports/size_extension_section.tex", OUTPUT / "size_extension.tex",
+            OUTPUT / "size_extension_summary.tex",
             *figure1_files(), *part_d_report_files(), OUTPUT / "table6_summary.tex",
             *[OUTPUT / f"table6_{version}.tex" for version in ("replication", "date_comparison", "update")],
             "reports/part_d_appendix.tex",
@@ -620,6 +622,9 @@ def task_size_extension():
             DAILY_FACTORS, CLEAN / "fomc_calendar_daily.parquet",
             DATA / "raw/Portfolios_Formed_on_ME_daily.csv",
         ],
-        "targets": [OUTPUT / f"size_extension.{ext}" for ext in ("csv", "html", "tex")],
+        "targets": [OUTPUT / name for name in (
+            "size_extension.csv", "size_extension.html", "size_extension.tex",
+            "size_extension_summary.tex",
+        )],
         "clean": True,
     }

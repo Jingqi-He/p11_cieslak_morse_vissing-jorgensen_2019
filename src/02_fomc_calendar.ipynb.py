@@ -21,6 +21,8 @@
 # must explicitly assign zero returns on market closures when matching the paper.
 
 # %%
+"""Walk through the shared FOMC calendar, its validation and a return-data join."""
+
 import json
 
 import pandas as pd

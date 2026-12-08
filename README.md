@@ -276,35 +276,34 @@ the old generation, while failed publication removes incomplete calendar outputs
 The site builder calls the pinned ChartBook Python entry point with literal
 arguments and restores its temporary working-directory/environment changes.
 
-## Extension (team-supplied pitch)
+## Extension
 
-**Question:** Does the FOMC even-minus-odd return spread differ between small and
-large caps after accounting for market beta?
+The agreed extension tests whether the even-minus-odd FOMC-cycle excess-return
+spread differs between small and large U.S. stocks after adjusting for market
+beta. We compare 1994-2016 with the period from 2017 onward. We also repeat the
+comparison excluding week 0, so weeks 2, 4 and 6 are compared with the same
+odd-week observations.
 
-The extension uses the smallest and largest value-weighted US size-decile
-portfolios from the Kenneth French Data Library. The extension will report each
-portfolio's even- and odd-week excess returns, raw and beta-adjusted differences,
-and Newey-West 95% confidence intervals for 1994-2016 and 2017 through the latest
-common available date. A small-minus-large return regression will include an
-even-week indicator, market excess return and their interaction, allowing beta to
-differ by cycle-week type. A robustness version excludes week 0 and compares
-weeks 2, 4, 6 with the same odd-week observations.
+The pipeline aligns the smallest and largest value-weighted size deciles from
+the Kenneth French Data Library to the validated FOMC calendar. Market closures
+contribute zero returns. The outputs report each portfolio's even- and odd-week
+excess returns, the raw and beta-adjusted small-minus-large gaps, sample dates,
+observation counts and Newey-West 95% confidence intervals for the adjusted
+gaps. The regression includes the even-week indicator, market excess return
+and their interaction. The confidence intervals use five lags in the retained
+observation sequence.
 
-The intended user can supply two documented daily return series and rerun this
-comparison. Acceptance depends on reproducible estimates, confidence intervals
-and observation counts regardless of the estimates' signs or significance.
-Part A supplies the shared `is_even_week`, `is_week_zero`,
-`is_even_week_ex_week_zero` and `in_paper_window` fields and independent validation;
-the size analysis uses those shared labels.
+In the build through September 30, 2026, the adjusted gaps including week 0
+are 3.06 basis points per weekday in 1994-2016 and 1.10 from 2017 onward.
+Excluding week 0, the corresponding estimates are 3.95 and 3.16. All four
+95% confidence intervals include zero, so the evidence for a size difference
+is inconclusive at the 5% level.
 
-Download the [daily size portfolios CSV](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_ME_daily_CSV.zip)
-and extract it as `_data/raw/Portfolios_Formed_on_ME_daily.csv`. Run
-`doit size_extension` to generate the CSV, HTML and LaTeX tables. The
-combined report and ChartBook also build these results. The post-2016 sample
-ends at the earlier of September 30, 2026 and the last common input date.
-Market closures on the shared weekday calendar contribute zero returns.
-Newey–West uses five
-lags in the retained observation sequence.
+With the size-portfolio CSV in the location listed under
+[Run from a clean clone](#run-from-a-clean-clone), run `doit size_extension`.
+It builds the results CSV, the ChartBook exhibit and the LaTeX table and
+findings included in the combined report. The post-2016 sample ends at the
+earlier of September 30, 2026 and the last common input date.
 
 ## Team integration and contribution credit
 

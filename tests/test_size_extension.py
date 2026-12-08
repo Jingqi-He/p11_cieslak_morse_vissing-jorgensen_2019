@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from build_size_extension import build_panel, estimate_spreads
+from build_size_extension import build_panel, estimate_spreads, render_report_summary
 
 
 def test_size_extension_identifies_periods_and_week_zero():
@@ -51,3 +51,24 @@ def test_size_panel_preserves_closures_and_rejects_missing_trading_days():
     assert panel["even"].tolist() == [0, 0, 1]
     with pytest.raises(ValueError, match="2017-01-13"):
         build_panel(sizes.iloc[1:], factors, calendar)
+
+
+def test_report_findings_track_estimates_and_confidence_intervals():
+    results = pd.DataFrame({
+        "Sample": ["1994-2016", "1994-2016", "2017 onward", "2017 onward"],
+        "Specification": ["Include week 0", "Exclude week 0"] * 2,
+        "Adjusted spread": [3.1, 4.2, 1.3, -2.4],
+        "95% lower": [-1.0, -2.0, 0.0, -5.0],
+        "95% upper": [5.0, 6.0, 4.0, 1.0],
+    })
+    summary = render_report_summary(results.iloc[::-1])
+    assert "$3.10$ (1994--2016) and $1.30$ (2017 onward)" in summary
+    assert "$4.20$ and $-2.40$" in summary
+    assert r"All 4 95\% confidence intervals include zero" in summary
+    assert "inconclusive" in summary
+
+    results.loc[0, "95% lower"] = 0.1
+    results.loc[1, "95% upper"] = np.nan
+    summary = render_report_summary(results)
+    assert r"2 of the 3 available 95\% confidence intervals include zero" in summary
+    assert "inconclusive" not in summary

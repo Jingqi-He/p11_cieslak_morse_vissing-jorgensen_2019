@@ -352,6 +352,7 @@ def test_report_section_uses_only_generated_macros_and_files(tmp_path, world):
     assert flags and all(value in ("0", "1") for _, value in flags)
     included = set(re.findall(r"(?:includegraphics(?:\[[^]]*\])?|input)\{([^}]+)\}", section))
     report_files = {p.name for p in dodo.part_d_report_files()}
+    assert "figure4b_2017_latest.pdf" in included
     assert included <= report_files <= set(bpd.output_names())
 
 
