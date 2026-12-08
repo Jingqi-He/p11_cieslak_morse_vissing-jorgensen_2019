@@ -457,7 +457,9 @@ The course also asks the update to cover three policy regimes, reported in
 All regimes sort with the fixed 1994-2016 cutoffs, so a decline means the same
 thing in each. Table 9 is estimated only where there are at least 30 meetings
 and 5 target moves. That holds in the press-conference era
-(`table9_press_conference`). At the zero lower bound the target moved only on
+(`table9_press_conference`). Because that era starts mid-history, its first
+meetings take their changes and lags from the meetings just before it instead
+of being dropped (`REGIME_TABLE9_HISTORY`). At the zero lower bound the target moved only on
 the way down, so the regression has nothing to explain. The hiking cycle has
 too few meetings. The summary explains each case, and Figure 4 covers all
 three. `src/fed_funds_futures.py` loads

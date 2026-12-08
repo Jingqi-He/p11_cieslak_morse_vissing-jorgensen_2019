@@ -264,6 +264,11 @@ REGIMES = {
 # to identify four coefficients with Newey-West errors.
 TABLE9_MIN_MEETINGS = 30
 TABLE9_MIN_CHANGES = 5
+# A regime starts in the middle of the meeting history, so its first meetings
+# take their target changes and lags from the meetings just before it (the
+# published table's rule) instead of being dropped (the working paper's rule,
+# which only reflects where its 1994 data begin).
+REGIME_TABLE9_HISTORY = True
 
 
 # Sample descriptions used in figure and table captions on the ChartBook site.
@@ -446,7 +451,8 @@ def regime_tables(panel, masks, week_bp, decline_bp, aligned, scheduled, last_da
             reason = f"Estimated: {len(meetings)} meetings, {len(moved)} with a target change."
         if estimable and name == "press_conference":
             frame = t9.build_table9_frame(
-                flagged, aligned, scheduled, PRESS_CONFERENCE_START, last_day
+                flagged, aligned, scheduled, PRESS_CONFERENCE_START, last_day,
+                history=REGIME_TABLE9_HISTORY,
             )
             table9 = (frame, t9.run_table9(frame))
         q1_means = q1.groupby("week_group")["xret"].mean() * 1e4
@@ -808,7 +814,7 @@ def build_outputs(factors, calendar, events, target_daily, output_dir, enforce=T
         else:  # not estimable with the available data: publish the meeting data only
             frame = t9.build_table9_frame(
                 rv.add_decline_flags(panel, decline_bp), aligned, scheduled,
-                PRESS_CONFERENCE_START, last_day,
+                PRESS_CONFERENCE_START, last_day, history=REGIME_TABLE9_HISTORY,
             )
             res = []
         frame.to_csv(staging / "table9_data_press_conference.csv")

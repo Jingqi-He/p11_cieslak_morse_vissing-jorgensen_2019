@@ -353,3 +353,16 @@ def test_report_section_uses_only_generated_macros_and_files(tmp_path, world):
     included = set(re.findall(r"(?:includegraphics(?:\[[^]]*\])?|input)\{([^}]+)\}", section))
     report_files = {p.name for p in dodo.part_d_report_files()}
     assert included <= report_files <= set(bpd.output_names())
+
+
+def test_press_conference_table9_keeps_its_first_meetings(tmp_path, world):
+    bpd.build_outputs(*world, tmp_path, enforce=False)
+    data = pd.read_csv(tmp_path / "table9_data_press_conference.csv", parse_dates=["meeting"])
+    assert bpd.REGIME_TABLE9_HISTORY is True
+    assert data["meeting"].min() >= pd.Timestamp(bpd.PRESS_CONFERENCE_START)
+    # The first meetings of the era have a change and both lags from earlier meetings...
+    assert data.loc[:2, ["y", "y_lag1", "y_lag2"]].notna().all().all()
+    # ...so every meeting with an observed target and a return sum is used.
+    tidy = pd.read_csv(tmp_path / "table9_press_conference.csv")
+    usable = data[["y", "y_lag1", "y_lag2", "x1"]].dropna()
+    assert (tidy.loc[tidy["column"] == 1, "nobs"] == len(usable)).all()
