@@ -1,22 +1,22 @@
 # Project overview
 
-Part A builds the shared FOMC calendar from Federal Reserve meeting records,
-replicates Figure 2, extends the calendar through the committed sample end, and
-reconciles cycle-day, week and meeting labels against the authors' published
-replication materials.
+This project replicates and updates Cieslak, Morse, and Vissing-Jorgensen's
+*Stock Returns over the FOMC Cycle*. The exhibits and their underlying data
+are listed in Pipeline Charts and Pipeline Dataframes.
 
-Start with **Part A calendar walkthrough** under Notebooks. The Pipeline Dataframes
-catalog traces the official event inventory to the shared calendar, and the
-independent author reference to the date-by-date reconciliation. The chart catalog
-contains Figure 2, its update and the validation figure. Each exhibit's caption
-reports the check, its outcome and what it establishes.
+- **Part A** builds and validates the shared FOMC calendar and reproduces Figure 2.
+- **Part B** reproduces Figure 1 and compares the U.S. equity excess-return
+  profile in the original and post-2016 samples.
+- **Part C** reproduces Tables 2 and 6 and updates the evidence on international
+  equity returns and Federal Reserve Board discount-rate meetings.
+- **Part D** reproduces Figure 4 and Table IX and compares return reversals and
+  rate-change predictability across samples and policy regimes.
+- **Size Extension** compares the even-minus-odd return spread for small and
+  large U.S. stocks, with and without market-beta adjustment and week 0.
 
-The local PDF report is generated at `_output/part_a_report.pdf`. The repository's
-README explains the one-command build and shared data contract. Parts B-D and the
-small-versus-large-cap extension can build on this calendar.
-
-Part D replicates Figure 4 and Table IX, the "Fed put" evidence, and updates
-both; see the Part D page and the charts and dataframes tagged Part D.
+Start with **Part A calendar walkthrough** under Notebooks for the date
+conventions and validation. The combined LaTeX report is generated at
+`_output/part_c_report.pdf`. See the repository README for build instructions.
 
 ```{toctree}
 :maxdepth: 1

@@ -2,7 +2,7 @@
 
 
 ```{raw} html
-<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-08T05:24:34+00:00" title="2026-12-08 05:24 UTC">2026-12-08</time></p>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-08T05:57:21+00:00" title="2026-12-08 05:57 UTC">2026-12-08</time></p>
 ```
 
 
@@ -62,6 +62,7 @@ cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4
 cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_paper_check.md
 cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_regimes.md
 cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008.md
+cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008_published.md
 cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_latest.md
 cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_data_1994_2008.md
 cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_press_conference.md
@@ -98,10 +99,10 @@ cb/files/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_calendar_pages.
 | Maintainer                      | FINM 32800 Project 11 Team               |
 | Contributors                    | FINM 32800 Project 11 Team |
 | Repository                     | https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019                  |
-| Pipeline Web Page               | <a href="file:///Users/hejingqi/Downloads/finm32800-fomc-cycle/docs/index.html">Pipeline Web Page</a> |
-| Date of Last Code Update        | 2026-12-08 05:24:34 UTC           |
+| Pipeline Web Page               | <a href="https://jingqi-he.github.io/p11_cieslak_morse_vissing-jorgensen_2019/">Pipeline Web Page</a> |
+| Date of Last Code Update        | 2026-12-08 05:57:21 UTC           |
 | OS Compatibility                | Windows, Linux, macOS |
-| Linked Dataframes               |  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_calendar_reference](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_calendar_reference.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_scheduled_meetings](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_scheduled_meetings.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:board_meetings_fed](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_meetings_fed.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_reconciliation](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_reconciliation.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_cycle_day](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_cycle_day.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_year](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_year.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fed_funds_target](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_funds_target.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_original](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_original.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_updated](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_updated.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_calendar_daily](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_calendar_daily.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_meetings](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_meetings.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_2016](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_2016.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_latest](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_latest.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_2017_latest](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_2017_latest.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_regimes](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_regimes.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4b_1994_2016](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4b_1994_2016.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_paper_check](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_paper_check.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_regimes](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_regimes.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_latest.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_data_1994_2008](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_data_1994_2008.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_press_conference](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_press_conference.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:size_extension](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/size_extension.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_later_results](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_later_results.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_results](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_results.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_msci_results](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_msci_results.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_source_comparison](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_source_comparison.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_board_audit](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_board_audit.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_date_comparison](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_date_comparison.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_replication](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_replication.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_update](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_update.md)<br>  |
+| Linked Dataframes               |  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_calendar_reference](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_calendar_reference.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_scheduled_meetings](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_scheduled_meetings.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:board_meetings_fed](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_meetings_fed.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_reconciliation](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_reconciliation.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_cycle_day](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_cycle_day.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_year](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_year.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fed_funds_target](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_funds_target.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_original](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_original.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_updated](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_updated.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_calendar_daily](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_calendar_daily.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_meetings](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_meetings.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_2016](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_2016.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_latest](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_latest.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_2017_latest](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_2017_latest.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_regimes](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_regimes.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4b_1994_2016](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4b_1994_2016.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_paper_check](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_paper_check.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_regimes](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_regimes.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008_published.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_latest.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_data_1994_2008](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_data_1994_2008.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_press_conference](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_press_conference.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:size_extension](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/size_extension.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_later_results](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_later_results.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_results](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_results.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_msci_results](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_msci_results.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_source_comparison](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_source_comparison.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_board_audit](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_board_audit.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_date_comparison](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_date_comparison.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_replication](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_replication.md)<br>  [jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_update](cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_update.md)<br>  |
 
 
 **Build Commands:**
@@ -114,9 +115,9 @@ FINM 32800 Project 11: replication and extension of Cieslak, Morse and
 Vissing-Jorgensen (2019), *Journal of Finance*, 74(5), 2201-2248.
 [Paper and published replication supplement](https://doi.org/10.1111/jofi.12818).
 
-Part A builds the shared FOMC calendar from official Fed records, reproduces
-Figure 2 and validates the calendar against the authors' reference. Part C
-reproduces and updates Tables 2 and 6 on the shared calendar.
+The project builds and validates a shared FOMC calendar from official Fed
+records. It reproduces and updates Figures 1, 2 and 4 and Tables 2, 6 and 9.
+The extension compares FOMC-cycle return spreads for small and large stocks.
 The repository uses the ChartBook template recorded in `.cruft.json`.
 
 ## Run from a clean clone
@@ -131,15 +132,43 @@ python -m pip install -r requirements-part-c.txt
 ```
 
 Windows: use `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
-After preparing the Table 2 and Table 6 inputs, run `doit` to build the calendar,
-Figures 1 and 4, Tables 2, 6 and 9, tests, the combined report, and the ChartBook site.
+Then run the same `python -m pip install` command.
+
+Prepare these three inputs for the full build. The paths below assume the
+default data directory, `_data`.
+
+1. **Authors' data for Tables 2 and 6.** Open
+   [Supporting Information on Wiley](https://onlinelibrary.wiley.com/doi/abs/10.1111/jofi.12818#support-information-section),
+   download `jofi12818-sup-0002-ReplicationCode.zip`, and save it as
+   `_data/raw/authors/replication.zip`. The pipeline also accepts the extracted
+   `_data/raw/authors/fomc_data_base.dta` from that archive. If the ZIP is
+   unavailable directly, open the journal page through your institutional library.
+2. **WRDS for the Table 2 update.** Use a WRDS account with access to the
+   Datastream index table. Set `WRDS_USERNAME` in a local `.env` and configure
+   PostgreSQL credentials as described under [Table 2 inputs and runs](#table-2-inputs-and-runs).
+   The build also accepts an existing cache for the committed dates at
+   `_data/raw/wrds/table2_ftse_levels_1994-01-01_2026-12-03.parquet`.
+3. **Daily size portfolios for the extension.** Download the
+   [Ken French size portfolio ZIP](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_ME_daily_CSV.zip)
+   and extract its CSV to `_data/raw/Portfolios_Formed_on_ME_daily.csv`.
+
+The pipeline downloads the Fed calendar and Board minutes, the FRED target
+series, and the daily Fama-French factors as needed. Run the full build from
+the repository root.
+
+```bash
+python -m doit
+```
+
+This runs the project tests and builds the combined PDF
+(`_output/part_c_report.pdf`) and the local ChartBook site (`docs/index.html`).
 Use `doit figure1` to build the Part B exhibits independently.
 
 For Part A alone, install `requirements-part-a.txt`. Then `doit part_a` builds
 the standalone calendar, notebook and report without a WRDS login or the full
 author archive.
 
-Without LaTeX, the data/exhibit/test build is:
+To run the Part A data, exhibits and tests without LaTeX, use the following command.
 
 ```bash
 doit part_a_data
@@ -161,34 +190,16 @@ Principal outputs:
 | Validation result and captions | `_output/calendar_validation_summary.json`, `_output/calendar_captions.json` |
 | Executed walkthrough notebook | `_output/02_fomc_calendar.ipynb` |
 | Part A and Table 2 interim report | `_output/project_report.pdf` |
-| Interim report with Figure 1 and Tables 2 and 6 | `_output/part_c_report.pdf` |
+| Combined report with Parts A-D and the size extension | `_output/part_c_report.pdf` |
 | Table 2 replication and update | `_output/table2_msci.*`, `_output/table2_ftse.*` |
 | Table 2 post-2016 regressions | `_output/table2_ftse_later.*` |
 | Table 2 data checks | `_output/table2_source_comparison.csv`, `_output/table2_matched_source_regressions.csv`, `_output/table2_ftse_quote_gaps.csv` |
 | Local ChartBook site | `docs/index.html` |
 
-To view the site, run `python -m http.server 8000 --directory docs` and open
-<http://localhost:8000>.
-
-## Publish the ChartBook site
-
-Build from the final `main` commit on a machine with the project's documented
-Wiley and WRDS inputs. Preview `docs/` and confirm it contains only material
-approved for public distribution. Then publish the generated site:
-
-```bash
-python -m doit build_chartbook_site
-python src/publish_chartbook_pages.py
-```
-
-The publishing command copies the generated site into a temporary Git checkout
-and pushes it to `gh-pages`. It adds `.nojekyll` for the static ChartBook assets
-and leaves the source branch and local `docs/` directory intact.
-
-For the first deployment, an administrator selects **Settings → Pages → Deploy
-from a branch → gh-pages → /(root)**. After deployment, verify the
-[public ChartBook site](https://jingqi-he.github.io/p11_cieslak_morse_vissing-jorgensen_2019/)
-from a signed-out browser.
+The [published ChartBook site](https://jingqi-he.github.io/p11_cieslak_morse_vissing-jorgensen_2019/)
+includes the project exhibits, data catalog, and calendar walkthrough notebook.
+To preview a local build, run `python -m http.server 8000 --directory docs` and
+open <http://localhost:8000>.
 
 ## Table 2 inputs and runs
 
@@ -227,7 +238,7 @@ paired return difference, then supplies the comparison numbers for the report.
 
 Run `python src/pull_table2_wrds.py --refresh` to refresh the cached WRDS request.
 Run `doit table2_report` for the Part A and Table 2 report or
-`doit part_c_report` for the interim report that also includes Figure 1 and Table 6.
+`doit part_c_report` for the combined report with all parts and the size extension.
 
 ## Samples and configuration
 
@@ -492,7 +503,7 @@ and date coverage in `F-F_Research_Data_Factors_daily_manifest.json`. doit runs
 this before `figure1` and `part_d`. An existing file is never replaced, so a
 chosen vintage stays fixed; delete it to fetch the current one.
 
-On the ChartBook site, Figure 4, Table IX, their data and the comparison with
+On the ChartBook site, Figure 4, Table 9, their data and the comparison with
 the paper are registered under the "Part D" tag, and a Part D page sits under
 Project overview. `doit build_chartbook_site` runs Part D first, so the site
 always shows the current outputs.
@@ -523,29 +534,28 @@ to t-1, with breakpoints set over all 1994-2016 days, and compares day-t returns
 in even and odd weeks (Panel A) and in each week separately (Panel B). The
 decomposition sums daily log market returns, as in Table 7 Panel B.
 
-Table 9 follows Table IX of the published paper (Journal of Finance, 2019),
-the version the course references. Each observation is one of the 120
-scheduled meetings in 1994-2008. The target change since the previous meeting
-is regressed on two lags and on the past-year sum of even-week excess returns on
-days after a market decline. There is one column for each of three decline definitions:
-lowest-quintile return over the past week; past week and past month; past week,
-month and three months, with a month of 22 and three months of 65 weekdays.
+Table 9 follows the working-paper version that the course project description
+links (February 2018). Each observation is one scheduled meeting in 1994-2008.
+The target change since the previous meeting is regressed on two lags and on
+the past-year sum of even-week excess returns on days after a market decline.
+There is one column for each of three decline definitions: lowest-quintile
+return over the past week; past week and past month; past week, month and
+three months, with a month of 22 and three months of 65 weekdays. Changes are
+computed among the sample's own meetings, so the first three drop out and
+N = 117.
 
-The table note gives Newey-West standard errors with up to 7 lags. The paper
-does not state three other choices; all three columns are reproduced by:
+The paper does not state three choices. All three columns are reproduced by
+using the upper limit of the target range after 2008, excluding the meeting day
+from the look-back, and using Newey-West standard errors with 8 lags. The
+one-year look-back reaches into 1993. Labels for 1993 therefore come from Part
+A's `build_cycle_calendar`, and the build fails unless they equal the published
+calendar on every overlapping date.
 
-- using the upper limit of the target range after 2008;
-- excluding the meeting day from the look-back;
-- taking the first 1994 meetings' changes and lags from the late-1993 meetings,
-  which gives N = 120.
-
-The one-year look-back also reaches into 1993. Labels for 1993 therefore come
-from Part A's `build_cycle_calendar`, and the build fails unless they equal the
-published calendar on every overlapping date.
-
-The February 2018 working-paper draft prints a different Table 9 (N = 117, with
-coefficients on the return sum of -0.731, -1.005 and -1.275). Part D follows
-the published table.
+The published version (Journal of Finance, 2019) prints a different Table IX.
+There, the first 1994 meetings take their changes and lags from late 1993
+(N = 120), and the note gives Newey-West standard errors up to 7 lags. Part D
+reproduces it too, as `table9_1994_2008_published`, and reports it next to the
+working-paper table.
 
 FRED dates target changes by effective date. Each post-1994 change is re-dated
 to the announcement at most three days earlier. Scheduled meetings are searched
@@ -554,7 +564,7 @@ before conference calls and unscheduled meetings.
 Before publishing, the 1994-2016 replication must meet the predeclared
 `ACCEPTANCE` criteria in `src/build_part_d.py`:
 
-- 5,997 days and Table 9 N = 120, exactly;
+- 5,997 days and Table 9 N = 117, exactly;
 - Figure 4A lowest-quintile returns within 1 basis point;
 - the log decomposition within 0.02;
 - the Table 7 decline-day counts within 2 days.
@@ -585,9 +595,11 @@ The course also asks the update to cover three policy regimes, reported in
   hikes.
 
 All regimes sort with the fixed 1994-2016 cutoffs, so a decline means the same
-thing in each. Table IX is estimated only where there are at least 30 meetings
+thing in each. Table 9 is estimated only where there are at least 30 meetings
 and 5 target moves. That holds in the press-conference era
-(`table9_press_conference`). At the zero lower bound the target moved only on
+(`table9_press_conference`). Because that era starts mid-history, its first
+meetings take their changes and lags from the meetings just before it instead
+of being dropped (`REGIME_TABLE9_HISTORY`). At the zero lower bound the target moved only on
 the way down, so the regression has nothing to explain. The hiking cycle has
 too few meetings. The summary explains each case, and Figure 4 covers all
 three. `src/fed_funds_futures.py` loads

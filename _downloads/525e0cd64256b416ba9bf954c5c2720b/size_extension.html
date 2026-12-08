@@ -1,18 +1,62 @@
-<table border="1" class="dataframe">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Size extension</title><style>body{font:14px/1.4 system-ui,sans-serif;margin:0.6rem;color:#17212b}h2{font-size:1rem;margin:.7rem 0 .35rem}p{margin:.35rem 0}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{padding:.25rem .3rem;text-align:right;overflow-wrap:anywhere;border-bottom:1px solid #cbd5e1}th{background:#edf2f7}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}</style><body><h2>Descriptive results</h2><p>Average excess returns and gaps in basis points per weekday.</p><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Sample</th>
+      <th>Specification</th>
+      <th>Small odd</th>
+      <th>Small even</th>
+      <th>Large odd</th>
+      <th>Large even</th>
+      <th>Raw gap</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1994-2016</td>
+      <td>Include week 0</td>
+      <td>-1.62</td>
+      <td>9.61</td>
+      <td>-2.16</td>
+      <td>8.95</td>
+      <td>0.12</td>
+    </tr>
+    <tr>
+      <td>1994-2016</td>
+      <td>Exclude week 0</td>
+      <td>-1.62</td>
+      <td>9.68</td>
+      <td>-2.16</td>
+      <td>7.81</td>
+      <td>1.33</td>
+    </tr>
+    <tr>
+      <td>2017 onward</td>
+      <td>Include week 0</td>
+      <td>3.46</td>
+      <td>1.04</td>
+      <td>6.58</td>
+      <td>2.86</td>
+      <td>1.30</td>
+    </tr>
+    <tr>
+      <td>2017 onward</td>
+      <td>Exclude week 0</td>
+      <td>3.46</td>
+      <td>3.99</td>
+      <td>6.58</td>
+      <td>3.92</td>
+      <td>3.19</td>
+    </tr>
+  </tbody>
+</table><h2>Beta-adjusted regression</h2><p>The 95% interval includes zero in 4 of 4 specifications. Intervals use Newey–West with 5 lags.</p><table class="dataframe">
   <thead>
     <tr style="text-align: right;">
       <th>Sample</th>
       <th>Specification</th>
       <th>Through</th>
       <th>N</th>
-      <th>Small odd</th>
-      <th>Small even</th>
-      <th>Large odd</th>
-      <th>Large even</th>
-      <th>Raw spread</th>
-      <th>Adjusted spread</th>
-      <th>95% lower</th>
-      <th>95% upper</th>
+      <th>Adjusted gap</th>
+      <th>95% CI</th>
     </tr>
   </thead>
   <tbody>
@@ -21,56 +65,32 @@
       <td>Include week 0</td>
       <td>2016-12-30</td>
       <td>5997</td>
-      <td>-1.62</td>
-      <td>9.61</td>
-      <td>-2.16</td>
-      <td>8.95</td>
-      <td>0.12</td>
       <td>3.06</td>
-      <td>-1.06</td>
-      <td>7.18</td>
+      <td>[-1.06, 7.18]</td>
     </tr>
     <tr>
       <td>1994-2016</td>
       <td>Exclude week 0</td>
       <td>2016-12-30</td>
       <td>5077</td>
-      <td>-1.62</td>
-      <td>9.68</td>
-      <td>-2.16</td>
-      <td>7.81</td>
-      <td>1.33</td>
       <td>3.95</td>
-      <td>-0.76</td>
-      <td>8.66</td>
+      <td>[-0.76, 8.66]</td>
     </tr>
     <tr>
       <td>2017 onward</td>
       <td>Include week 0</td>
       <td>2026-09-30</td>
       <td>2518</td>
-      <td>3.46</td>
-      <td>1.04</td>
-      <td>6.58</td>
-      <td>2.86</td>
-      <td>1.30</td>
       <td>1.10</td>
-      <td>-6.48</td>
-      <td>8.68</td>
+      <td>[-6.48, 8.68]</td>
     </tr>
     <tr>
       <td>2017 onward</td>
       <td>Exclude week 0</td>
       <td>2026-09-30</td>
       <td>2133</td>
-      <td>3.46</td>
-      <td>3.99</td>
-      <td>6.58</td>
-      <td>3.92</td>
-      <td>3.19</td>
       <td>3.16</td>
-      <td>-5.50</td>
-      <td>11.81</td>
+      <td>[-5.50, 11.81]</td>
     </tr>
   </tbody>
-</table>
+</table></body></html>

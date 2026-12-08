@@ -1,6 +1,6 @@
 {
   "schema": "chartbook/index/v1",
-  "generated_at": "2026-12-08T05:24:52Z",
+  "generated_at": "2026-12-08T06:04:39Z",
   "generator": {
     "name": "chartbook",
     "version": "0.6.0"
@@ -18,6 +18,7 @@
         "FINM 32800 Project 11 Team"
       ],
       "repo_url": "https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019",
+      "site_url": "https://jingqi-he.github.io/p11_cieslak_morse_vissing-jorgensen_2019/",
       "copyright": "2026",
       "os_compatibility": [
         "Windows",
@@ -51,6 +52,7 @@
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_paper_check",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_regimes",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008",
+        "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_data_1994_2008",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_press_conference",
@@ -82,6 +84,7 @@
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:chart/table6_replication",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:chart/table6_update",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:chart/table9_1994_2008",
+        "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:chart/table9_1994_2008_published",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:chart/table9_1994_latest",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:chart/table9_press_conference",
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:notebook/02_fomc_calendar",
@@ -90,7 +93,7 @@
       ],
       "docs": {
         "path": "./README.md",
-        "content_hash": "sha256:3a6c8e8361e5f8c7caa7c7be804d2acf3d033424aa824396994ef3da19b68197"
+        "content_hash": "sha256:1248074976602fac788e8bdcbe4b1d817e4bc44d5379992711598b08158e0056"
       },
       "site_dir": {
         "path": "docs_src/site"
@@ -103,7 +106,7 @@
         "project_overview/methodology.md",
         "project_overview/part_d.md"
       ],
-      "code_changed_at": "2026-12-08T05:24:34Z"
+      "code_changed_at": "2026-12-08T05:57:21Z"
     },
     {
       "kind": "Dataframe",
@@ -121,7 +124,7 @@
       "location": {
         "kind": "file",
         "path": "_data/clean/author_calendar_reference.parquet",
-        "modified_at": "2026-12-08T05:24:38Z"
+        "modified_at": "2026-12-08T05:57:24Z"
       },
       "content_hash": "sha256:73f757517e2dbd1d9a1065f3801d3da3254f60048d65a9f39d66c17e4a19f6d9",
       "size_bytes": 87051,
@@ -236,7 +239,7 @@
       "location": {
         "kind": "file",
         "path": "data_manual/author_scheduled_meetings.csv",
-        "modified_at": "2026-12-08T04:26:06Z"
+        "modified_at": "2026-12-08T06:04:38Z"
       },
       "content_hash": "sha256:870120b1f6a1569b17e389414bd3b321a9e5e0ca95e51bd1f7518183a249440d",
       "size_bytes": 3038,
@@ -363,7 +366,7 @@
       "location": {
         "kind": "file",
         "path": "_data/clean/calendar_reconciliation.parquet",
-        "modified_at": "2026-12-08T05:24:38Z"
+        "modified_at": "2026-12-08T05:57:24Z"
       },
       "content_hash": "sha256:43bd96730a5c39b8c3eaf4ac6c0e20b985eb0c0b1381c14be5597d325110cbe0",
       "size_bytes": 82230,
@@ -916,7 +919,7 @@
       "location": {
         "kind": "file",
         "path": "_output/calendar_validation_by_cycle_day.csv",
-        "modified_at": "2026-12-08T05:24:38Z"
+        "modified_at": "2026-12-08T05:57:24Z"
       },
       "content_hash": "sha256:4712dfdf949f3fb3f7c77b8081bc6ac65234cef0b569a487fe4e17856991e288",
       "size_bytes": 588,
@@ -1041,7 +1044,7 @@
       "location": {
         "kind": "file",
         "path": "_output/calendar_validation_by_year.csv",
-        "modified_at": "2026-12-08T05:24:38Z"
+        "modified_at": "2026-12-08T05:57:24Z"
       },
       "content_hash": "sha256:2e6daef8f8485c43d0bdfda8ab3e48f9e11b088a6d562cb03b6a4f75484b9343",
       "size_bytes": 897,
@@ -1276,11 +1279,11 @@
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
       "name": "Fed funds target rate",
-      "description": "Stitched daily fed funds target used for Table IX.",
+      "description": "Stitched daily fed funds target used for Table 9.",
       "location": {
         "kind": "file",
         "path": "_data/clean/fed_funds_target.parquet",
-        "modified_at": "2026-12-08T05:24:36Z"
+        "modified_at": "2026-12-08T05:57:22Z"
       },
       "content_hash": "sha256:6e0a27b95db01b2f2e3b23181a06a5a3c1e8144002d8c9439d4f1f1b759f5bfa",
       "size_bytes": 152183,
@@ -1415,7 +1418,7 @@
       "location": {
         "kind": "file",
         "path": "_output/figure1/figure1_fomc_stock_returns.csv",
-        "modified_at": "2026-12-08T05:24:39Z"
+        "modified_at": "2026-12-08T05:57:25Z"
       },
       "content_hash": "sha256:d48ef0173bfb2ad953788c0a7aeb64733e674d7cc7e0dcdfd16d9321aa8d0a79",
       "size_bytes": 1665,
@@ -1535,7 +1538,7 @@
       "location": {
         "kind": "file",
         "path": "_output/figure1/figure1_fomc_stock_returns_updated.csv",
-        "modified_at": "2026-12-08T05:24:40Z"
+        "modified_at": "2026-12-08T05:57:26Z"
       },
       "content_hash": "sha256:c54d6a4ae7d0f510f916f6b7117d7c9340d7e2c5abd9ec7fb7f1de4bdf80a70f",
       "size_bytes": 5815,
@@ -1575,8 +1578,8 @@
         "Update"
       ],
       "docs": {
-        "text": "Each sample reports a mean, its confidence interval, and the observation count by cycle day.",
-        "content_hash": "sha256:34a3a5b6bb4d1325dd9f0581f6dfa3648808bc6134e270c5e0b21af4d3e01987"
+        "text": "Each sample reports mean forward five-weekday equity excess returns and observation counts by cycle day.",
+        "content_hash": "sha256:bffcbb45630f36fc1c33ae577bafe4834e807a9c99fff42a1c56c3b6ee1da04b"
       }
     },
     {
@@ -1655,7 +1658,7 @@
       "location": {
         "kind": "file",
         "path": "_data/clean/fomc_calendar_daily.parquet",
-        "modified_at": "2026-12-08T05:24:37Z"
+        "modified_at": "2026-12-08T05:57:24Z"
       },
       "content_hash": "sha256:b111d3abcff52914ed41a54c48224f769c09cb0362c8974628f4f2d3817f8b0b",
       "size_bytes": 104356,
@@ -2037,7 +2040,7 @@
       "location": {
         "kind": "file",
         "path": "_data/clean/fomc_meetings.parquet",
-        "modified_at": "2026-12-08T05:24:37Z"
+        "modified_at": "2026-12-08T05:57:24Z"
       },
       "content_hash": "sha256:b053197900e49beaa829822b54b4dfbe9e13481927fbacdec3370d96c388f282",
       "size_bytes": 16610,
@@ -2266,7 +2269,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4a_1994_2016.csv",
-        "modified_at": "2026-12-08T05:24:42Z"
+        "modified_at": "2026-12-08T05:57:28Z"
       },
       "content_hash": "sha256:b453274d0cbcb4ad0f491b49fb56965418b7c7c358fdd35c5a9b663ec4ee655f",
       "size_bytes": 1278,
@@ -2467,7 +2470,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4a_1994_latest.csv",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:29Z"
       },
       "content_hash": "sha256:1a270f08c52fe2847b44b2143713e1df7b01c7059baa1286c2ee2a50207d8842",
       "size_bytes": 1276,
@@ -2668,7 +2671,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4a_2017_latest.csv",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:29Z"
       },
       "content_hash": "sha256:2ce3872d9b21abc7546d840f94af6cd53a161605446b96739f73ec5b52058614",
       "size_bytes": 1265,
@@ -2869,7 +2872,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4a_regimes.csv",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:30Z"
       },
       "content_hash": "sha256:a23b48e01fdf42a0404e0a924455633472e7ed677cbe2a8167c65b9781484de1",
       "size_bytes": 5364,
@@ -3090,7 +3093,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4b_1994_2016.csv",
-        "modified_at": "2026-12-08T05:24:42Z"
+        "modified_at": "2026-12-08T05:57:28Z"
       },
       "content_hash": "sha256:40ae60944bdf53de27c240752c386e997d633cb53113a42e319a276b728abcc4",
       "size_bytes": 5148,
@@ -3310,16 +3313,16 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/part_d_paper_check.csv",
-        "modified_at": "2026-12-08T05:24:42Z"
+        "modified_at": "2026-12-08T05:57:28Z"
       },
-      "content_hash": "sha256:6f444f1c4ccb0e25e08e000a9e7e7973aae2c5ba511086ce822d591797d78e8c",
-      "size_bytes": 2440,
-      "glimpse": "Rows: 33\nColumns: 7\n$ quantity          <str> 'n_days', 'fig4a_q1_even_bps', 'fig4a_q1_odd_bps', 'total_even_log', 'lowest_quintile_even_log'\n$ paper             <f64> 5997.0, 30.0, -5.0, 2.72, 1.62\n$ this_project      <f64> 5997.0, 29.951438848920862, -5.05434782608696, 2.7235377047328733, 1.6334147320860635\n$ difference        <f64> 0.0, -0.04856115107913794, -0.05434782608695787, 0.00353770473287307, 0.013414732086063363\n$ enforced         <bool> True, True, True, True, True\n$ tolerance         <f64> 0.0, 1.0, 1.0, 0.02, 0.02\n$ within_tolerance <bool> True, True, True, True, True\n\n",
+      "content_hash": "sha256:268443cac1b5506a575ccfee8660a5ac3147af4aa68db94e7176bba6ad95b0b2",
+      "size_bytes": 3982,
+      "glimpse": "Rows: 52\nColumns: 7\n$ quantity          <str> 'fig4a_q1_even_bps', 'fig4a_q1_odd_bps', 'lowest_quintile_even_log', 'n_days', 'n_other_even_days'\n$ paper             <f64> 30.0, -5.0, 1.62, 5997.0, 2238.0\n$ this_project      <f64> 29.951438848920862, -5.05434782608696, 1.6334147320860635, 5997.0, 2239.0\n$ difference        <f64> -0.04856115107913794, -0.05434782608695787, 0.013414732086063363, 0.0, 1.0\n$ enforced         <bool> True, True, True, True, True\n$ tolerance         <f64> 1.0, 1.0, 0.02, 0.0, 2.0\n$ within_tolerance <bool> True, True, True, True, True\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
       },
-      "row_count": 33,
+      "row_count": 52,
       "columns": [
         {
           "name": "quantity",
@@ -3366,8 +3369,8 @@
         "Validation"
       ],
       "docs": {
-        "text": "Enforced checks must pass before Part D publishes anything: 5,997 days and N = 120 exactly, Figure 4A lowest-quintile returns within 1 basis point, the decomposition within 0.02 and the Table VII decline-day counts within 2 days. Table IX coefficients and t-statistics are reported against bands of 0.05 and 0.25.",
-        "content_hash": "sha256:ff3942be831c076b48ebc896812b778d5b3ead60e6b9ad266594a27ef14e0749"
+        "text": "Enforced checks must pass before Part D publishes anything: 5,997 days and N = 117 exactly (Table 9 of the working paper), Figure 4A lowest-quintile returns within 1 basis point, the decomposition within 0.02 and the Table 7 decline-day counts within 2 days. Table 9 coefficients and t-statistics, and the published Table IX, are reported against bands of 0.05 and 0.25.",
+        "content_hash": "sha256:a29abb4b2c63d056610bb21fea9a2688f21176205cceb1a3c4bd805d4123e0ce"
       }
     },
     {
@@ -3487,15 +3490,15 @@
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
       "name": "Part D summary by policy regime",
-      "description": "For each regime: the even-minus-odd reversal after declines, meetings and target moves, and whether Table IX is estimated.",
+      "description": "For each regime: the even-minus-odd reversal after declines, meetings and target moves, and whether Table 9 is estimated.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/part_d_regimes.csv",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:30Z"
       },
-      "content_hash": "sha256:11ddc59c3b962a8623672d19482f27e416707412b75a34f940f73b461b9268b7",
+      "content_hash": "sha256:c4503f563b7a4b708eefa696053925d937a40259e81cc9be02c78730d441d1e2",
       "size_bytes": 1315,
-      "glimpse": "Rows: 3\nColumns: 16\n$ regime                       <str> 'zlb', 'press_conference', 'hiking_2022_2023'\n$ description                  <str> 'Zero lower bound (target range 0-0.25%)', 'Press-conference era (from 2011-04-27)', '2022-2023 hiking cycle (2022-03-16 to 2023-07-26)'\n$ periods                      <str> '2008-12-16 to 2015-12-15; 2020-03-16 to 2022-03-15', '2011-04-27 to 2026-09-30', '2022-03-16 to 2023-07-26'\n$ weekdays                     <i64> 2323, 4001, 356\n$ lowest_quintile_days         <i64> 432, 673, 95\n$ q1_even_mean_bps             <f64> 32.554455445544555, 7.517123287671233, -4.771428571428573\n$ q1_odd_mean_bps              <f64> -0.7304347826086965, 11.556430446194225, -4.58333333333333\n$ q1_even_minus_odd_bps        <f64> 33.284890228153266, -4.039307158522995, -0.18809523809524023\n$ q1_even_minus_odd_t          <f64> 2.0139123730443367, -0.30009488932181116, -0.005982346742479367\n$ all_even_minus_odd_bps       <f64> 6.486025720591782, 1.4842053938380828, 5.619661767030204\n$ all_even_minus_odd_t         <f64> 1.3391475706346612, 0.441995811301109, 0.39404596107671425\n$ meetings                     <i64> 71, 123, 12\n$ meetings_with_target_change  <i64> 2, 31, 11\n$ net_target_change_bps        <f64> -225.0, 375.0, 525.0\n$ table9_estimated            <bool> False, True, False\n$ table9_note                  <str> 'The target moved at only 2 of 71 meetings, the moves into the zero lower bound; at every other meeting y = 0, so the regression has almost no variation to explain. Figure 4 still applies.', 'Estimated: 123 meetings, 31 with a target change.', 'Only 12 meetings (11 with a target change): too few to estimate four coefficients with Newey-West errors (7 lags).'\n\n",
+      "glimpse": "Rows: 3\nColumns: 16\n$ regime                       <str> 'zlb', 'press_conference', 'hiking_2022_2023'\n$ description                  <str> 'Zero lower bound (target range 0-0.25%)', 'Press-conference era (from 2011-04-27)', '2022-2023 hiking cycle (2022-03-16 to 2023-07-26)'\n$ periods                      <str> '2008-12-16 to 2015-12-15; 2020-03-16 to 2022-03-15', '2011-04-27 to 2026-09-30', '2022-03-16 to 2023-07-26'\n$ weekdays                     <i64> 2323, 4001, 356\n$ lowest_quintile_days         <i64> 432, 673, 95\n$ q1_even_mean_bps             <f64> 32.554455445544555, 7.517123287671233, -4.771428571428573\n$ q1_odd_mean_bps              <f64> -0.7304347826086965, 11.556430446194225, -4.58333333333333\n$ q1_even_minus_odd_bps        <f64> 33.284890228153266, -4.039307158522995, -0.18809523809524023\n$ q1_even_minus_odd_t          <f64> 2.0139123730443367, -0.30009488932181116, -0.005982346742479367\n$ all_even_minus_odd_bps       <f64> 6.486025720591782, 1.4842053938380828, 5.619661767030204\n$ all_even_minus_odd_t         <f64> 1.3391475706346612, 0.441995811301109, 0.39404596107671425\n$ meetings                     <i64> 71, 123, 12\n$ meetings_with_target_change  <i64> 2, 31, 11\n$ net_target_change_bps        <f64> -225.0, 375.0, 525.0\n$ table9_estimated            <bool> False, True, False\n$ table9_note                  <str> 'The target moved at only 2 of 71 meetings, the moves into the zero lower bound; at every other meeting y = 0, so the regression has almost no variation to explain. Figure 4 still applies.', 'Estimated: 123 meetings, 31 with a target change.', 'Only 12 meetings (11 with a target change): too few to estimate four coefficients with Newey-West errors (8 lags).'\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -3584,8 +3587,8 @@
         "Update"
       ],
       "docs": {
-        "text": "Differences are even-week minus odd-week means of day-t excess returns, with heteroskedasticity-robust t-statistics. Table IX is estimated only with at least 30 meetings and 5 target moves; the note column explains each regime.",
-        "content_hash": "sha256:2baf857e53540e4aaeb6cb03ec9786b29902832c0eb04c3ea34f238847a8b72e"
+        "text": "Differences are even-week minus odd-week means of day-t excess returns, with heteroskedasticity-robust t-statistics. Table 9 is estimated only with at least 30 meetings and 5 target moves; the note column explains each regime.",
+        "content_hash": "sha256:411ce9e7976a06313aade6e66a1163a7390787b0bdfe9e529cd1bca5a13b9c9a"
       }
     },
     {
@@ -3839,16 +3842,16 @@
         "name": "part_d_table9_1994_2008"
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
-      "name": "Table IX replication estimates",
+      "name": "Table 9 replication estimates (working paper)",
       "description": "All three published regressions, with the paper's coefficients and t-statistics alongside.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/table9_1994_2008.csv",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:29Z"
       },
-      "content_hash": "sha256:25750313369034730a5ccbea939f3ae9fda850fd72b0c990a2aa3df18fcd509a",
-      "size_bytes": 1085,
-      "glimpse": "Rows: 12\nColumns: 9\n$ column      <i64> 1, 1, 1, 1, 2\n$ term        <str> 'const', 'y_lag1', 'y_lag2', 'x', 'const'\n$ coef        <f64> 0.03399678768238483, 0.375414985733425, 0.32190027704486, -0.807893046868347, 0.03224836718438868\n$ tstat       <f64> 0.869471043042676, 3.489096765694482, 2.29327324459223, -1.51613299072484, 1.1995398885803592\n$ nobs        <i64> 120, 120, 120, 120, 120\n$ r2          <f64> 0.371800888161735, 0.371800888161735, 0.371800888161735, 0.371800888161735, 0.401094308042179\n$ paper_coef  <f64> 0.0335, 0.39, 0.316, -0.806, 0.0317\n$ paper_tstat <f64> 0.85, 3.45, 2.17, -1.5, 1.17\n$ paper_nobs  <i64> 120, 120, 120, 120, 120\n\n",
+      "content_hash": "sha256:35d8093f0161f3947344ab479403752b3d37f1def868e96dd3aeed4cadba8471",
+      "size_bytes": 1081,
+      "glimpse": "Rows: 12\nColumns: 9\n$ column      <i64> 1, 1, 1, 1, 2\n$ term        <str> 'const', 'y_lag1', 'y_lag2', 'x', 'const'\n$ coef        <f64> 0.020656424838141018, 0.36393811956540373, 0.3133508309375035, -0.718789836081938, 0.02188625548898122\n$ tstat       <f64> 0.5446075073516816, 3.1721862590934515, 2.25436390856291, -1.3591991069080136, 0.8575675392631337\n$ nobs        <i64> 117, 117, 117, 117, 117\n$ r2          <f64> 0.3630256932685485, 0.3630256932685485, 0.3630256932685485, 0.3630256932685485, 0.39505317379363436\n$ paper_coef  <f64> 0.021, 0.379, 0.308, -0.731, 0.022\n$ paper_tstat <f64> 0.54, 3.22, 2.14, -1.33, 0.84\n$ paper_nobs  <i64> 117, 117, 117, 117, 117\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -3907,8 +3910,8 @@
         "Replication"
       ],
       "docs": {
-        "text": "One row per column and term. paper_coef and paper_tstat repeat the published Table IX for comparison.",
-        "content_hash": "sha256:1f02a01ec18ec0b0d6f0bdedcc4c15e7304b6ee94032c410621b15fce1dff47a"
+        "text": "One row per column and term. paper_coef and paper_tstat repeat Table 9 of the working paper the course links. The published Table IX is in part_d_table9_1994_2008_published.",
+        "content_hash": "sha256:b1946505f1c93ec1430e5f8a6f013359c7100ceb8459e680f19c6e4ab51f9b5c"
       }
     },
     {
@@ -4049,6 +4052,224 @@
     {
       "kind": "Dataframe",
       "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published"
+      },
+      "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
+      "name": "Table IX estimates as published",
+      "description": "The published version's Table IX (120 meetings, Newey-West with 7 lags), with its printed values alongside.",
+      "location": {
+        "kind": "file",
+        "path": "_output/part_d/table9_1994_2008_published.csv",
+        "modified_at": "2026-12-08T05:57:30Z"
+      },
+      "content_hash": "sha256:25750313369034730a5ccbea939f3ae9fda850fd72b0c990a2aa3df18fcd509a",
+      "size_bytes": 1085,
+      "glimpse": "Rows: 12\nColumns: 9\n$ column      <i64> 1, 1, 1, 1, 2\n$ term        <str> 'const', 'y_lag1', 'y_lag2', 'x', 'const'\n$ coef        <f64> 0.03399678768238483, 0.375414985733425, 0.32190027704486, -0.807893046868347, 0.03224836718438868\n$ tstat       <f64> 0.869471043042676, 3.489096765694482, 2.29327324459223, -1.51613299072484, 1.1995398885803592\n$ nobs        <i64> 120, 120, 120, 120, 120\n$ r2          <f64> 0.371800888161735, 0.371800888161735, 0.371800888161735, 0.371800888161735, 0.401094308042179\n$ paper_coef  <f64> 0.0335, 0.39, 0.316, -0.806, 0.0317\n$ paper_tstat <f64> 0.85, 3.45, 2.17, -1.5, 1.17\n$ paper_nobs  <i64> 120, 120, 120, 120, 120\n\n",
+      "last_dates": {
+        "min": "N/A",
+        "max": "N/A"
+      },
+      "row_count": 12,
+      "columns": [
+        {
+          "name": "column",
+          "dtype": "int64"
+        },
+        {
+          "name": "term",
+          "dtype": "string"
+        },
+        {
+          "name": "coef",
+          "dtype": "float64"
+        },
+        {
+          "name": "tstat",
+          "dtype": "float64"
+        },
+        {
+          "name": "nobs",
+          "dtype": "int64"
+        },
+        {
+          "name": "r2",
+          "dtype": "float64"
+        },
+        {
+          "name": "paper_coef",
+          "dtype": "float64"
+        },
+        {
+          "name": "paper_tstat",
+          "dtype": "float64"
+        },
+        {
+          "name": "paper_nobs",
+          "dtype": "int64"
+        }
+      ],
+      "license": "Project-generated model estimates",
+      "provider_links": [
+        "https://doi.org/10.1111/jofi.12818"
+      ],
+      "providers": [
+        "Project 11 team"
+      ],
+      "sources": [
+        "part_d_table9_data_1994_2008"
+      ],
+      "tags": [
+        "Part D",
+        "Replication"
+      ],
+      "docs": {
+        "text": "The published table differs from the working paper's Table 9: the first 1994 meetings take their changes and lags from late 1993, and the table note gives up to seven lags.",
+        "content_hash": "sha256:f6ebe6511d746ff6f8df6278d79df41fbb2a769a33f409878654f599b79cb85c"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#column",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "column"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "column",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#term",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "term"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "term",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#coef",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "coef"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "coef",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#tstat",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "tstat"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "tstat",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#nobs",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "nobs"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "nobs",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#r2",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "r2"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "r2",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#paper_coef",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "paper_coef"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "paper_coef",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#paper_tstat",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "paper_tstat"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "paper_tstat",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published#paper_nobs",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "dataframe",
+        "name": "part_d_table9_1994_2008_published",
+        "part": "paper_nobs"
+      },
+      "dataframe": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published",
+      "column": "paper_nobs",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
       "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest",
       "ref": {
         "scope": "jingqi-he",
@@ -4057,16 +4278,16 @@
         "name": "part_d_table9_1994_latest"
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
-      "name": "Table IX update estimates",
-      "description": "The three Table IX regressions from 1994 through the latest meeting with an observed target.",
+      "name": "Table 9 update estimates",
+      "description": "The three Table 9 regressions from 1994 through the latest meeting with an observed target.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/table9_1994_latest.csv",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:30Z"
       },
-      "content_hash": "sha256:9a4b1fb83473a01a50f9eaeb4aa430996c5a0a60ef98508b03ea8f3083f55b93",
-      "size_bytes": 867,
-      "glimpse": "Rows: 12\nColumns: 6\n$ column <i64> 1, 1, 1, 1, 2\n$ term   <str> 'const', 'y_lag1', 'y_lag2', 'x', 'const'\n$ coef   <f64> -0.00114874048374196, 0.370984356264237, 0.2706677880671313, 0.06689128972487256, 0.0042252157295197355\n$ tstat  <f64> -0.07186008128435974, 3.95323684714606, 2.6627364378253082, 0.289544377806813, 0.3043788157692493\n$ nobs   <i64> 261, 261, 261, 261, 261\n$ r2     <f64> 0.3115376059635303, 0.3115376059635303, 0.3115376059635303, 0.3115376059635303, 0.3115328819487243\n\n",
+      "content_hash": "sha256:b4542f5f2aa9eca1772f5e0f82a205662295cadd111b8d33e7c03aac02e9c416",
+      "size_bytes": 886,
+      "glimpse": "Rows: 12\nColumns: 6\n$ column <i64> 1, 1, 1, 1, 2\n$ term   <str> 'const', 'y_lag1', 'y_lag2', 'x', 'const'\n$ coef   <f64> -0.005803382317157164, 0.3627339639811023, 0.26733481651356955, 0.0837698273353335, 6.4750054463254e-05\n$ tstat  <f64> -0.37381516417959626, 3.6658774335329833, 2.617039465283057, 0.36911279887889226, 0.004748937208744555\n$ nobs   <i64> 258, 258, 258, 258, 258\n$ r2     <f64> 0.309908590841203, 0.309908590841203, 0.309908590841203, 0.309908590841203, 0.30953198718417274\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -4221,16 +4442,16 @@
         "name": "part_d_table9_data_1994_2008"
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
-      "name": "Table IX meeting-level data, 1994-2008",
+      "name": "Table 9 meeting-level data, 1994-2008",
       "description": "One row per scheduled meeting: target after the meeting, its change and lags, and the three return sums.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/table9_data_1994_2008.csv",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:29Z"
       },
-      "content_hash": "sha256:1742f3f3ee1750782557b1cf8175b1f1df4316bc0ffd838e63361458e6baee46",
-      "size_bytes": 9804,
-      "glimpse": "Rows: 120\nColumns: 8\n$ meeting      <str> '1994-02-04', '1994-03-22', '1994-05-17', '1994-07-06', '1994-08-16'\n$ target_after <f64> 3.25, 3.5, 4.25, 4.25, 4.75\n$ y            <f64> 0.25, 0.25, 0.75, 0.0, 0.5\n$ y_lag1       <f64> 0.0, 0.25, 0.25, 0.75, 0.0\n$ y_lag2       <f64> 0.0, 0.0, 0.25, 0.25, 0.75\n$ x1           <f64> -0.0081, 0.0035, 0.0139, 0.0228, 0.0228\n$ x2           <f64> 0.0, 0.0, 0.0011000000000000012, 0.01, 0.01\n$ x3           <f64> 0.0, 0.0, 0.0011000000000000012, 0.01, 0.01\n\n",
+      "content_hash": "sha256:be79e644be3efd9a14d859c63b90bbb94168f9856b39fe450877f7abdf971ed6",
+      "size_bytes": 9783,
+      "glimpse": "Rows: 120\nColumns: 8\n$ meeting      <str> '1994-02-04', '1994-03-22', '1994-05-17', '1994-07-06', '1994-08-16'\n$ target_after <f64> 3.25, 3.5, 4.25, 4.25, 4.75\n$ y            <f64> null, 0.25, 0.75, 0.0, 0.5\n$ y_lag1       <f64> null, null, 0.25, 0.75, 0.0\n$ y_lag2       <f64> null, null, null, 0.25, 0.75\n$ x1           <f64> -0.0081, 0.0035, 0.0139, 0.0228, 0.0228\n$ x2           <f64> 0.0, 0.0, 0.0011000000000000012, 0.01, 0.01\n$ x3           <f64> 0.0, 0.0, 0.0011000000000000012, 0.01, 0.01\n\n",
       "last_dates": {
         "min": "2008-12-16 00:00:00",
         "max": "2008-12-16 00:00:00"
@@ -4294,8 +4515,8 @@
         "Data Construction"
       ],
       "docs": {
-        "text": "Documents Table IX's two event windows. y is the change in the announcement-dated target from the previous scheduled meeting, including intermeeting moves. x1 to x3 sum daily excess returns over the year before the meeting (meeting day excluded) on even-week days after each decline definition.",
-        "content_hash": "sha256:1be625a02f12db9b5f01c716e246f8401a6eb3d3602cdddb8d627e31c763864e"
+        "text": "Documents Table 9's two event windows. y is the change in the announcement-dated target from the previous scheduled meeting, including intermeeting moves. x1 to x3 sum daily excess returns over the year before the meeting (meeting day excluded) on even-week days after each decline definition.",
+        "content_hash": "sha256:d85a9c4f8eca5732174d1488c9c2425cdcb16423a9bc9d15599768fc431e821c"
       }
     },
     {
@@ -4414,16 +4635,16 @@
         "name": "part_d_table9_press_conference"
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
-      "name": "Table IX estimates, press-conference era",
-      "description": "The three Table IX regressions on scheduled meetings from 2011-04-27.",
+      "name": "Table 9 estimates, press-conference era",
+      "description": "The three Table 9 regressions on scheduled meetings from 2011-04-27.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/table9_press_conference.csv",
-        "modified_at": "2026-12-08T05:24:44Z"
+        "modified_at": "2026-12-08T05:57:30Z"
       },
-      "content_hash": "sha256:4d45f778af9f332eadb440f11be3ab146d97ed039a1c08b1ceee9234b8bf9a05",
-      "size_bytes": 860,
-      "glimpse": "Rows: 12\nColumns: 6\n$ column <i64> 1, 1, 1, 1, 2\n$ term   <str> 'const', 'y_lag1', 'y_lag2', 'x', 'const'\n$ coef   <f64> 0.0028853840571204, 0.2974089373886182, 0.306226680250782, 0.6731617318825664, 0.010664894496542825\n$ tstat  <f64> 0.202985171078304, 1.89627313269051, 2.7933587008566736, 2.2062437540680144, 0.690564764310759\n$ nobs   <i64> 123, 123, 123, 123, 123\n$ r2     <f64> 0.3440149545357395, 0.3440149545357395, 0.3440149545357395, 0.3440149545357395, 0.3244279389858603\n\n",
+      "content_hash": "sha256:4496b938295d3ea32f3057f0d6b22814af80d74354610b3cc2e04524ec9bbd05",
+      "size_bytes": 862,
+      "glimpse": "Rows: 12\nColumns: 6\n$ column <i64> 1, 1, 1, 1, 2\n$ term   <str> 'const', 'y_lag1', 'y_lag2', 'x', 'const'\n$ coef   <f64> 0.0028853840571204, 0.2974089373886182, 0.306226680250782, 0.6731617318825664, 0.010664894496542825\n$ tstat  <f64> 0.206043823059164, 1.90062973149652, 2.8118907737185377, 2.2713443025088442, 0.692245601392368\n$ nobs   <i64> 123, 123, 123, 123, 123\n$ r2     <f64> 0.3440149545357395, 0.3440149545357395, 0.3440149545357395, 0.3440149545357395, 0.3244279389858603\n\n",
       "last_dates": {
         "min": "N/A",
         "max": "N/A"
@@ -4583,7 +4804,7 @@
       "location": {
         "kind": "file",
         "path": "_output/size_extension.csv",
-        "modified_at": "2026-12-08T04:51:44Z"
+        "modified_at": "2026-12-08T05:57:31Z"
       },
       "content_hash": "sha256:68ffe3284d683d453e3074121e48d04f316359fa6b236afc321c0fd31d723011",
       "size_bytes": 883,
@@ -4731,7 +4952,7 @@
       "location": {
         "kind": "file",
         "path": "_output/table2_ftse_later.csv",
-        "modified_at": "2026-12-08T05:24:45Z"
+        "modified_at": "2026-12-08T05:57:35Z"
       },
       "content_hash": "sha256:56ca0f7d1b428169a6700525e8b5761c53fd94d85f57ae5fc005eaf2a87da94a",
       "size_bytes": 1864,
@@ -4968,7 +5189,7 @@
       "location": {
         "kind": "file",
         "path": "_output/table2_ftse.csv",
-        "modified_at": "2026-12-08T05:24:45Z"
+        "modified_at": "2026-12-08T05:57:35Z"
       },
       "content_hash": "sha256:4fff81beb73a275bd33befc20ba86275954d249d51625baa4d09af61460b5bcd",
       "size_bytes": 1859,
@@ -5205,7 +5426,7 @@
       "location": {
         "kind": "file",
         "path": "_output/table2_msci.csv",
-        "modified_at": "2026-12-08T05:24:50Z"
+        "modified_at": "2026-12-08T05:57:38Z"
       },
       "content_hash": "sha256:8c7c9a838aadc4d7d11cc4c663e042033c6d633716a16abb60a4e90b22a3fc98",
       "size_bytes": 1887,
@@ -5442,7 +5663,7 @@
       "location": {
         "kind": "file",
         "path": "_output/table2_source_comparison.csv",
-        "modified_at": "2026-12-08T05:24:49Z"
+        "modified_at": "2026-12-08T05:57:39Z"
       },
       "content_hash": "sha256:2b8c392d6abe5baf14294d68a2dc32d499cec751e73b6d36cdb9781d4e271d73",
       "size_bytes": 230,
@@ -6309,7 +6530,7 @@
       "location": {
         "kind": "file",
         "path": "_output/calendar_validation_by_cycle_day.html",
-        "modified_at": "2026-12-08T05:24:48Z"
+        "modified_at": "2026-12-08T05:57:34Z"
       },
       "content_hash": "sha256:3879070f8964fd7c6ba6b24131b4ca8d8739f2e0d4dd5ec62f0e878a31ff5dee",
       "size_bytes": 70987,
@@ -6346,7 +6567,7 @@
       "location": {
         "kind": "file",
         "path": "_output/figure1/figure1_fomc_stock_returns.png",
-        "modified_at": "2026-12-08T05:24:39Z"
+        "modified_at": "2026-12-08T05:57:25Z"
       },
       "content_hash": "sha256:1fd95980c7fc1ac327e3c44fe8bb5bcdcff21634a5fd3417484763b25c4c1416",
       "size_bytes": 77064,
@@ -6379,7 +6600,7 @@
       "location": {
         "kind": "file",
         "path": "_output/figure1/figure1_fomc_stock_returns_updated.png",
-        "modified_at": "2026-12-08T05:24:40Z"
+        "modified_at": "2026-12-08T05:57:26Z"
       },
       "content_hash": "sha256:674a097bf0a8ffdedfc1809bdde33fbb61d8882555a7baa7facd4f7eb6f00942",
       "size_bytes": 95400,
@@ -6412,7 +6633,7 @@
       "location": {
         "kind": "file",
         "path": "_output/figure2_fomc_meeting_timing.html",
-        "modified_at": "2026-12-08T05:24:47Z"
+        "modified_at": "2026-12-08T05:57:33Z"
       },
       "content_hash": "sha256:8be84cb5229f14a776b86b5d9bbb49bd656bf32853c306f83020497f17cd51e8",
       "size_bytes": 30317,
@@ -6450,7 +6671,7 @@
       "location": {
         "kind": "file",
         "path": "_output/figure2_fomc_meeting_timing_updated.html",
-        "modified_at": "2026-12-08T05:24:47Z"
+        "modified_at": "2026-12-08T05:57:33Z"
       },
       "content_hash": "sha256:eb280f5c56fedaac8d25bca6c0e030b73fa7207dffe59d2682c506768bc186ab",
       "size_bytes": 31824,
@@ -6488,7 +6709,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4a_1994_2016.html",
-        "modified_at": "2026-12-08T05:24:42Z"
+        "modified_at": "2026-12-08T05:57:28Z"
       },
       "content_hash": "sha256:9faf1373e99f03fc6b41a33e594dac6369382d763c172d4f40ff16b6ceebd470",
       "size_bytes": 79185,
@@ -6521,7 +6742,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4a_1994_latest.html",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:29Z"
       },
       "content_hash": "sha256:3d759cc27c30b1cc1ac2996b41ea63116e6297c3d11a2e1ec6c7dc853a234f1c",
       "size_bytes": 76849,
@@ -6554,7 +6775,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4a_2017_latest.html",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:29Z"
       },
       "content_hash": "sha256:cc67159622ef0187c4792299d3848a36f08789c9a1e53edcaeb6ad96c4f7df56",
       "size_bytes": 84587,
@@ -6587,7 +6808,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4a_regimes.html",
-        "modified_at": "2026-12-08T05:24:44Z"
+        "modified_at": "2026-12-08T05:57:30Z"
       },
       "content_hash": "sha256:3888febd0f435939f334688d5a619a732fb70bb24765915be81fc71afca1a7c8",
       "size_bytes": 196610,
@@ -6620,7 +6841,7 @@
       "location": {
         "kind": "file",
         "path": "_output/part_d/figure4b_1994_2016.html",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:29Z"
       },
       "content_hash": "sha256:e29dac23bcc423fcd3e15612db839bdfd3f150c1ef31d9a8f2bef066f934738d",
       "size_bytes": 176164,
@@ -6649,13 +6870,13 @@
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
       "name": "Part D summary by policy regime",
-      "description": "Even-minus-odd reversals and Table IX feasibility for each regime.",
+      "description": "Even-minus-odd reversals and Table 9 feasibility for each regime.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/part_d_regimes.html",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:30Z"
       },
-      "content_hash": "sha256:df5d6cdb1a54d20589eb93f9215876abc5b6be341a57664f12d8c9e8a2e3995c",
+      "content_hash": "sha256:3d78486cf5348e9bc6abdc75d59cfa015d01f428c7ad4deb9abce6e1966f63bb",
       "size_bytes": 2423,
       "inputs": [
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_regimes"
@@ -6666,8 +6887,8 @@
       ],
       "units": "Basis points per day; meeting counts",
       "docs": {
-        "text": "Explains, regime by regime, why Table IX is or is not estimated. At the zero lower bound the target moved only on the way down, so the regression has nothing to explain there.",
-        "content_hash": "sha256:379a2f20d32783e288290b5f5e02815e795ba94f3632dd9acfea5d6ae9eb7eea"
+        "text": "Explains, regime by regime, why Table 9 is or is not estimated. At the zero lower bound the target moved only on the way down, so the regression has nothing to explain there.",
+        "content_hash": "sha256:d1275ee6c3b5dc8b8e587e96cf1e0db21704f76486c14ce5aa10bb4258cded8b"
       }
     },
     {
@@ -6686,10 +6907,10 @@
       "location": {
         "kind": "file",
         "path": "_output/size_extension.html",
-        "modified_at": "2026-12-08T04:51:44Z"
+        "modified_at": "2026-12-08T05:57:31Z"
       },
-      "content_hash": "sha256:9c824f8f6a459c6c7c333be13e4ae97321b14ff7aeb6c2e107c8dbb70813d590",
-      "size_bytes": 1566,
+      "content_hash": "sha256:5fd9ac2470e6a78acee0ff9766c7290de631e846703a68585a7fb0af5182c302",
+      "size_bytes": 2724,
       "inputs": [
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:size_extension"
       ],
@@ -6698,8 +6919,8 @@
       ],
       "units": "Basis points per day; weekday observation counts",
       "docs": {
-        "text": "The table reports small- and large-cap odd- and even-week excess-return means, their raw spread difference, and the market-beta-adjusted size difference with a Newey-West 95% confidence interval. Compare the interval with zero to assess evidence of a size difference, and compare the week-0 specifications to assess sensitivity to the meeting week.",
-        "content_hash": "sha256:b88e136774cc1d3d75cfc360f9e0f81f831c8df08941e6eba1e65e8993ee3f66"
+        "text": "The descriptive table reports small- and large-cap odd- and even-week excess-return means and their raw spread difference. The regression table reports adjusted differences and Newey-West 95% confidence intervals. Compare the interval with zero to assess evidence of a size difference, and compare the week-0 specifications to assess sensitivity to the meeting week.",
+        "content_hash": "sha256:46b3d66d59a53ae910a3fb7512f867676efe6d2af602b3d992048bd110d3e43f"
       }
     },
     {
@@ -6718,7 +6939,7 @@
       "location": {
         "kind": "file",
         "path": "_output/table2_ftse.html",
-        "modified_at": "2026-12-08T05:24:45Z"
+        "modified_at": "2026-12-08T05:57:35Z"
       },
       "content_hash": "sha256:a9c984a0b6e49942cea94f2b50c97ab64b1f7a7a41277f086419478201e2467c",
       "size_bytes": 2457,
@@ -6751,7 +6972,7 @@
       "location": {
         "kind": "file",
         "path": "_output/table2_ftse_later.html",
-        "modified_at": "2026-12-08T05:24:45Z"
+        "modified_at": "2026-12-08T05:57:35Z"
       },
       "content_hash": "sha256:0f16c5b1c098ed59efcce65ccc4ad8e024461f6b7252e66d2fabb83b6daa797e",
       "size_bytes": 2518,
@@ -6784,7 +7005,7 @@
       "location": {
         "kind": "file",
         "path": "_output/table2_msci.html",
-        "modified_at": "2026-12-08T05:24:50Z"
+        "modified_at": "2026-12-08T05:57:38Z"
       },
       "content_hash": "sha256:1ecbff7201d7eedac356e75c78f590729d0961ca3ec16590f4cfab35180c0780",
       "size_bytes": 2573,
@@ -6911,15 +7132,15 @@
         "name": "table9_1994_2008"
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
-      "name": "Table IX: predicting target changes, 1994-2008",
+      "name": "Table 9: predicting target changes, 1994-2008",
       "description": "Target changes regressed on their lags and on even-week returns after declines.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/table9_1994_2008.html",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:29Z"
       },
-      "content_hash": "sha256:26b44a4d53521105dca035410a332279a3180670ecaa1470634b7c9939dd74f2",
-      "size_bytes": 1844,
+      "content_hash": "sha256:8f6cc7a667cbdd95e758eb2bb42d8c4d66cb362e935aa7ff04871b37eff2f21a",
+      "size_bytes": 1865,
       "inputs": [
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008"
       ],
@@ -6929,8 +7150,41 @@
       ],
       "units": "Percentage points of the fed funds target",
       "docs": {
-        "text": "Reproduces the published Table IX: 120 meetings, Newey-West t-statistics with 7 lags.",
-        "content_hash": "sha256:4f9c17aa0ae86953140c80e81409d82efacac5b7c087baf21ae59977d5df088c"
+        "text": "Reproduces Table 9 of the working paper the course links: 117 meetings, Newey-West t-statistics with 8 lags. The published Table IX is shown separately.",
+        "content_hash": "sha256:c6470f9bc4a1a8964b2a57356dc4db6f763170251df69d155f9a80b73692e837"
+      }
+    },
+    {
+      "kind": "Chart",
+      "version": "chartbook/v1",
+      "id": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:chart/table9_1994_2008_published",
+      "ref": {
+        "scope": "jingqi-he",
+        "pipeline": "p11_cieslak_morse_vissing_jorgensen_2019",
+        "kind": "chart",
+        "name": "table9_1994_2008_published"
+      },
+      "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
+      "name": "Table IX as published, 1994-2008",
+      "description": "The published version of the target-change regressions.",
+      "location": {
+        "kind": "file",
+        "path": "_output/part_d/table9_1994_2008_published.html",
+        "modified_at": "2026-12-08T05:57:30Z"
+      },
+      "content_hash": "sha256:c53513d10b23395084054698d7ccbfe5d696a723b7fc0fe6b7127409c753242e",
+      "size_bytes": 1728,
+      "inputs": [
+        "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008_published"
+      ],
+      "tags": [
+        "Part D",
+        "Replication"
+      ],
+      "units": "Percentage points of the fed funds target",
+      "docs": {
+        "text": "Shown alongside the working-paper Table 9, which is the course's replication target.",
+        "content_hash": "sha256:6e3b125cc611545105dc723ee8beff9e04b950347fdfb67861a82cfc9316c39e"
       }
     },
     {
@@ -6944,15 +7198,15 @@
         "name": "table9_1994_latest"
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
-      "name": "Table IX update, 1994 to latest",
+      "name": "Table 9 update, 1994 to latest",
       "description": "The same regressions through the latest meeting with an observed target.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/table9_1994_latest.html",
-        "modified_at": "2026-12-08T05:24:43Z"
+        "modified_at": "2026-12-08T05:57:30Z"
       },
-      "content_hash": "sha256:677cd9ad4324e290e2a43c48de5cf2a929d99936a42f287b324fb2c34610547b",
-      "size_bytes": 1911,
+      "content_hash": "sha256:0b177c605e59946fd64b35f594eba895c2d0ffb166f6f15c66927f1a528594ce",
+      "size_bytes": 1909,
       "inputs": [
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest"
       ],
@@ -6977,14 +7231,14 @@
         "name": "table9_press_conference"
       },
       "pipeline": "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019",
-      "name": "Table IX in the press-conference era",
+      "name": "Table 9 in the press-conference era",
       "description": "Target changes regressed on their lags and on even-week returns after declines, from April 2011.",
       "location": {
         "kind": "file",
         "path": "_output/part_d/table9_press_conference.html",
-        "modified_at": "2026-12-08T05:24:44Z"
+        "modified_at": "2026-12-08T05:57:30Z"
       },
-      "content_hash": "sha256:7acceddbc56c9ee377c330df4462b33b903cf717424ced2b392cda32c8c5193e",
+      "content_hash": "sha256:89b3c97ba881c54b3bfb67c41bfb924d4c18186cbe4eb9461c9ebed6e4bcc9a3",
       "size_bytes": 1735,
       "inputs": [
         "jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_press_conference"
@@ -7015,9 +7269,9 @@
       "location": {
         "kind": "file",
         "path": "_output/02_fomc_calendar.ipynb",
-        "modified_at": "2026-12-08T05:24:51Z"
+        "modified_at": "2026-12-08T05:57:37Z"
       },
-      "content_hash": "sha256:4d8758c3d1c26a687481809e9cc9bf635ade6e3c0388621d64c5b000429f9ea6",
+      "content_hash": "sha256:2f1a973ea29b0f03fceb7bf9aa321ad74ba4b1cff1a0c1dd94d7e109a20f8989",
       "size_bytes": 207741
     },
     {
