@@ -7,6 +7,7 @@ import tomllib
 from contextlib import chdir, contextmanager
 from pathlib import Path
 
+from atomic_io import published_files
 from settings import config
 
 
@@ -34,6 +35,12 @@ def chartbook_environment():
 
 def build_site():
     """Support external machine-specific data/output paths without editing TOML."""
+    with published_files(config("DATA_DIR") / "clean"), published_files(config("OUTPUT_DIR")):
+        build_catalog()
+
+
+def build_catalog():
+    """Build ChartBook from stable copies of the configured artifacts."""
     root = config("BASE_DIR")
     manifest = tomllib.loads((root / "chartbook.toml").read_text())
     for section in ("dataframes", "charts", "notebooks", "files"):
