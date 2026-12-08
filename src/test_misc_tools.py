@@ -1,3 +1,5 @@
+"""Check the shared weighted statistics and quarter-date helpers."""
+
 import pandas as pd
 
 from misc_tools import (
