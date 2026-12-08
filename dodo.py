@@ -184,6 +184,7 @@ def compile_report(name="part_a_report"):
         assets.extend([
             ROOT / "reports/part_c_report.tex", ROOT / "reports/table6_section.tex",
             ROOT / "reports/figure1_section.tex", ROOT / "reports/part_d_section.tex",
+            ROOT / "reports/size_extension_section.tex", OUTPUT / "size_extension.tex",
             OUTPUT / "table6_summary.tex",
             *[OUTPUT / f"table6_{version}.tex" for version in ("replication", "date_comparison", "update")],
             *[path for path in figure1_files() if path.suffix == ".pdf"],
@@ -233,7 +234,7 @@ def task_build_chartbook_site():
     return {
         "actions": [script_action("build_calendar_site.py")],
         "task_dep": ["calendar_notebook", "figure1", "table2_source_comparison",
-                     "table2_replication_check", "table2_wrds", "table6", "part_d"],
+                     "table2_replication_check", "table2_wrds", "table6", "part_d", "size_extension"],
         "file_dep": [
             "dodo.py",
             *EXHIBIT_FILES,
@@ -252,6 +253,7 @@ def task_build_chartbook_site():
             *[OUTPUT / "part_d" / name for name in part_d_output_names()],
             CLEAN / f"{TARGET_NAME}.parquet",
             OUTPUT / "02_fomc_calendar.ipynb",
+            OUTPUT / "size_extension.csv", OUTPUT / "size_extension.html",
             "chartbook.toml",
             "README.md",
             "src/atomic_io.py",
@@ -587,13 +589,30 @@ def task_part_c_report():
     interim = task_table2_report()
     return {
         "actions": [(compile_report, ["part_c_report"])],
-        "task_dep": [*interim["task_dep"], "figure1", "table6", "part_d"],
+        "task_dep": [*interim["task_dep"], "figure1", "table6", "part_d", "size_extension"],
         "file_dep": [
             *interim["file_dep"], "reports/part_c_report.tex", "reports/figure1_section.tex",
             "reports/table6_section.tex", "reports/part_d_section.tex",
+            "reports/size_extension_section.tex", OUTPUT / "size_extension.tex",
             *figure1_files(), *part_d_report_files(), OUTPUT / "table6_summary.tex",
             *[OUTPUT / f"table6_{version}.tex" for version in ("replication", "date_comparison", "update")],
         ],
         "targets": [OUTPUT / "part_c_report.pdf"],
+        "clean": True,
+    }
+
+
+def task_size_extension():
+    """Build the raw and beta-adjusted size spreads."""
+    return {
+        "actions": [script_action("build_size_extension.py")],
+        "task_dep": ["calendar_clean", "fama_french_factors"],
+        "file_dep": [
+            "dodo.py", "src/settings.py", "src/atomic_io.py",
+            "src/build_size_extension.py", "src/clean_fama_french.py",
+            DAILY_FACTORS, CLEAN / "fomc_calendar_daily.parquet",
+            DATA / "raw/Portfolios_Formed_on_ME_daily.csv",
+        ],
+        "targets": [OUTPUT / f"size_extension.{ext}" for ext in ("csv", "html", "tex")],
         "clean": True,
     }

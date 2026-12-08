@@ -1,0 +1,18 @@
+\section*{Extension: Does the FOMC-cycle return spread vary by firm size?}
+
+We use the smallest and largest value-weighted U.S. size deciles from the
+Kenneth French Data Library. The raw estimate subtracts the large-cap
+even-minus-odd return spread from its small-cap counterpart. The adjusted
+estimate is the even-week coefficient in a small-minus-large return
+regression on an even-week indicator, market excess return, and their
+interaction. Confidence intervals use Newey--West with five lags in the
+retained observation sequence.
+
+\begin{table}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{size_extension.tex}}
+\caption{Daily excess returns and spreads in basis points. The adjusted
+spread compares small and large caps at zero market excess return. The
+confidence intervals indicate the precision of the size difference, and the
+rows excluding week 0 show its sensitivity to the meeting week.}
+\end{table}
