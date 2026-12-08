@@ -570,9 +570,11 @@ name = "FOMC-cycle return spreads by firm size"
 path = "_output/size_extension.csv"
 sources = ["fomc_calendar_daily", "Kenneth French Data Library"]
 description = "Raw and market-beta-adjusted small-minus-large even-week spreads in basis points per day."
+tags = ["Extension"]
 
 [charts.size_extension]
 name = "FOMC-cycle return spreads by firm size"
 path = "_output/size_extension.html"
 dataframe = "size_extension"
 description = "Original and post-2016 results including and excluding week 0."
+tags = ["Extension"]
