@@ -271,7 +271,10 @@ the size analysis uses those shared labels.
 Download the [daily size portfolios CSV](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_ME_daily_CSV.zip)
 and extract it as `_data/raw/Portfolios_Formed_on_ME_daily.csv`. Run
 `doit size_extension` to generate the CSV, HTML and LaTeX tables. The
-combined report and ChartBook also build these results. Newey–West uses five
+combined report and ChartBook also build these results. The post-2016 sample
+ends at the earlier of September 30, 2026 and the last common input date.
+Market closures on the shared weekday calendar contribute zero returns.
+Newey–West uses five
 lags in the retained observation sequence.
 
 ## Team integration and contribution credit
