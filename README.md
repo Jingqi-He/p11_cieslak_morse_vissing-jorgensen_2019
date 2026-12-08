@@ -4,9 +4,9 @@ FINM 32800 Project 11: replication and extension of Cieslak, Morse and
 Vissing-Jorgensen (2019), *Journal of Finance*, 74(5), 2201-2248.
 [Paper and published replication supplement](https://doi.org/10.1111/jofi.12818).
 
-Part A builds the shared FOMC calendar from official Fed records, reproduces
-Figure 2 and validates the calendar against the authors' reference. Part C
-reproduces and updates Tables 2 and 6 on the shared calendar.
+The project builds and validates a shared FOMC calendar from official Fed
+records. It reproduces and updates Figures 1, 2 and 4 and Tables 2, 6 and 9.
+The extension compares FOMC-cycle return spreads for small and large stocks.
 The repository uses the ChartBook template recorded in `.cruft.json`.
 
 ## Run from a clean clone
@@ -21,15 +21,43 @@ python -m pip install -r requirements-part-c.txt
 ```
 
 Windows: use `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
-After preparing the Table 2 and Table 6 inputs, run `doit` to build the calendar,
-Figures 1 and 4, Tables 2, 6 and 9, tests, the combined report, and the ChartBook site.
+Then run the same `python -m pip install` command.
+
+Prepare these three inputs for the full build. The paths below assume the
+default data directory, `_data`.
+
+1. **Authors' data for Tables 2 and 6.** Open
+   [Supporting Information on Wiley](https://onlinelibrary.wiley.com/doi/abs/10.1111/jofi.12818#support-information-section),
+   download `jofi12818-sup-0002-ReplicationCode.zip`, and save it as
+   `_data/raw/authors/replication.zip`. The pipeline also accepts the extracted
+   `_data/raw/authors/fomc_data_base.dta` from that archive. If the ZIP is
+   unavailable directly, open the journal page through your institutional library.
+2. **WRDS for the Table 2 update.** Use a WRDS account with access to the
+   Datastream index table. Set `WRDS_USERNAME` in a local `.env` and configure
+   PostgreSQL credentials as described under [Table 2 inputs and runs](#table-2-inputs-and-runs).
+   The build also accepts an existing cache for the committed dates at
+   `_data/raw/wrds/table2_ftse_levels_1994-01-01_2026-12-03.parquet`.
+3. **Daily size portfolios for the extension.** Download the
+   [Ken French size portfolio ZIP](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_ME_daily_CSV.zip)
+   and extract its CSV to `_data/raw/Portfolios_Formed_on_ME_daily.csv`.
+
+The pipeline downloads the Fed calendar and Board minutes, the FRED target
+series, and the daily Fama-French factors as needed. Run the full build from
+the repository root.
+
+```bash
+python -m doit
+```
+
+This runs the project tests and builds the combined PDF
+(`_output/part_c_report.pdf`) and the local ChartBook site (`docs/index.html`).
 Use `doit figure1` to build the Part B exhibits independently.
 
 For Part A alone, install `requirements-part-a.txt`. Then `doit part_a` builds
 the standalone calendar, notebook and report without a WRDS login or the full
 author archive.
 
-Without LaTeX, the data/exhibit/test build is:
+To run the Part A data, exhibits and tests without LaTeX, use the following command.
 
 ```bash
 doit part_a_data
@@ -51,7 +79,7 @@ Principal outputs:
 | Validation result and captions | `_output/calendar_validation_summary.json`, `_output/calendar_captions.json` |
 | Executed walkthrough notebook | `_output/02_fomc_calendar.ipynb` |
 | Part A and Table 2 interim report | `_output/project_report.pdf` |
-| Interim report with Figure 1 and Tables 2 and 6 | `_output/part_c_report.pdf` |
+| Combined report with Parts A-D and the size extension | `_output/part_c_report.pdf` |
 | Table 2 replication and update | `_output/table2_msci.*`, `_output/table2_ftse.*` |
 | Table 2 post-2016 regressions | `_output/table2_ftse_later.*` |
 | Table 2 data checks | `_output/table2_source_comparison.csv`, `_output/table2_matched_source_regressions.csv`, `_output/table2_ftse_quote_gaps.csv` |
@@ -99,7 +127,7 @@ paired return difference, then supplies the comparison numbers for the report.
 
 Run `python src/pull_table2_wrds.py --refresh` to refresh the cached WRDS request.
 Run `doit table2_report` for the Part A and Table 2 report or
-`doit part_c_report` for the interim report that also includes Figure 1 and Table 6.
+`doit part_c_report` for the combined report with all parts and the size extension.
 
 ## Samples and configuration
 
