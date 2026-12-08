@@ -1,0 +1,44 @@
+\section*{Return reversals and FOMC target rate changes}
+
+\input{part_d_summary.tex}
+
+Figure 4 sorts each weekday by the market's excess return over the previous five weekdays, with the quintile cutoffs set over the whole sample. The paper finds that after the worst weeks stocks rebound on even-week days of the FOMC cycle but not on odd-week days, and reads this as the market learning in even weeks that the Fed will ease (the ``Fed put''). Table 9 asks whether those rebounds predict later cuts in the fed funds target. Both use the shared calendar, so holidays are zero-return weekdays and days beyond day 33 are dropped. Table 9 follows the working-paper version the course links; the published Table IX differs and is reproduced in the appendix.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{figure4a_1994_2016.pdf}\par
+\includegraphics[width=0.96\linewidth]{figure4b_1994_2016.pdf}
+\caption*{\textbf{Figure 4 Replication.} After a lowest-quintile week, day-$t$ returns average \PartDReplicationEvenBps{} basis points on even-week days and \PartDReplicationOddBps{} on odd-week days in 1994--2016, a gap of \PartDReplicationDiff{} (robust $t$ = \PartDReplicationDiffT{}), matching the paper. The rebound after market declines comes only in the weeks when, on the paper's account, news from the Fed reaches the market. Panel B shows each cycle week separately.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\linewidth}{!}{\input{table9_1994_2008.tex}}
+\caption*{\textbf{Table 9 Replication (working paper).} Changes in the federal funds target at \PartDTableNineN{} scheduled meetings, 1994--2008, regressed on two lags and on the past year's even-week returns after market declines; each column uses a stricter definition of a decline. The return-sum coefficients are \PartDTableNineCoefOne{}, \PartDTableNineCoefTwo{} and \PartDTableNineCoefThree{}, against \PartDTableNinePaperCoefOne{}, \PartDTableNinePaperCoefTwo{} and \PartDTableNinePaperCoefThree{} in the paper. \ifnum\PartDTableNineMonotone=1\relax As in the paper, high even-week returns after declines predict cuts, and more strongly the stricter the definition, which is the paper's evidence that the rebounds reflect news about easing.\fi{} Brackets report Newey--West $t$-statistics with eight lags.}
+\end{table}
+
+\subsection*{Did the result hold up?}
+
+The cleanest test uses only days after the paper's sample, \PartDOutOfSampleStart{} to \PartDOutOfSampleEnd{}, sorted with the 1994--2016 cutoffs. There, the even-minus-odd gap after a lowest-quintile week is \PartDOutOfSampleDiff{} basis points (robust $t$ = \PartDOutOfSampleDiffT{}), against \PartDReplicationDiff{} in 1994--2016. \ifnum\PartDOutOfSampleHeldUp=1\relax The even-week rebound held up.\else\ifnum\PartDOutOfSampleReversed=1\relax The even-week rebound did not hold up: the gap reverses sign and is not statistically significant.\else The even-week rebound did not hold up: the gap is no longer statistically significant.\fi\fi{} The predictive regression tells the same story. Through the meeting of \PartDUpdateEnd{}, the three return-sum coefficients are \PartDUpdateCoefOne{}, \PartDUpdateCoefTwo{} and \PartDUpdateCoefThree{} ($t$ = \PartDUpdateTOne{}, \PartDUpdateTTwo{} and \PartDUpdateTThree{}). \ifcase\PartDUpdateSignificantCount\relax None is statistically significant at the 5\% level, so on the longer sample even-week rebounds no longer predict target changes. The added years contribute the zero-lower-bound meetings, when the target could not be cut, and hiking cycles that the rebounds do not anticipate; the paper's evidence rests on the easing episodes of 1994--2008.\or One of the three remains significant at the 5\% level.\or Two of the three remain significant at the 5\% level.\else All three remain significant at the 5\% level.\fi{} The appendix splits the update by policy regime.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{figure4a_2017_latest.pdf}
+\caption*{\textbf{Figure 4 Out of Sample.} Days from \PartDOutOfSampleStart{} to \PartDOutOfSampleEnd{}, sorted with the 1994--2016 cutoffs held fixed. After a lowest-quintile week the even-minus-odd gap is \PartDOutOfSampleDiff{} basis points ($t$ = \PartDOutOfSampleDiffT{}). \ifnum\PartDOutOfSampleHeldUp=1\relax The pattern survives outside the paper's sample.\else The pattern does not survive outside the paper's sample, so the Fed put in stock returns looks specific to the period the paper studies.\fi}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{figure4a_1994_latest.pdf}\par
+\includegraphics[width=0.96\linewidth]{figure4b_1994_latest.pdf}
+\caption*{\textbf{Figure 4 Update.} The paper's procedure through \PartDFullEnd{}. With the 1994--2016 cutoffs, the lowest-quintile even-minus-odd gap is \PartDFullDiff{} basis points ($t$ = \PartDFullDiffT{}). \ifnum\PartDFullSmaller=1\relax The post-2016 years dilute the gap the paper found.\fi{} The figure re-estimates the cutoffs on the full sample, as the paper does on its own; the labels give the sample dates.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\linewidth}{!}{\input{table9_1994_latest.tex}}
+\caption*{\textbf{Table 9 Update.} The same regressions through the meeting of \PartDUpdateEnd{}. The return-sum coefficients are \PartDUpdateCoefOne{}, \PartDUpdateCoefTwo{} and \PartDUpdateCoefThree{}. \ifcase\PartDUpdateSignificantCount\relax None is significant at the 5\% level: once the later years are included, even-week returns after declines no longer predict cuts.\or One is significant at the 5\% level.\or Two are significant at the 5\% level.\else All three are significant at the 5\% level, so the prediction of cuts holds on the longer sample.\fi{} Brackets report Newey--West $t$-statistics with eight lags.}
+\end{table}

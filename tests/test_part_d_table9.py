@@ -194,9 +194,26 @@ def test_first_sample_meetings_take_changes_from_earlier_meetings():
     assert f[["y", "y_lag1", "y_lag2"]].notna().all().all()
 
 
-def test_table9_uses_the_published_newey_west_lags():
-    assert t9.HAC_LAGS == 7
-    assert t9.PAPER_TABLE9_N == 120
+def test_table9_versions_match_the_printed_tables():
+    # The working paper the course links is the primary target.
+    assert t9.PRIMARY_VERSION == "working_paper"
+    assert (t9.HAC_LAGS, t9.PAPER_TABLE9_N) == (8, 117)
+    published = t9.TABLE9_VERSIONS["published"]
+    assert (published["hac_lags"], published["n"], published["history"]) == (7, 120, True)
+    assert t9.TABLE9_VERSIONS["working_paper"]["history"] is False
+
+
+def test_working_paper_drops_the_first_three_meetings():
+    idx = pd.bdate_range("1993-01-01", "1994-12-30", name="date")
+    panel = pd.DataFrame({"xret": 0.0, "week_group": "even"}, index=idx)
+    for k in (1, 2, 3):
+        panel[f"decline_{k}"] = False
+    t = _target([("1993-01-01", 3.0), ("1994-02-04", 3.25), ("1994-05-17", 3.75)])
+    meetings = ["1993-11-16", "1993-12-21", "1994-02-04", "1994-03-22", "1994-05-17", "1994-07-06"]
+    f = t9.build_table9_frame(panel, t, meetings, "1994-01-01", "1994-12-31", history=False)
+    # No change for the first sample meeting, and no lags until the fourth.
+    assert f["y"].isna().tolist() == [True, False, False, False]
+    assert f[["y", "y_lag1", "y_lag2"]].notna().all(axis=1).tolist() == [False, False, False, True]
 
 
 def _regression_frame(n=300, seed=1):
@@ -245,5 +262,5 @@ def test_table9_outputs():
     assert set(tidy["term"]) == {"const", "y_lag1", "y_lag2", "x"}
     assert (
         tidy.loc[(tidy["column"] == 3) & (tidy["term"] == "x"), "paper_coef"].item()
-        == -1.313
+        == -1.275
     )

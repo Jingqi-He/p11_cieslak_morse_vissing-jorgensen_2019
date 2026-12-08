@@ -1,0 +1,35 @@
+\section*{Appendix: Part D supplementary results}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figure4a_regimes.pdf}
+\caption*{\textbf{Figure 4 by Policy Regime.} The Figure 4 sort, with the 1994--2016 cutoffs, in the zero-lower-bound years (2008--2015 and 2020--2022, read from the target itself), the press-conference era from April 2011 and the 2022--2023 hiking cycle. After a lowest-quintile week, the even-minus-odd gap is \PartDZlbDiff{} basis points at the zero lower bound ($t$ = \PartDZlbDiffT{}), \PartDPressDiff{} in the press-conference era ($t$ = \PartDPressDiffT{}) and \PartDHikingDiff{} in the hiking cycle ($t$ = \PartDHikingDiffT{}). \ifnum\PartDZlbSignificant=1\relax The rebound survives at the zero lower bound, when the Fed could ease only through communication, which fits the paper's account of informal guidance.\fi{} \ifnum\PartDPressSignificant=0\relax It is absent in the press-conference era, when the Chair explained each decision publicly, consistent with less news reaching markets through informal channels in even weeks; this is an interpretation, not a test.\fi{} Vertical scales differ across panels.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\linewidth}{!}{\input{part_d_regimes.tex}}
+\caption*{\textbf{Part D by Policy Regime.} Day-$t$ excess returns in basis points; brackets give heteroskedasticity-robust $t$-statistics. Table 9 is estimated only for a regime with at least 30 meetings and 5 target changes. The zero lower bound has \PartDZlbMeetings{} meetings but only \PartDZlbMoves{} changes, the moves down to zero, so the regression has nothing to explain there; the hiking cycle has only \PartDHikingMeetings{} meetings. Only the press-conference era (\PartDPressMeetings{} meetings, \PartDPressMoves{} changes) supports the regression.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\linewidth}{!}{\input{table9_press_conference.tex}}
+\caption*{\textbf{Table 9 in the Press-Conference Era.} Meetings from April 2011. \ifnum\PartDPressEstimated=1\relax The return-sum coefficients are \PartDPressCoefOne{}, \PartDPressCoefTwo{} and \PartDPressCoefThree{} ($t$ = \PartDPressTOne{}, \PartDPressTTwo{} and \PartDPressTThree{}). \ifcase\PartDPressNegativeCount\relax All three are positive, the opposite of the paper's sign: in an era dominated by hiking cycles, even-week rebounds after declines did not precede cuts.\or Only one keeps the paper's negative sign.\or Two keep the paper's negative sign.\else All three keep the paper's negative sign.\fi\else There are too few meetings with an observed target to estimate it.\fi}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\linewidth}{!}{\input{table9_1994_2008_published.tex}}
+\caption*{\textbf{Table IX as Published.} The published version uses all \PartDTableNinePubN{} meetings, taking the first ones' changes and lags from late 1993, with Newey--West $t$-statistics up to seven lags. The column 3 coefficient is \PartDTableNinePubCoefThree{} against \PartDTableNinePubPaperCoefThree{} as printed, so both versions of the table are reproduced and the choice of version does not change the conclusion.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{0.9\linewidth}{!}{\input{part_d_paper_check.tex}}
+\caption*{\textbf{Part D Replication Checks.} Every reproduced number next to the paper's value. Enforced checks must pass before any Part D output is published; Table 9 coefficients are reported against a band because they depend on the FRED data vintage. \ifnum\PartDAllWithin=1\relax Every row is within its tolerance.\else\ifnum\PartDEnforcedWithin=1\relax All enforced checks pass; rows marked ``no'' are reported only.\fi\fi}
+\end{table}

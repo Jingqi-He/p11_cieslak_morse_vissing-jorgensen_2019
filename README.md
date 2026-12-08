@@ -6,7 +6,7 @@ Vissing-Jorgensen (2019), *Journal of Finance*, 74(5), 2201-2248.
 
 Part A builds the shared FOMC calendar from official Fed records, reproduces
 Figure 2 and validates the calendar against the authors' reference. Part C
-reproduces the original Table 2 and updates the analysis with WRDS data.
+reproduces and updates Tables 2 and 6 on the shared calendar.
 The repository uses the ChartBook template recorded in `.cruft.json`.
 
 ## Run from a clean clone
@@ -17,13 +17,13 @@ Use Python **3.12** and a TeX Live/MacTeX installation providing `latexmk` and
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-table2.txt
+python -m pip install -r requirements-part-c.txt
 ```
 
 Windows: use `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
-After preparing the Table 2 inputs below, run `doit` to build the calendar,
-Table 2 regressions, tests, the Part A and Table 2 interim report, and the ChartBook site.
-Build the Part B exhibits separately with `doit figure1`.
+After preparing the Table 2 and Table 6 inputs, run `doit` to build the calendar,
+Figures 1 and 4, Tables 2, 6 and 9, tests, the combined report, and the ChartBook site.
+Use `doit figure1` to build the Part B exhibits independently.
 
 For Part A alone, install `requirements-part-a.txt`. Then `doit part_a` builds
 the standalone calendar, notebook and report without a WRDS login or the full
@@ -51,6 +51,7 @@ Principal outputs:
 | Validation result and captions | `_output/calendar_validation_summary.json`, `_output/calendar_captions.json` |
 | Executed walkthrough notebook | `_output/02_fomc_calendar.ipynb` |
 | Part A and Table 2 interim report | `_output/project_report.pdf` |
+| Interim report with Figure 1 and Tables 2 and 6 | `_output/part_c_report.pdf` |
 | Table 2 replication and update | `_output/table2_msci.*`, `_output/table2_ftse.*` |
 | Table 2 post-2016 regressions | `_output/table2_ftse_later.*` |
 | Table 2 data checks | `_output/table2_source_comparison.csv`, `_output/table2_matched_source_regressions.csv`, `_output/table2_ftse_quote_gaps.csv` |
@@ -96,8 +97,8 @@ also re-runs all four specifications on identical dates for MSCI, FTSE and the
 paired return difference, then supplies the comparison numbers for the report.
 
 Run `python src/pull_table2_wrds.py --refresh` to refresh the cached WRDS request.
-Run `doit table2_report` to compile the interim report or
-`doit build_chartbook_site` to rebuild the site with the aggregate Table 2 exhibits.
+Run `doit table2_report` for the Part A and Table 2 report or
+`doit part_c_report` for the interim report that also includes Figure 1 and Table 6.
 
 ## Samples and configuration
 
@@ -251,7 +252,7 @@ arguments and restores its temporary working-directory/environment changes.
 **Question:** Does the FOMC even-minus-odd return spread differ between small and
 large caps after accounting for market beta?
 
-The team plans to use the smallest and largest value-weighted US size-decile
+The extension uses the smallest and largest value-weighted US size-decile
 portfolios from the Kenneth French Data Library. The extension will report each
 portfolio's even- and odd-week excess returns, raw and beta-adjusted differences,
 and Newey-West 95% confidence intervals for 1994-2016 and 2017 through the latest
@@ -265,7 +266,16 @@ comparison. Acceptance depends on reproducible estimates, confidence intervals
 and observation counts regardless of the estimates' signs or significance.
 Part A supplies the shared `is_even_week`, `is_week_zero`,
 `is_even_week_ex_week_zero` and `in_paper_window` fields and independent validation;
-the portfolio-return analysis is not implemented in this Part A contribution.
+the size analysis uses those shared labels.
+
+Download the [daily size portfolios CSV](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_ME_daily_CSV.zip)
+and extract it as `_data/raw/Portfolios_Formed_on_ME_daily.csv`. Run
+`doit size_extension` to generate the CSV, HTML and LaTeX tables. The
+combined report and ChartBook also build these results. The post-2016 sample
+ends at the earlier of September 30, 2026 and the last common input date.
+Market closures on the shared weekday calendar contribute zero returns.
+Newey–West uses five
+lags in the retained observation sequence.
 
 ## Team integration and contribution credit
 
@@ -298,6 +308,47 @@ cycle days are present and compares the four published even-week starting
 returns to a fixed tolerance of 1 basis point. The shared Parquet calendar
 is the default input for both Figure 1 and the ChartBook daily calendar.
 
+### Part C - Table 6
+
+Reuse the verified authors' ZIP or extracted Stata input from Table 2.
+Use the same daily Fama-French file as Figure 1. Keep both raw inputs outside Git. The Board minutes
+downloader uses the Fed's [archive](https://www.federalreserve.gov/monetarypolicy/discountrate-archive.htm)
+and [current index](https://www.federalreserve.gov/monetarypolicy/discount-rate-minutes.htm).
+
+```bash
+doit board_meetings            # Pull and parse the public calendar, no return data needed
+doit table6_replication_check  # Original returns and Board dates, 1994-2016
+doit table6_update             # Public reconstruction, same-sample comparison and update
+doit part_c_report            # Build the combined PDF for Parts A-D
+doit build_chartbook_site      # Build the site with the same exhibits
+```
+
+The reconstruction uses the authors' dated flags before May 21, 2001. Starting
+that day, it reads meeting-date headings from the public minutes and keeps
+standalone weekday Board records. The extractor filters weekend dates and
+discount-rate actions on scheduled FOMC decision dates before writing the calendar.
+This follows the author flags in the public overlap. The audit also records the
+Fed's cancellation of the October 5, 2015 meeting. Each meeting from the public
+minutes links back to its PDF and page. To refresh the indexes and minutes PDFs, run
+`python src/pull_board_meetings.py --refresh`.
+
+The regression reuses Part A's weekday calendar and Part B's daily market excess
+returns. Its Board flag uses the preceding five weekdays before limiting the
+estimation to the paper's cycle days. Returns enter in percentage points with
+HC1 inference. The author-input build checks the published sample size exactly
+and the coefficient and t-statistic at the precision shown in the paper. The
+update shares Figure 1's committed daily return cutoff and ends earlier if the
+calendar, return file or eligible Board dates end earlier. Its
+same-period comparison changes only the meeting date source.
+
+| Output | Path |
+|---|---|
+| Official standalone Board dates and overlapping date audit | `_data/clean/board_meetings_fed.csv`, `_data/clean/table6_board_audit.csv` |
+| Author-data replication | `_output/table6_replication.{csv,html,tex}` |
+| Same-date and same-return comparison | `_output/table6_date_comparison.{csv,html,tex}` |
+| Reconstructed estimates for 1994-2016, full sample, and 2017 onward | `_output/table6_update.{csv,html,tex}` |
+| LaTeX report section and generated findings | `reports/table6_section.tex`, `_output/table6_summary.tex` |
+
 ### Part D - Figure 4 and Table 9
 
 Run `doit part_d`. It builds the shared calendar, pulls the fed funds target from
@@ -312,7 +363,7 @@ and date coverage in `F-F_Research_Data_Factors_daily_manifest.json`. doit runs
 this before `figure1` and `part_d`. An existing file is never replaced, so a
 chosen vintage stays fixed; delete it to fetch the current one.
 
-On the ChartBook site, Figure 4, Table IX, their data and the comparison with
+On the ChartBook site, Figure 4, Table 9, their data and the comparison with
 the paper are registered under the "Part D" tag, and a Part D page sits under
 Project overview. `doit build_chartbook_site` runs Part D first, so the site
 always shows the current outputs.
@@ -343,29 +394,28 @@ to t-1, with breakpoints set over all 1994-2016 days, and compares day-t returns
 in even and odd weeks (Panel A) and in each week separately (Panel B). The
 decomposition sums daily log market returns, as in Table 7 Panel B.
 
-Table 9 follows Table IX of the published paper (Journal of Finance, 2019),
-the version the course references. Each observation is one of the 120
-scheduled meetings in 1994-2008. The target change since the previous meeting
-is regressed on two lags and on the past-year sum of even-week excess returns on
-days after a market decline. There is one column for each of three decline definitions:
-lowest-quintile return over the past week; past week and past month; past week,
-month and three months, with a month of 22 and three months of 65 weekdays.
+Table 9 follows the working-paper version that the course project description
+links (February 2018). Each observation is one scheduled meeting in 1994-2008.
+The target change since the previous meeting is regressed on two lags and on
+the past-year sum of even-week excess returns on days after a market decline.
+There is one column for each of three decline definitions: lowest-quintile
+return over the past week; past week and past month; past week, month and
+three months, with a month of 22 and three months of 65 weekdays. Changes are
+computed among the sample's own meetings, so the first three drop out and
+N = 117.
 
-The table note gives Newey-West standard errors with up to 7 lags. The paper
-does not state three other choices; all three columns are reproduced by:
+The paper does not state three choices. All three columns are reproduced by
+using the upper limit of the target range after 2008, excluding the meeting day
+from the look-back, and using Newey-West standard errors with 8 lags. The
+one-year look-back reaches into 1993. Labels for 1993 therefore come from Part
+A's `build_cycle_calendar`, and the build fails unless they equal the published
+calendar on every overlapping date.
 
-- using the upper limit of the target range after 2008;
-- excluding the meeting day from the look-back;
-- taking the first 1994 meetings' changes and lags from the late-1993 meetings,
-  which gives N = 120.
-
-The one-year look-back also reaches into 1993. Labels for 1993 therefore come
-from Part A's `build_cycle_calendar`, and the build fails unless they equal the
-published calendar on every overlapping date.
-
-The February 2018 working-paper draft prints a different Table 9 (N = 117, with
-coefficients on the return sum of -0.731, -1.005 and -1.275). Part D follows
-the published table.
+The published version (Journal of Finance, 2019) prints a different Table IX.
+There, the first 1994 meetings take their changes and lags from late 1993
+(N = 120), and the note gives Newey-West standard errors up to 7 lags. Part D
+reproduces it too, as `table9_1994_2008_published`, and reports it next to the
+working-paper table.
 
 FRED dates target changes by effective date. Each post-1994 change is re-dated
 to the announcement at most three days earlier. Scheduled meetings are searched
@@ -374,7 +424,7 @@ before conference calls and unscheduled meetings.
 Before publishing, the 1994-2016 replication must meet the predeclared
 `ACCEPTANCE` criteria in `src/build_part_d.py`:
 
-- 5,997 days and Table 9 N = 120, exactly;
+- 5,997 days and Table 9 N = 117, exactly;
 - Figure 4A lowest-quintile returns within 1 basis point;
 - the log decomposition within 0.02;
 - the Table 7 decline-day counts within 2 days.
@@ -405,7 +455,7 @@ The course also asks the update to cover three policy regimes, reported in
   hikes.
 
 All regimes sort with the fixed 1994-2016 cutoffs, so a decline means the same
-thing in each. Table IX is estimated only where there are at least 30 meetings
+thing in each. Table 9 is estimated only where there are at least 30 meetings
 and 5 target moves. That holds in the press-conference era
 (`table9_press_conference`). At the zero lower bound the target moved only on
 the way down, so the regression has nothing to explain. The hiking cycle has
