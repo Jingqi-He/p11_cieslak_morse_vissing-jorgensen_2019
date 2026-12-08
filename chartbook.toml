@@ -4,6 +4,7 @@ description = "Project 11: U.S. and international equity returns and Board disco
 maintainer = "FINM 32800 Project 11 Team"
 contributors = ["FINM 32800 Project 11 Team"]
 repo_url = "https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019"
+site_url = "https://jingqi-he.github.io/p11_cieslak_morse_vissing-jorgensen_2019/"
 os_compatibility = ["Windows", "Linux", "macOS"]
 requires_chartbook = ">=0.6.0"
 site_dir = "docs_src/site"
@@ -239,7 +240,7 @@ path = "_output/figure1/figure1_fomc_stock_returns_updated.csv"
 sources = ["fomc_calendar_daily", "Kenneth French Data Library"]
 provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
 description = "Original, full-sample and post-2016 return profiles on the shared calendar."
-docs = "Each sample reports a mean, its confidence interval, and the observation count by cycle day."
+docs = "Each sample reports mean forward five-weekday equity excess returns and observation counts by cycle day."
 tags = ["Part B", "Update"]
 
 [charts.figure1_original]
@@ -599,5 +600,5 @@ path = "_output/size_extension.html"
 dataframe = "size_extension"
 description = "Original and post-2016 results including and excluding week 0."
 units = "Basis points per day; weekday observation counts"
-docs = "The table reports small- and large-cap odd- and even-week excess-return means, their raw spread difference, and the market-beta-adjusted size difference with a Newey-West 95% confidence interval. Compare the interval with zero to assess evidence of a size difference, and compare the week-0 specifications to assess sensitivity to the meeting week."
+docs = "The descriptive table reports small- and large-cap odd- and even-week excess-return means and their raw spread difference. The regression table reports adjusted differences and Newey-West 95% confidence intervals. Compare the interval with zero to assess evidence of a size difference, and compare the week-0 specifications to assess sensitivity to the meeting week."
 tags = ["Extension"]

@@ -89,6 +89,39 @@ def build_panel(sizes, factors, calendar):
     return panel
 
 
+def render_site_table(results):
+    """Split the site exhibit into compact descriptive and regression tables."""
+    labels = ["Sample", "Specification"]
+    groups = ["Small odd", "Small even", "Large odd", "Large even", "Raw spread"]
+    descriptive = results[[*labels, *groups]].rename(columns={"Raw spread": "Raw gap"})
+    regression = results[[*labels, "Through", "N", "Adjusted spread"]].copy()
+    regression["95% CI"] = [
+        f"[{lower:.2f}, {upper:.2f}]"
+        for lower, upper in zip(results["95% lower"], results["95% upper"])
+    ]
+    regression = regression.rename(columns={"Adjusted spread": "Adjusted gap"})
+    count = int(((results["95% lower"] <= 0) & (results["95% upper"] >= 0)).sum())
+    conclusion = f"The 95% interval includes zero in {count} of {len(results)} specifications."
+    return (
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>Size extension</title><style>'
+        'body{font:14px/1.4 system-ui,sans-serif;margin:0.6rem;color:#17212b}'
+        'h2{font-size:1rem;margin:.7rem 0 .35rem}p{margin:.35rem 0}'
+        'table{border-collapse:collapse;width:100%;table-layout:fixed}'
+        'th,td{padding:.25rem .3rem;text-align:right;overflow-wrap:anywhere;'
+        'border-bottom:1px solid #cbd5e1}th{background:#edf2f7}'
+        'th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}'
+        '</style><body><h2>Descriptive results</h2>'
+        '<p>Average excess returns and gaps in basis points per weekday.</p>'
+        + descriptive.to_html(index=False, border=0, float_format="%.2f")
+        + '<h2>Beta-adjusted regression</h2>'
+        + f'<p>{conclusion} Intervals use Newey–West with {HAC_LAGS} lags.</p>'
+        + regression.to_html(index=False, border=0, float_format="%.2f")
+        + '</body></html>'
+    )
+
+
 def main():
     """Join the shared calendar and publish the CSV and report tables."""
     data = config("DATA_DIR")
@@ -100,7 +133,7 @@ def main():
     results = estimate_spreads(build_panel(sizes, factors, calendar))
     exports = {
         "csv": results.to_csv(index=False),
-        "html": results.to_html(index=False, float_format="%.2f"),
+        "html": render_site_table(results),
         "tex": results.to_latex(index=False, escape=True, float_format="%.2f"),
     }
     output.mkdir(parents=True, exist_ok=True)
