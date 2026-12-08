@@ -57,9 +57,10 @@ Principal outputs:
 | Table 2 data checks | `_output/table2_source_comparison.csv`, `_output/table2_matched_source_regressions.csv`, `_output/table2_ftse_quote_gaps.csv` |
 | Local ChartBook site | `docs/index.html` |
 
-To view the site, run `python -m http.server 8000 --directory docs` and open
-<http://localhost:8000>. The build prepares a local site; GitHub Pages deployment
-is a separate team publishing step.
+The [published ChartBook site](https://jingqi-he.github.io/p11_cieslak_morse_vissing-jorgensen_2019/)
+includes the project exhibits, data catalog, and calendar walkthrough notebook.
+To preview a local build, run `python -m http.server 8000 --directory docs` and
+open <http://localhost:8000>.
 
 ## Table 2 inputs and runs
 
