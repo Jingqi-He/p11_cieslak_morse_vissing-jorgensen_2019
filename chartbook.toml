@@ -570,6 +570,7 @@ name = "FOMC-cycle return spreads by firm size"
 path = "_output/size_extension.csv"
 sources = ["fomc_calendar_daily", "Kenneth French Data Library"]
 description = "Raw and market-beta-adjusted small-minus-large even-week spreads in basis points per day."
+docs = "Value-weighted Lo 10 and Hi 10 daily size-decile returns are aligned to the shared weekday calendar, with zero returns on market closures. Rows compare 1994-2016 and 2017 through the common input endpoint, capped at September 30, 2026, including and excluding week 0. The adjusted spread is the even-week coefficient in a small-minus-large regression on parity, market excess return and their interaction. Its 95% confidence interval uses Newey-West with five lags in the retained observation sequence."
 tags = ["Extension"]
 
 [charts.size_extension]
@@ -577,4 +578,6 @@ name = "FOMC-cycle return spreads by firm size"
 path = "_output/size_extension.html"
 dataframe = "size_extension"
 description = "Original and post-2016 results including and excluding week 0."
+units = "Basis points per day; weekday observation counts"
+docs = "The table reports small- and large-cap odd- and even-week excess-return means, their raw spread difference, and the market-beta-adjusted size difference with a Newey-West 95% confidence interval. Compare the interval with zero to assess evidence of a size difference, and compare the week-0 specifications to assess sensitivity to the meeting week."
 tags = ["Extension"]
