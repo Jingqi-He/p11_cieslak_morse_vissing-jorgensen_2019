@@ -1,0 +1,1453 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Part A: the shared FOMC calendar &#8212; Stock Returns over the FOMC Cycle</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../../_static/documentation_options.js?v=b9472d72"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cb/notebooks/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/02_fomc_calendar';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Chart List" href="../../charts.html" />
+    <link rel="prev" title="Part D: market reversals and policy-rate changes" href="../../../project_overview/part_d.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="Stock Returns over the FOMC Cycle - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Stock Returns over the FOMC Cycle - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    Stock Returns over the FOMC Cycle
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../project_overview.html">Project overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/data_sources.html">Data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/goals.html">Goals and scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/methodology.html">Methodology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/part_d.html">Part D: market reversals and policy-rate changes</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Part A calendar walkthrough</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_calendar_reference.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_calendar_reference</span></code> - Author cycle-day and week reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_scheduled_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_scheduled_meetings</span></code> - Independent author meeting-date reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_meetings_fed.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:board_meetings_fed</span></code> - Public Board discount-rate records</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_reconciliation.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_reconciliation</span></code> - Date-by-date calendar audit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_cycle_day.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_cycle_day</span></code> - Calendar validation by cycle day</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_year.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_year</span></code> - Annual calendar validation table</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_funds_target.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fed_funds_target</span></code> - Fed funds target rate</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_original.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_original</span></code> - Figure 1 original-sample return profile</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_updated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_updated</span></code> - Figure 1 updated return profiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_calendar_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_calendar_daily</span></code> - Shared daily FOMC calendar</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_meetings</span></code> - Clean FOMC event inventory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_2016.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_2016</span></code> - Figure 4A data, 1994-2016</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_latest</span></code> - Figure 4A data, 1994 to latest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_2017_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_2017_latest</span></code> - Figure 4A data, 2017 to latest (out of sample)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_regimes.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_regimes</span></code> - Figure 4A data by policy regime</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4b_1994_2016.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4b_1994_2016</span></code> - Figure 4B data, 1994-2016</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_paper_check.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_paper_check</span></code> - Part D comparison with the published paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_regimes.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_regimes</span></code> - Part D summary by policy regime</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008</span></code> - Table IX replication estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest</span></code> - Table IX update estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_data_1994_2008.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_data_1994_2008</span></code> - Table IX meeting-level data, 1994-2008</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_press_conference.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_press_conference</span></code> - Table IX estimates, press-conference era</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/size_extension.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:size_extension</span></code> - FOMC-cycle return spreads by firm size</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_later_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_later_results</span></code> - Table 2 post-2016 FTSE estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_results</span></code> - Table 2 FTSE update estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_msci_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_msci_results</span></code> - Table 2 MSCI replication estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_source_comparison.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_source_comparison</span></code> - MSCI and FTSE return comparison</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_board_audit.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_board_audit</span></code> - Board meeting date reconciliation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_date_comparison.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_date_comparison</span></code> - Table 6 same-sample comparison of Board dates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_replication.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_replication</span></code> - Table 6 author-input estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_update</span></code> - Table 6 public-data estimates</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Files 🗂️</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../files/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_minutes.html">Files: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:file/board_minutes</span></code> - Federal Reserve Board discount-rate minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../files/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_calendar_pages.html">Files: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:file/fed_calendar_pages</span></code> - Federal Reserve source pages</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="../../charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="../../charts/index/category/calendar.html">Calendar (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/extension.html">Extension (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-a.html">Part A (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-b.html">Part B (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-c.html">Part C (6)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-d.html">Part D (9)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/replication.html">Replication (7)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/update.html">Update (11)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/validation.html">Validation (2)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="../../../_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="../../charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/2001.html">2001</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/cieslak.html">Cieslak</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/kenneth-french-data-library.html">Kenneth French Data Library</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/kenneth-r-french-daily-fama-french-factors.html">Kenneth R. French daily Fama-French factors</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/morse-and-vissing-jorgensen-2019-board-dates-before-may-21.html">Morse and Vissing-Jorgensen (2019) Board dates before May 21</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/morse-and-vissing-jorgensen-2019-replication-supplement.html">Morse and Vissing-Jorgensen (2019) replication supplement</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/morse-and-vissing-jorgensen-replication-archive.html">Morse and Vissing-Jorgensen replication archive</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/wrds-lseg-datastream.html">WRDS LSEG Datastream</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/board_meetings_fed.html">board_meetings_fed</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/calendar_reconciliation.html">calendar_reconciliation</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/fed_funds_target.html">fed_funds_target</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/filefed_calendar_pages.html">file/fed_calendar_pages</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="../../charts/index/tag/fomc_calendar_daily.html">fomc_calendar_daily</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/fomc_meetings.html">fomc_meetings</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part_d_figure4a_regimes.html">part_d_figure4a_regimes</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part_d_table9_data_1994_2008.html">part_d_table9_data_1994_2008</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/table6_board_audit.html">table6_board_audit</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/table6_update.html">table6_update</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/cb/notebooks/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/02_fomc_calendar.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Part A: the shared FOMC calendar</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data-contract">The data contract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#edge-cases">Edge cases</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-and-the-update">Figure 2 and the update</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#independent-data-validation">Independent data validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#join-the-calendar-to-a-return-series">Join the calendar to a return series</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="part-a-the-shared-fomc-calendar">
+<h1>Part A: the shared FOMC calendar<a class="headerlink" href="#part-a-the-shared-fomc-calendar" title="Link to this heading">#</a></h1>
+<p>The Fed-built calendar is the common date key for Parts B, C, D and the size
+extension. This notebook loads the pipeline’s artifacts; it does not maintain
+a competing calendar. A weekday holiday stays on the clock. US return scripts
+must explicitly assign zero returns on market closures when matching the paper.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+
+<span class="n">clean</span> <span class="o">=</span> <span class="n">config</span><span class="p">(</span><span class="s2">"DATA_DIR"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"clean"</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">config</span><span class="p">(</span><span class="s2">"OUTPUT_DIR"</span><span class="p">)</span>
+<span class="n">calendar</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">clean</span> <span class="o">/</span> <span class="s2">"fomc_calendar_daily.parquet"</span><span class="p">)</span>
+<span class="n">meetings</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">clean</span> <span class="o">/</span> <span class="s2">"fomc_meetings.parquet"</span><span class="p">)</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">output</span> <span class="o">/</span> <span class="s2">"calendar_validation_summary.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="n">summary</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'replication_meetings': 184,
+ 'replication_weekdays': 6000,
+ 'replication_analysis_days': 5997,
+ 'replication_excluded_long_cycle_days': 3,
+ 'compared_dates': 6000,
+ 'calendar_only_dates': 0,
+ 'author_only_dates': 0,
+ 'cycle_day_mismatches': 0,
+ 'cycle_week_mismatches': 0,
+ 'anchor_mismatches': 0,
+ 'updated_weekdays': 8589,
+ 'updated_analysis_days': 8561,
+ 'updated_outside_paper_window': 28,
+ 'updated_completed_meetings': 262,
+ 'sample_end': '2026-12-03',
+ 'tolerances': {'label_mismatches': 0, 'unmatched_dates': 0},
+ 'week_counts_original': {'-1': 920,
+  '0': 920,
+  '1': 920,
+  '2': 924,
+  '3': 914,
+  '4': 831,
+  '5': 448,
+  '6': 120},
+ 'acceptance_errors': [],
+ 'status': 'PASS'}
+</pre></div>
+</div>
+</div>
+</div>
+<section id="the-data-contract">
+<h2>The data contract<a class="headerlink" href="#the-data-contract" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">date</span></code> is unique and contains every Monday-Friday date, including full market
+closures. The clock counts weekdays, with day 0 on the final day of a scheduled
+meeting. The six weekdays before the next meeting are days -6 to -1. Thus week
+0 starts on day -1, and <code class="docutils literal notranslate"><span class="pre">cycle_week</span> <span class="pre">=</span> <span class="pre">floor((cycle_day</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">/</span> <span class="pre">5)</span></code> within -6 to 33.
+<code class="docutils literal notranslate"><span class="pre">cycle_week</span></code> is missing outside that window; <code class="docutils literal notranslate"><span class="pre">cycle_week_unbounded</span></code> retains the
+extended count for diagnosis. Do not classify these missing weeks as odd weeks.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"cycle_meeting_date"</span><span class="p">,</span> <span class="s2">"cycle_day"</span><span class="p">,</span> <span class="s2">"cycle_week"</span><span class="p">,</span> <span class="s2">"is_even_week"</span><span class="p">,</span> <span class="s2">"is_market_holiday"</span><span class="p">]</span>
+<span class="n">calendar</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">calendar</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"1994-01-31"</span><span class="p">,</span> <span class="s2">"1994-02-10"</span><span class="p">),</span> <span class="n">columns</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>date</th>
+      <th>cycle_meeting_date</th>
+      <th>cycle_day</th>
+      <th>cycle_week</th>
+      <th>is_even_week</th>
+      <th>is_market_holiday</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>20</th>
+      <td>1994-01-31</td>
+      <td>1994-02-04</td>
+      <td>-4</td>
+      <td>-1</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>21</th>
+      <td>1994-02-01</td>
+      <td>1994-02-04</td>
+      <td>-3</td>
+      <td>-1</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>22</th>
+      <td>1994-02-02</td>
+      <td>1994-02-04</td>
+      <td>-2</td>
+      <td>-1</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>23</th>
+      <td>1994-02-03</td>
+      <td>1994-02-04</td>
+      <td>-1</td>
+      <td>0</td>
+      <td>True</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>24</th>
+      <td>1994-02-04</td>
+      <td>1994-02-04</td>
+      <td>0</td>
+      <td>0</td>
+      <td>True</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>25</th>
+      <td>1994-02-07</td>
+      <td>1994-02-04</td>
+      <td>1</td>
+      <td>0</td>
+      <td>True</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>26</th>
+      <td>1994-02-08</td>
+      <td>1994-02-04</td>
+      <td>2</td>
+      <td>0</td>
+      <td>True</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>27</th>
+      <td>1994-02-09</td>
+      <td>1994-02-04</td>
+      <td>3</td>
+      <td>0</td>
+      <td>True</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>28</th>
+      <td>1994-02-10</td>
+      <td>1994-02-04</td>
+      <td>4</td>
+      <td>1</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="edge-cases">
+<h2>Edge cases<a class="headerlink" href="#edge-cases" title="Link to this heading">#</a></h2>
+<p>A two-day meeting is anchored on its second day. Weekends are omitted, while
+weekday market closures advance the clock. The cancelled March 2020 scheduled
+meeting and the emergency meeting are kept in the event inventory; neither
+resets the clock. Long cycles are retained in the shared file and explicitly
+flagged for exclusion when reproducing the paper’s analysis.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">calendar</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">calendar</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"1994-03-30"</span><span class="p">,</span> <span class="s2">"1994-04-05"</span><span class="p">),</span> <span class="n">columns</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>date</th>
+      <th>cycle_meeting_date</th>
+      <th>cycle_day</th>
+      <th>cycle_week</th>
+      <th>is_even_week</th>
+      <th>is_market_holiday</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>62</th>
+      <td>1994-03-30</td>
+      <td>1994-03-22</td>
+      <td>6</td>
+      <td>1</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>63</th>
+      <td>1994-03-31</td>
+      <td>1994-03-22</td>
+      <td>7</td>
+      <td>1</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>64</th>
+      <td>1994-04-01</td>
+      <td>1994-03-22</td>
+      <td>8</td>
+      <td>1</td>
+      <td>False</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>65</th>
+      <td>1994-04-04</td>
+      <td>1994-03-22</td>
+      <td>9</td>
+      <td>2</td>
+      <td>True</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>66</th>
+      <td>1994-04-05</td>
+      <td>1994-03-22</td>
+      <td>10</td>
+      <td>2</td>
+      <td>True</td>
+      <td>False</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">meetings</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">meetings</span><span class="o">.</span><span class="n">meeting_end</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2020-03-01"</span><span class="p">,</span> <span class="s2">"2020-03-31"</span><span class="p">),</span>
+             <span class="p">[</span><span class="s2">"meeting_start"</span><span class="p">,</span> <span class="s2">"meeting_end"</span><span class="p">,</span> <span class="s2">"event_type"</span><span class="p">,</span> <span class="s2">"is_cancelled"</span><span class="p">,</span> <span class="s2">"is_cycle_anchor"</span><span class="p">]]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>meeting_start</th>
+      <th>meeting_end</th>
+      <th>event_type</th>
+      <th>is_cancelled</th>
+      <th>is_cycle_anchor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>264</th>
+      <td>2020-03-02</td>
+      <td>2020-03-02</td>
+      <td>unscheduled_meeting</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>265</th>
+      <td>2020-03-15</td>
+      <td>2020-03-15</td>
+      <td>unscheduled_meeting</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>266</th>
+      <td>2020-03-17</td>
+      <td>2020-03-18</td>
+      <td>scheduled_meeting</td>
+      <td>True</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>267</th>
+      <td>2020-03-19</td>
+      <td>2020-03-19</td>
+      <td>notation_vote</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>268</th>
+      <td>2020-03-23</td>
+      <td>2020-03-23</td>
+      <td>notation_vote</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>269</th>
+      <td>2020-03-31</td>
+      <td>2020-03-31</td>
+      <td>notation_vote</td>
+      <td>False</td>
+      <td>False</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="figure-2-and-the-update">
+<h2>Figure 2 and the update<a class="headerlink" href="#figure-2-and-the-update" title="Link to this heading">#</a></h2>
+<p>The original exhibit counts scheduled meeting end dates by calendar day of year,
+using one-day bins. The update uses completed meetings through the committed
+sample end. Its distribution describes the calendar; it makes no claim about
+whether equity returns still show the even-week pattern.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s2">"figure2_fomc_meeting_timing.png"</span><span class="p">)))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s2">"figure2_fomc_meeting_timing_updated.png"</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/620ec25c90c4be03e1146b1844e6eee93e26ca763045db0f18d10f7a83095bab.png" src="../../../_images/620ec25c90c4be03e1146b1844e6eee93e26ca763045db0f18d10f7a83095bab.png" />
+<img alt="../../../_images/3eaff783482402f7f3d174f5c78d66796d4a6c3e84611991c5cac5d85dedfd89.png" src="../../../_images/3eaff783482402f7f3d174f5c78d66796d4a6c3e84611991c5cac5d85dedfd89.png" />
+</div>
+</div>
+</section>
+<section id="independent-data-validation">
+<h2>Independent data validation<a class="headerlink" href="#independent-data-validation" title="Link to this heading">#</a></h2>
+<p>The reference uses only scheduled dates from the authors’ published Stata input,
+and a separate literal implementation of their lag/lead algorithm. No labels
+from our Fed builder feed that reference. Every original-sample weekday is
+outer-joined before any exclusions. Tolerances were fixed at zero mismatched
+labels and zero unmatched dates. Coverage failures are reported separately.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s2">"calendar_validation_by_year.csv"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>year</th>
+      <th>calendar_dates</th>
+      <th>author_dates</th>
+      <th>compared_dates</th>
+      <th>calendar_only</th>
+      <th>author_only</th>
+      <th>day_mismatches</th>
+      <th>week_mismatches</th>
+      <th>anchor_mismatches</th>
+      <th>match_rate_pct</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1994</td>
+      <td>260</td>
+      <td>260</td>
+      <td>260</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1995</td>
+      <td>260</td>
+      <td>260</td>
+      <td>260</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1996</td>
+      <td>262</td>
+      <td>262</td>
+      <td>262</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1997</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1998</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>1999</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>2000</td>
+      <td>260</td>
+      <td>260</td>
+      <td>260</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>2001</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>2002</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>2003</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>2004</td>
+      <td>262</td>
+      <td>262</td>
+      <td>262</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>2005</td>
+      <td>260</td>
+      <td>260</td>
+      <td>260</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>2006</td>
+      <td>260</td>
+      <td>260</td>
+      <td>260</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>2007</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>2008</td>
+      <td>262</td>
+      <td>262</td>
+      <td>262</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>2009</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>2010</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>2011</td>
+      <td>260</td>
+      <td>260</td>
+      <td>260</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>2012</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>2013</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>20</th>
+      <td>2014</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>21</th>
+      <td>2015</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <th>22</th>
+      <td>2016</td>
+      <td>261</td>
+      <td>261</td>
+      <td>261</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>100.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s2">"calendar_validation_by_cycle_day.png"</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/17a36b5979bc8d4ef5ba8bdb3d6d39fbca24c86a49838ba864fdfc5548d195a1.png" src="../../../_images/17a36b5979bc8d4ef5ba8bdb3d6d39fbca24c86a49838ba864fdfc5548d195a1.png" />
+</div>
+</div>
+</section>
+<section id="join-the-calendar-to-a-return-series">
+<h2>Join the calendar to a return series<a class="headerlink" href="#join-the-calendar-to-a-return-series" title="Link to this heading">#</a></h2>
+<p>Other parts should use a left join from the calendar when reproducing the US
+weekday grid, with <code class="docutils literal notranslate"><span class="pre">validate=&quot;one_to_one&quot;</span></code>. Check unmatched market-open dates
+before filling missing values; a download gap on an open day is not a holiday.
+For the size extension, first select <code class="docutils literal notranslate"><span class="pre">in_paper_window</span></code>, then use <code class="docutils literal notranslate"><span class="pre">is_even_week</span></code>.
+For its robustness comparison, exclude <code class="docutils literal notranslate"><span class="pre">is_week_zero</span></code>. International return
+date shifts are the responsibility of Part C and should not change this calendar.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">analysis_dates</span> <span class="o">=</span> <span class="n">calendar</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">calendar</span><span class="o">.</span><span class="n">in_paper_window</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">robustness_dates</span> <span class="o">=</span> <span class="n">analysis_dates</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">analysis_dates</span><span class="o">.</span><span class="n">is_week_zero</span><span class="p">]</span>
+<span class="n">analysis_dates</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"cycle_week"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"weekdays"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>cycle_week
+-1    1313
+0     1310
+1     1310
+2     1315
+3     1309
+4     1223
+5      629
+6      152
+Name: weekdays, dtype: int64
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../../project_overview/part_d.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Part D: market reversals and policy-rate changes</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../../charts.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Chart List</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data-contract">The data contract</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#edge-cases">Edge cases</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-and-the-update">Figure 2 and the update</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#independent-data-validation">Independent data validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#join-the-calendar-to-a-return-series">Join the calendar to a return series</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FINM 32800 Project 11 Team
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FINM 32800 Project 11 Team.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

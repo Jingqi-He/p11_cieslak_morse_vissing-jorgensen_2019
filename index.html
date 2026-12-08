@@ -1,0 +1,1324 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Stock Returns over the FOMC Cycle &#8212; Stock Returns over the FOMC Cycle</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=b9472d72"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="_static/favicon.ico"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Project overview" href="project_overview.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="#">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo.png" class="logo__image only-light" alt="Stock Returns over the FOMC Cycle - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="Stock Returns over the FOMC Cycle - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1 current active">
+                <a class="reference internal" href="#">
+                    Stock Returns over the FOMC Cycle
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="project_overview.html">Project overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/data_sources.html">Data sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/goals.html">Goals and scope</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/methodology.html">Methodology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/part_d.html">Part D: market reversals and policy-rate changes</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/02_fomc_calendar.html">Part A calendar walkthrough</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_calendar_reference.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_calendar_reference</span></code> - Author cycle-day and week reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_scheduled_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_scheduled_meetings</span></code> - Independent author meeting-date reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_meetings_fed.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:board_meetings_fed</span></code> - Public Board discount-rate records</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_reconciliation.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_reconciliation</span></code> - Date-by-date calendar audit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_cycle_day.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_cycle_day</span></code> - Calendar validation by cycle day</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_year.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_year</span></code> - Annual calendar validation table</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_funds_target.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fed_funds_target</span></code> - Fed funds target rate</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_original.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_original</span></code> - Figure 1 original-sample return profile</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_updated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_updated</span></code> - Figure 1 updated return profiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_calendar_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_calendar_daily</span></code> - Shared daily FOMC calendar</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_meetings</span></code> - Clean FOMC event inventory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_2016.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_2016</span></code> - Figure 4A data, 1994-2016</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_latest</span></code> - Figure 4A data, 1994 to latest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_2017_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_2017_latest</span></code> - Figure 4A data, 2017 to latest (out of sample)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_regimes.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_regimes</span></code> - Figure 4A data by policy regime</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4b_1994_2016.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4b_1994_2016</span></code> - Figure 4B data, 1994-2016</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_paper_check.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_paper_check</span></code> - Part D comparison with the published paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_regimes.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_regimes</span></code> - Part D summary by policy regime</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008</span></code> - Table IX replication estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest</span></code> - Table IX update estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_data_1994_2008.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_data_1994_2008</span></code> - Table IX meeting-level data, 1994-2008</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_press_conference.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_press_conference</span></code> - Table IX estimates, press-conference era</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/size_extension.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:size_extension</span></code> - FOMC-cycle return spreads by firm size</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_later_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_later_results</span></code> - Table 2 post-2016 FTSE estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_results</span></code> - Table 2 FTSE update estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_msci_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_msci_results</span></code> - Table 2 MSCI replication estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_source_comparison.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_source_comparison</span></code> - MSCI and FTSE return comparison</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_board_audit.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_board_audit</span></code> - Board meeting date reconciliation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_date_comparison.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_date_comparison</span></code> - Table 6 same-sample comparison of Board dates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_replication.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_replication</span></code> - Table 6 author-input estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_update</span></code> - Table 6 public-data estimates</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Files 🗂️</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/files/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_minutes.html">Files: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:file/board_minutes</span></code> - Federal Reserve Board discount-rate minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/files/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_calendar_pages.html">Files: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:file/fed_calendar_pages</span></code> - Federal Reserve source pages</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="cb/charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="cb/charts/index/category/calendar.html">Calendar (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/extension.html">Extension (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/part-a.html">Part A (3)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/part-b.html">Part B (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/part-c.html">Part C (6)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/part-d.html">Part D (9)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/replication.html">Replication (7)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/update.html">Update (11)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/validation.html">Validation (2)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="cb/charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/2001.html">2001</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/cieslak.html">Cieslak</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="cb/charts/index/tag/kenneth-french-data-library.html">Kenneth French Data Library</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="cb/charts/index/tag/kenneth-r-french-daily-fama-french-factors.html">Kenneth R. French daily Fama-French factors</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/morse-and-vissing-jorgensen-2019-board-dates-before-may-21.html">Morse and Vissing-Jorgensen (2019) Board dates before May 21</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/morse-and-vissing-jorgensen-2019-replication-supplement.html">Morse and Vissing-Jorgensen (2019) replication supplement</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/morse-and-vissing-jorgensen-replication-archive.html">Morse and Vissing-Jorgensen replication archive</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/wrds-lseg-datastream.html">WRDS LSEG Datastream</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/board_meetings_fed.html">board_meetings_fed</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/calendar_reconciliation.html">calendar_reconciliation</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/fed_funds_target.html">fed_funds_target</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/filefed_calendar_pages.html">file/fed_calendar_pages</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="cb/charts/index/tag/fomc_calendar_daily.html">fomc_calendar_daily</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/fomc_meetings.html">fomc_meetings</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/part_d_figure4a_regimes.html">part_d_figure4a_regimes</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/part_d_table9_data_1994_2008.html">part_d_table9_data_1994_2008</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/table6_board_audit.html">table6_board_audit</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="cb/charts/index/tag/table6_update.html">table6_update</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/index.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Stock Returns over the FOMC Cycle</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-specs">Pipeline Specs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-from-a-clean-clone">Run from a clean clone</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publish-the-chartbook-site">Publish the ChartBook site</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-2-inputs-and-runs">Table 2 inputs and runs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#samples-and-configuration">Samples and configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calendar-conventions-and-shared-interface">Calendar conventions and shared interface</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#independent-data-validation">Independent data validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-and-tests">Pipeline and tests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extension-team-supplied-pitch">Extension (team-supplied pitch)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#team-integration-and-contribution-credit">Team integration and contribution credit</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#part-b-figure-1">Part B - Figure 1</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#part-c-table-6">Part C - Table 6</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#part-d-figure-4-and-table-9">Part D - Figure 4 and Table 9</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="stock-returns-over-the-fomc-cycle">
+<h1>Stock Returns over the FOMC Cycle<a class="headerlink" href="#stock-returns-over-the-fomc-cycle" title="Link to this heading">#</a></h1>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-08T05:24:34+00:00" title="2026-12-08 05:24 UTC">2026-12-08</time></p><p>Last updated: 2026-12-08 05:24:55 UTC</p>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="project_overview.html">Project overview</a></li>
+</ul>
+</div>
+<section id="table-of-contents">
+<h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">#</a></h2>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/02_fomc_calendar.html">Part A calendar walkthrough</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+</div>
+<ul class="postlist-style-none postlist simple">
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table2_msci.html">Chart: Table 2 replication (MSCI)</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.calendar_validation_by_cycle_day.html">Chart: Independent calendar validation</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure2_fomc_meeting_timing_updated.html">Chart: Updated FOMC meeting timing</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure2_fomc_meeting_timing.html">Chart: Figure 2: FOMC meeting timing, 1994-2016</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table2_ftse_later.html">Chart: Table 2 post-2016 regression (FTSE)</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table2_ftse.html">Chart: Table 2 full-sample update (FTSE)</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table9_press_conference.html">Chart: Table IX in the press-conference era</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure4a_regimes.html">Chart: Figure 4A by policy regime</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table9_1994_2008.html">Chart: Table IX: predicting target changes, 1994-2008</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table9_1994_latest.html">Chart: Table IX update, 1994 to latest</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.part_d_regimes.html">Chart: Part D summary by policy regime</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure4b_1994_2016.html">Chart: Figure 4B: each FOMC cycle week, 1994-2016</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure4a_1994_latest.html">Chart: Figure 4A update, 1994 to latest</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure4a_2017_latest.html">Chart: Figure 4A out of sample, 2017 to latest</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure4a_1994_2016.html">Chart: Figure 4A: the Fed put in stock returns, 1994-2016</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure1_updated.html">Chart: Figure 1 updated return profiles</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.figure1_original.html">Chart: Figure 1 original-sample replication</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table6_update.html">Chart: Table 6 Update and Post-2016 Results</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table6_date_comparison.html">Chart: Table 6 Board Meeting Date Comparison</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.table6_replication.html">Chart: Table 6 Replication</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019.size_extension.html">Chart: FOMC-cycle return spreads by firm size</a></p></li>
+</ul>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_calendar_reference.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_calendar_reference</span></code> - Author cycle-day and week reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_scheduled_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_scheduled_meetings</span></code> - Independent author meeting-date reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_meetings_fed.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:board_meetings_fed</span></code> - Public Board discount-rate records</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_reconciliation.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_reconciliation</span></code> - Date-by-date calendar audit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_cycle_day.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_cycle_day</span></code> - Calendar validation by cycle day</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_year.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_year</span></code> - Annual calendar validation table</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_funds_target.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fed_funds_target</span></code> - Fed funds target rate</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_original.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_original</span></code> - Figure 1 original-sample return profile</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_updated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_updated</span></code> - Figure 1 updated return profiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_calendar_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_calendar_daily</span></code> - Shared daily FOMC calendar</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_calendar_daily.html#shared-calendar-contract">Shared calendar contract</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_meetings</span></code> - Clean FOMC event inventory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_2016.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_2016</span></code> - Figure 4A data, 1994-2016</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_latest</span></code> - Figure 4A data, 1994 to latest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_2017_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_2017_latest</span></code> - Figure 4A data, 2017 to latest (out of sample)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_regimes.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_regimes</span></code> - Figure 4A data by policy regime</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4b_1994_2016.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4b_1994_2016</span></code> - Figure 4B data, 1994-2016</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_paper_check.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_paper_check</span></code> - Part D comparison with the published paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_regimes.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_regimes</span></code> - Part D summary by policy regime</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008</span></code> - Table IX replication estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_latest.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest</span></code> - Table IX update estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_data_1994_2008.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_data_1994_2008</span></code> - Table IX meeting-level data, 1994-2008</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_press_conference.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_press_conference</span></code> - Table IX estimates, press-conference era</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/size_extension.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:size_extension</span></code> - FOMC-cycle return spreads by firm size</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_later_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_later_results</span></code> - Table 2 post-2016 FTSE estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_results</span></code> - Table 2 FTSE update estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_msci_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_msci_results</span></code> - Table 2 MSCI replication estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_source_comparison.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_source_comparison</span></code> - MSCI and FTSE return comparison</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_board_audit.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_board_audit</span></code> - Board meeting date reconciliation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_date_comparison.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_date_comparison</span></code> - Table 6 same-sample comparison of Board dates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_replication.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_replication</span></code> - Table 6 author-input estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_update</span></code> - Table 6 public-data estimates</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Files 🗂️</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/files/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_minutes.html">Files: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:file/board_minutes</span></code> - Federal Reserve Board discount-rate minutes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/files/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_calendar_pages.html">Files: <code class="docutils literal notranslate"><span class="pre">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:file/fed_calendar_pages</span></code> - Federal Reserve source pages</a></li>
+</ul>
+</div>
+</section>
+<section id="pipeline-specs">
+<h2>Pipeline Specs<a class="headerlink" href="#pipeline-specs" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pipeline Name</p></th>
+<th class="head"><p>Stock Returns over the FOMC Cycle</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pipeline ID</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Maintainer</p></td>
+<td><p>FINM 32800 Project 11 Team</p></td>
+</tr>
+<tr class="row-even"><td><p>Contributors</p></td>
+<td><p>FINM 32800 Project 11 Team</p></td>
+</tr>
+<tr class="row-odd"><td><p>Repository</p></td>
+<td><p><a class="github reference external" href="https://github.com/Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019">Jingqi-He/p11_cieslak_morse_vissing-jorgensen_2019</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Pipeline Web Page</p></td>
+<td><p><a href="file:///Users/hejingqi/Downloads/finm32800-fomc-cycle/docs/index.html">Pipeline Web Page</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Date of Last Code Update</p></td>
+<td><p>2026-12-08 05:24:34 UTC</p></td>
+</tr>
+<tr class="row-even"><td><p>OS Compatibility</p></td>
+<td><p>Windows, Linux, macOS</p></td>
+</tr>
+<tr class="row-odd"><td><p>Linked Dataframes</p></td>
+<td><p><a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_calendar_reference.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_calendar_reference</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/author_scheduled_meetings.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:author_scheduled_meetings</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/board_meetings_fed.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:board_meetings_fed</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_reconciliation.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_reconciliation</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_cycle_day.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_cycle_day</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/calendar_validation_by_year.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:calendar_validation_by_year</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fed_funds_target.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fed_funds_target</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_original.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_original</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/figure1_updated.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:figure1_updated</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_calendar_daily.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_calendar_daily</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/fomc_meetings.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:fomc_meetings</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_2016.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_2016</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_1994_latest.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_1994_latest</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_2017_latest.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_2017_latest</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4a_regimes.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4a_regimes</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_figure4b_1994_2016.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_figure4b_1994_2016</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_paper_check.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_paper_check</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_regimes.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_regimes</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_2008.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_2008</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_1994_latest.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_1994_latest</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_data_1994_2008.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_data_1994_2008</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/part_d_table9_press_conference.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:part_d_table9_press_conference</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/size_extension.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:size_extension</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_later_results.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_later_results</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_ftse_results.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_ftse_results</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_msci_results.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_msci_results</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table2_source_comparison.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table2_source_comparison</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_board_audit.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_board_audit</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_date_comparison.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_date_comparison</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_replication.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_replication</span></a><br>  <a class="reference internal" href="cb/dataframes/jingqi-he--p11_cieslak_morse_vissing_jorgensen_2019/table6_update.html"><span class="std std-doc">jingqi-he/p11_cieslak_morse_vissing_jorgensen_2019:table6_update</span></a><br></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Build Commands:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">doit</span>
+</pre></div>
+</div>
+<p>FINM 32800 Project 11: replication and extension of Cieslak, Morse and
+Vissing-Jorgensen (2019), <em>Journal of Finance</em>, 74(5), 2201-2248.
+<a class="reference external" href="https://doi.org/10.1111/jofi.12818">Paper and published replication supplement</a>.</p>
+<p>Part A builds the shared FOMC calendar from official Fed records, reproduces
+Figure 2 and validates the calendar against the authors’ reference. Part C
+reproduces and updates Tables 2 and 6 on the shared calendar.
+The repository uses the ChartBook template recorded in <code class="docutils literal notranslate"><span class="pre">.cruft.json</span></code>.</p>
+</section>
+<section id="run-from-a-clean-clone">
+<h2>Run from a clean clone<a class="headerlink" href="#run-from-a-clean-clone" title="Link to this heading">#</a></h2>
+<p>Use Python <strong>3.12</strong> and a TeX Live/MacTeX installation providing <code class="docutils literal notranslate"><span class="pre">latexmk</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pdflatex</span></code>. Run all commands from the repository root:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3.12<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-part-c.txt
+</pre></div>
+</div>
+<p>Windows: use <code class="docutils literal notranslate"><span class="pre">py</span> <span class="pre">-3.12</span> <span class="pre">-m</span> <span class="pre">venv</span> <span class="pre">.venv</span></code>, then <code class="docutils literal notranslate"><span class="pre">.venv\Scripts\Activate.ps1</span></code>.
+After preparing the Table 2 and Table 6 inputs, run <code class="docutils literal notranslate"><span class="pre">doit</span></code> to build the calendar,
+Figures 1 and 4, Tables 2, 6 and 9, tests, the combined report, and the ChartBook site.
+Use <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">figure1</span></code> to build the Part B exhibits independently.</p>
+<p>For Part A alone, install <code class="docutils literal notranslate"><span class="pre">requirements-part-a.txt</span></code>. Then <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">part_a</span></code> builds
+the standalone calendar, notebook and report without a WRDS login or the full
+author archive.</p>
+<p>Without LaTeX, the data/exhibit/test build is:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>part_a_data
+</pre></div>
+</div>
+<p>Principal outputs:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Output</p></th>
+<th class="head"><p>Path</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Shared daily calendar, CSV and Parquet</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/clean/fomc_calendar_daily.*</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Meeting/event inventory, CSV and Parquet</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/clean/fomc_meetings.*</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Independent date-by-date audit</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/clean/calendar_reconciliation.parquet</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Figure 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/figure2_fomc_meeting_timing.{pdf,png,svg,html}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Updated Figure 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/figure2_fomc_meeting_timing_updated.{pdf,png,svg,html}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Validation table and underlying counts</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/calendar_validation_by_year.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/calendar_validation_table.tex</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Validation figure</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/calendar_validation_by_cycle_day.{pdf,png,svg,html}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Missing-date and label-error audit files</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/calendar_unmatched_dates.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/calendar_label_mismatches.csv</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Explicitly excluded long-cycle dates</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/calendar_excluded_dates.csv</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Validation result and captions</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/calendar_validation_summary.json</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/calendar_captions.json</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Executed walkthrough notebook</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/02_fomc_calendar.ipynb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Part A and Table 2 interim report</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/project_report.pdf</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Interim report with Figure 1 and Tables 2 and 6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/part_c_report.pdf</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Table 2 replication and update</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table2_msci.*</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/table2_ftse.*</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Table 2 post-2016 regressions</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table2_ftse_later.*</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Table 2 data checks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table2_source_comparison.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/table2_matched_source_regressions.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/table2_ftse_quote_gaps.csv</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Local ChartBook site</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docs/index.html</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>To view the site, run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">http.server</span> <span class="pre">8000</span> <span class="pre">--directory</span> <span class="pre">docs</span></code> and open
+<a class="reference external" href="http://localhost:8000">http://localhost:8000</a>.</p>
+</section>
+<section id="publish-the-chartbook-site">
+<h2>Publish the ChartBook site<a class="headerlink" href="#publish-the-chartbook-site" title="Link to this heading">#</a></h2>
+<p>Build from the final <code class="docutils literal notranslate"><span class="pre">main</span></code> commit on a machine with the project’s documented
+Wiley and WRDS inputs. Preview <code class="docutils literal notranslate"><span class="pre">docs/</span></code> and confirm it contains only material
+approved for public distribution. Then publish the generated site:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>doit<span class="w"> </span>build_chartbook_site
+python<span class="w"> </span>src/publish_chartbook_pages.py
+</pre></div>
+</div>
+<p>The publishing command copies the generated site into a temporary Git checkout
+and pushes it to <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code>. It adds <code class="docutils literal notranslate"><span class="pre">.nojekyll</span></code> for the static ChartBook assets
+and leaves the source branch and local <code class="docutils literal notranslate"><span class="pre">docs/</span></code> directory intact.</p>
+<p>For the first deployment, an administrator selects <strong>Settings → Pages → Deploy
+from a branch → gh-pages → /(root)</strong>. After deployment, verify the
+<a class="reference external" href="https://jingqi-he.github.io/p11_cieslak_morse_vissing-jorgensen_2019/">public ChartBook site</a>
+from a signed-out browser.</p>
+</section>
+<section id="table-2-inputs-and-runs">
+<h2>Table 2 inputs and runs<a class="headerlink" href="#table-2-inputs-and-runs" title="Link to this heading">#</a></h2>
+<p>For the original-sample check, download
+<a class="reference external" href="https://onlinelibrary.wiley.com/doi/abs/10.1111/jofi.12818#support-information-section"><code class="docutils literal notranslate"><span class="pre">jofi12818-sup-0002-ReplicationCode.zip</span></code> from Wiley</a>.
+Save it under <code class="docutils literal notranslate"><span class="pre">_data/raw/authors/replication.zip</span></code>. An extracted
+<code class="docutils literal notranslate"><span class="pre">_data/raw/authors/fomc_data_base.dta</span></code> also works. The task verifies the Stata
+file against the SHA-256 recorded by Part A. It reads <code class="docutils literal notranslate"><span class="pre">ret_DMxUS</span></code> and <code class="docutils literal notranslate"><span class="pre">ret_EM</span></code>
+in their original units and checks every reported coefficient, robust
+t-statistic, significance mark and observation count for 1994-2016.</p>
+<p>For the updated table, set <code class="docutils literal notranslate"><span class="pre">WRDS_USERNAME</span></code> in <code class="docutils literal notranslate"><span class="pre">.env</span></code> and configure PostgreSQL
+credentials for <code class="docutils literal notranslate"><span class="pre">wrds-pgdata.wharton.upenn.edu:9737</span></code>, database <code class="docutils literal notranslate"><span class="pre">wrds</span></code>. Use a
+standard <code class="docutils literal notranslate"><span class="pre">.pgpass</span></code> file, or <code class="docutils literal notranslate"><span class="pre">%APPDATA%/postgresql/pgpass.conf</span></code> on Windows. The
+connection verifies the WRDS certificate and host name against the Requests CA
+bundle. A local cache for the committed start and end dates can also be reused.
+The query takes <code class="docutils literal notranslate"><span class="pre">pi_</span></code> in USD for FTSE Developed ex US (<code class="docutils literal notranslate"><span class="pre">AWDVXU$</span></code>) and
+FTSE Emerging (<code class="docutils literal notranslate"><span class="pre">AWALEG$</span></code>) from <code class="docutils literal notranslate"><span class="pre">tr_ds_equities.wrds_ds_indexmerged</span></code>. Raw inputs
+and vendor series stay in <code class="docutils literal notranslate"><span class="pre">_data</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>table2_replication_check
+doit<span class="w"> </span>table2_wrds
+doit<span class="w"> </span>table2_source_comparison
+</pre></div>
+</div>
+<p>Both analyses put returns on the full weekday grid before shifting one row
+forward. FTSE returns require quotes on consecutive weekdays. A missing weekday
+quote also makes the next weekday’s one-day return unavailable. The update
+reports its last regression date after the shift and caps both markets at their
+common available endpoint. The WRDS task also estimates the same models on dates
+after the original sample. The source-comparison task reports same-date return
+correlations, absolute differences and quote gaps in the original sample. It
+also re-runs all four specifications on identical dates for MSCI, FTSE and the
+paired return difference, then supplies the comparison numbers for the report.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">src/pull_table2_wrds.py</span> <span class="pre">--refresh</span></code> to refresh the cached WRDS request.
+Run <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">table2_report</span></code> for the Part A and Table 2 report or
+<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">part_c_report</span></code> for the interim report that also includes Figure 1 and Table 6.</p>
+</section>
+<section id="samples-and-configuration">
+<h2>Samples and configuration<a class="headerlink" href="#samples-and-configuration" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code> commits <code class="docutils literal notranslate"><span class="pre">START_DATE</span> <span class="pre">=</span> <span class="pre">&quot;1994-01-01&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">END_DATE</span> <span class="pre">=</span> <span class="pre">&quot;2026-12-03&quot;</span></code> and the original 1994-2016 replication window.
+These dates ignore environment and command-line overrides. To update the sample,
+edit and commit the constants, refresh source pages, and run <code class="docutils literal notranslate"><span class="pre">doit</span></code> again.
+Every affected downstream stage depends directly or transitively on settings.
+Data availability for return analyses is handled by Parts B-D and the extension;
+the calendar cutoff does not imply that a return provider has data through it.</p>
+<p>Optional <code class="docutils literal notranslate"><span class="pre">.env</span></code> variables are <code class="docutils literal notranslate"><span class="pre">DATA_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">OUTPUT_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">MANUAL_DATA_DIR</span></code> and
+<code class="docutils literal notranslate"><span class="pre">BASE_DIR</span></code>; relative paths are resolved against the project root. Defaults work
+without a <code class="docutils literal notranslate"><span class="pre">.env</span></code>. See <code class="docutils literal notranslate"><span class="pre">.env.example</span></code>. Generated data and outputs are ignored by
+Git. The site builder stages declared assets at their manifest paths when the
+machine-specific data/output directories are elsewhere. Analysis uses the
+configured paths throughout.</p>
+<p>Cached source pages are reused. To request fresh copies explicitly:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>src/pull_fomc_sources.py<span class="w"> </span>--refresh
+doit
+</pre></div>
+</div>
+</section>
+<section id="calendar-conventions-and-shared-interface">
+<h2>Calendar conventions and shared interface<a class="headerlink" href="#calendar-conventions-and-shared-interface" title="Link to this heading">#</a></h2>
+<p>The shared file has one row per <strong>Monday-Friday date</strong>, including exchange
+holidays and extraordinary closures. The original paper retains those weekdays
+and assigns zero stock and bill returns on market closures. Parts using US returns
+must distinguish closure dates from unexplained gaps on market-open dates.</p>
+<ul class="simple">
+<li><p>Day 0 is the final day of a scheduled policy meeting, including the second day
+of a two-day meeting.</p></li>
+<li><p>Weekends do not advance the clock. Weekday holidays do.</p></li>
+<li><p>The six weekdays before the next scheduled meeting are days -6 through -1,
+overriding positive labels from the previous meeting.</p></li>
+<li><p>Week -1 is days -6 to -2; week 0 is -1 to 3; week 1 is 4 to 8; week 2 is 9 to 13;
+weeks 3-6 continue in five-weekday blocks. Even weeks are 0, 2, 4, 6.</p></li>
+<li><p>Unscheduled meetings, conference calls and notation votes remain in the event
+inventory but do not reset the clock. Cancelled scheduled meetings do not reset it.</p></li>
+<li><p>The September 15, 2003 communications-practices session is distinguished from
+the September 16 policy decision using the official agenda.</p></li>
+<li><p>The cancelled March 17-18, 2020 meeting is retained with a cancellation flag.
+The March 15 emergency meeting is unscheduled; neither resets the baseline
+clock. This produces a long cycle, explicitly flagged in the daily output.</p></li>
+<li><p>Dates beyond day 33 retain their day count and <code class="docutils literal notranslate"><span class="pre">cycle_week_unbounded</span></code>, but
+<code class="docutils literal notranslate"><span class="pre">cycle_week</span></code> is missing and <code class="docutils literal notranslate"><span class="pre">in_paper_window</span></code> is false. Filter this flag before
+comparing even with odd weeks.</p></li>
+<li><p>Both adjacent years are loaded to resolve the sample’s boundary cycles. Upcoming scheduled meetings provide known premeeting context. Future meetings
+are excluded from completed-meeting histograms.</p></li>
+</ul>
+<p>Full column definitions and join guidance are in
+<a class="reference internal" href="#docs_src/dataframes/fomc_calendar_daily.md"><span class="xref myst">the shared calendar contract</span></a>.
+Use <code class="docutils literal notranslate"><span class="pre">date</span></code> as a one-to-one join key. <code class="docutils literal notranslate"><span class="pre">cycle_id</span></code> is the associated decision date
+and switches at day -6; the unmodified distance columns support event windows.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>  <span class="c1"># scripts under src/; otherwise set PYTHONPATH=src</span>
+
+<span class="n">calendar</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">config</span><span class="p">(</span><span class="s2">"DATA_DIR"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"clean/fomc_calendar_daily.parquet"</span><span class="p">)</span>
+<span class="n">analysis_dates</span> <span class="o">=</span> <span class="n">calendar</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">calendar</span><span class="p">[</span><span class="s2">"in_paper_window"</span><span class="p">]]</span>
+<span class="c1"># returns must have unique datetime64 date keys.</span>
+<span class="n">joined</span> <span class="o">=</span> <span class="n">analysis_dates</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"date"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">"one_to_one"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The NYSE holiday/session indicator comes from the pinned
+<code class="docutils literal notranslate"><span class="pre">pandas-market-calendars</span></code> package. International-market date shifts belong in
+Part C; they do not change the shared US cycle labels.</p>
+</section>
+<section id="independent-data-validation">
+<h2>Independent data validation<a class="headerlink" href="#independent-data-validation" title="Link to this heading">#</a></h2>
+<p>The baseline calendar is constructed <strong>only from Federal Reserve pages</strong>:
+<a class="reference external" href="https://www.federalreserve.gov/monetarypolicy/fomc_historical.htm">historical records</a>
+and <a class="reference external" href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">current calendars</a>.
+Raw pages, their URLs and SHA-256 hashes are cached in <code class="docutils literal notranslate"><span class="pre">_data/raw/</span></code>.</p>
+<p>The authors’ published supplement contains <code class="docutils literal notranslate"><span class="pre">fomc_data_base.dta</span></code> and
+<code class="docutils literal notranslate"><span class="pre">process_final_post_01.do</span></code>. The input contains meeting flags; the Stata program
+constructs cycle-day and week labels. The small committed file
+<code class="docutils literal notranslate"><span class="pre">data_manual/author_scheduled_meetings.csv</span></code> projects <strong>only the 275 factual meeting
+dates</strong> from that input. <code class="docutils literal notranslate"><span class="pre">author_reference_provenance.json</span></code> records the source,
+archive/input/code/projection hashes and full original weekday-grid coverage.
+No return data, vendor series, full Stata input or third-party code is committed.
+This calendar-only reference lets a clean clone validate without depending on
+Wiley’s download client compatibility.</p>
+<p><code class="docutils literal notranslate"><span class="pre">src/author_reference.py</span></code> independently implements the Stata lag/lead rules on the
+authors’ complete weekday grid. It does not import or call the Fed calendar builder.
+To verify the compact reference against the original full supplement, optionally
+download the journal’s <strong>ReplicationCode.zip</strong> to <code class="docutils literal notranslate"><span class="pre">_data/raw/authors/replication.zip</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>src/author_reference.py<span class="w"> </span>--verify-archive<span class="w"> </span>_data/raw/authors/replication.zip
+</pre></div>
+</div>
+<p>The optional <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">src/pull_fomc_sources.py</span> <span class="pre">--include-authors</span></code> attempts that
+public download automatically. Wiley returns HTTP 403 for some automated clients;
+the full build uses the versioned calendar-only reference and does not need this
+optional archive download.</p>
+<p>Acceptance thresholds in <code class="docutils literal notranslate"><span class="pre">src/calendar_contract.py</span></code> were fixed before inspecting
+the reconciliation: <strong>zero day/week/meeting-flag errors and zero unmatched dates</strong>.
+The expected original sample has 184 meetings, 6,000 weekdays and 5,997 analysis
+days after excluding three days beyond day 33. The pipeline outer-joins all
+6,000 dates before exclusions and reports missing dates on each side separately.
+The validation table and figure show both errors and coverage. Exact calendar
+agreement does not validate returns or establish that the return effect persists.</p>
+</section>
+<section id="pipeline-and-tests">
+<h2>Pipeline and tests<a class="headerlink" href="#pipeline-and-tests" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Fed HTML -&gt; clean event inventory -&gt; shared weekday calendar
+                                      |
+author meeting-date facts -&gt; independent Stata-rule reference
+                                      |
+                         outer-join validation + exact checks
+                                      |
+                    figures/table -&gt; notebook + report + site
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">dodo.py</span></code> declares explicit producer task chains, source-file dependencies and
+generated targets for each stage. Each producer also depends on <code class="docutils literal notranslate"><span class="pre">dodo.py</span></code>, so
+changes to orchestration invalidate existing outputs.
+Cleaning and date labeling live in <code class="docutils literal notranslate"><span class="pre">src/clean_fomc_calendar.py</span></code>; validation is in
+<code class="docutils literal notranslate"><span class="pre">src/validate_fomc_calendar.py</span></code>; exhibit generation is separate.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>list
+pytest<span class="w"> </span>-q
+</pre></div>
+</div>
+<p>The tests cover two-day/cross-month meetings, prior-year context, cycle/week
+boundaries, holiday counting, unscheduled and cancelled meetings, the 2003 special
+session, invalid anchors, duplicate/missing dates and fixed sample configuration.
+Tests on built real data skip only if data has not yet been built. The required
+pipeline and GitHub Actions first build the public sources, then run all tests,
+including real-data validation. There are no credential-dependent Part A tests.</p>
+<p>PR-review regressions also cover environment-root overrides, next-year cycle
+context, concurrent source refreshes, failed calendar-format publication, and
+ChartBook’s in-process entry point. Downloads use unique temporary files. Both
+calendar formats are staged before publication; a failed staging operation keeps
+the old generation, while failed publication removes incomplete calendar outputs.
+The site builder calls the pinned ChartBook Python entry point with literal
+arguments and restores its temporary working-directory/environment changes.</p>
+</section>
+<section id="extension-team-supplied-pitch">
+<h2>Extension (team-supplied pitch)<a class="headerlink" href="#extension-team-supplied-pitch" title="Link to this heading">#</a></h2>
+<p><strong>Question:</strong> Does the FOMC even-minus-odd return spread differ between small and
+large caps after accounting for market beta?</p>
+<p>The extension uses the smallest and largest value-weighted US size-decile
+portfolios from the Kenneth French Data Library. The extension will report each
+portfolio’s even- and odd-week excess returns, raw and beta-adjusted differences,
+and Newey-West 95% confidence intervals for 1994-2016 and 2017 through the latest
+common available date. A small-minus-large return regression will include an
+even-week indicator, market excess return and their interaction, allowing beta to
+differ by cycle-week type. A robustness version excludes week 0 and compares
+weeks 2, 4, 6 with the same odd-week observations.</p>
+<p>The intended user can supply two documented daily return series and rerun this
+comparison. Acceptance depends on reproducible estimates, confidence intervals
+and observation counts regardless of the estimates’ signs or significance.
+Part A supplies the shared <code class="docutils literal notranslate"><span class="pre">is_even_week</span></code>, <code class="docutils literal notranslate"><span class="pre">is_week_zero</span></code>,
+<code class="docutils literal notranslate"><span class="pre">is_even_week_ex_week_zero</span></code> and <code class="docutils literal notranslate"><span class="pre">in_paper_window</span></code> fields and independent validation;
+the size analysis uses those shared labels.</p>
+<p>Download the <a class="reference external" href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_ME_daily_CSV.zip">daily size portfolios CSV</a>
+and extract it as <code class="docutils literal notranslate"><span class="pre">_data/raw/Portfolios_Formed_on_ME_daily.csv</span></code>. Run
+<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">size_extension</span></code> to generate the CSV, HTML and LaTeX tables. The
+combined report and ChartBook also build these results. The post-2016 sample
+ends at the earlier of September 30, 2026 and the last common input date.
+Market closures on the shared weekday calendar contribute zero returns.
+Newey–West uses five
+lags in the retained observation sequence.</p>
+</section>
+<section id="team-integration-and-contribution-credit">
+<h2>Team integration and contribution credit<a class="headerlink" href="#team-integration-and-contribution-credit" title="Link to this heading">#</a></h2>
+<p>Parts B-D should consume the shared calendar rather than maintaining new copies.
+Part A report content and generated exhibit inputs can be included in the final
+single group report. The current ChartBook catalog registers Part A’s source,
+clean, reference, audit and exhibit data and can be extended with the other parts.
+The original template’s unrelated examples remain available but do not run in the
+Part A build.</p>
+<p>Submit this contribution through a PR reviewed by a teammate, and review a
+teammate’s PR, to preserve the rubric’s individual-contribution evidence. The
+local implementation does not itself create, review or merge a GitHub PR.</p>
+<section id="part-b-figure-1">
+<h3>Part B - Figure 1<a class="headerlink" href="#part-b-figure-1" title="Link to this heading">#</a></h3>
+<p>Place the <a class="reference external" href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip">daily Fama/French 3 Factors CSV</a>
+in <code class="docutils literal notranslate"><span class="pre">_data/raw/F-F_Research_Data_Factors_daily.csv</span></code> (or the corresponding
+directory under your configured <code class="docutils literal notranslate"><span class="pre">DATA_DIR</span></code>). Record the data vintage when
+reporting your results. Run <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">figure1</span></code> to build the shared calendar and
+generate the original and updated figures and their underlying CSVs in
+<code class="docutils literal notranslate"><span class="pre">_output/figure1/</span></code>.</p>
+<p>Returns are compounded separately for equities and Treasury bills over five
+weekdays starting on the plotted day. Market holidays carry zero returns.
+Post-meeting start dates within six weekdays of the next scheduled meeting are
+excluded from the post-meeting profile. The update shows both the full available
+sample and the separate 2017-onward profile, both capped at September 30, 2026. The build checks that all 40 original
+cycle days are present and compares the four published even-week starting
+returns to a fixed tolerance of 1 basis point. The shared Parquet calendar
+is the default input for both Figure 1 and the ChartBook daily calendar.</p>
+</section>
+<section id="part-c-table-6">
+<h3>Part C - Table 6<a class="headerlink" href="#part-c-table-6" title="Link to this heading">#</a></h3>
+<p>Reuse the verified authors’ ZIP or extracted Stata input from Table 2.
+Use the same daily Fama-French file as Figure 1. Keep both raw inputs outside Git. The Board minutes
+downloader uses the Fed’s <a class="reference external" href="https://www.federalreserve.gov/monetarypolicy/discountrate-archive.htm">archive</a>
+and <a class="reference external" href="https://www.federalreserve.gov/monetarypolicy/discount-rate-minutes.htm">current index</a>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>board_meetings<span class="w">            </span><span class="c1"># Pull and parse the public calendar, no return data needed</span>
+doit<span class="w"> </span>table6_replication_check<span class="w">  </span><span class="c1"># Original returns and Board dates, 1994-2016</span>
+doit<span class="w"> </span>table6_update<span class="w">             </span><span class="c1"># Public reconstruction, same-sample comparison and update</span>
+doit<span class="w"> </span>part_c_report<span class="w">            </span><span class="c1"># Build the combined PDF for Parts A-D</span>
+doit<span class="w"> </span>build_chartbook_site<span class="w">      </span><span class="c1"># Build the site with the same exhibits</span>
+</pre></div>
+</div>
+<p>The reconstruction uses the authors’ dated flags before May 21, 2001. Starting
+that day, it reads meeting-date headings from the public minutes and keeps
+standalone weekday Board records. The extractor filters weekend dates and
+discount-rate actions on scheduled FOMC decision dates before writing the calendar.
+This follows the author flags in the public overlap. The audit also records the
+Fed’s cancellation of the October 5, 2015 meeting. Each meeting from the public
+minutes links back to its PDF and page. To refresh the indexes and minutes PDFs, run
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">src/pull_board_meetings.py</span> <span class="pre">--refresh</span></code>.</p>
+<p>The regression reuses Part A’s weekday calendar and Part B’s daily market excess
+returns. Its Board flag uses the preceding five weekdays before limiting the
+estimation to the paper’s cycle days. Returns enter in percentage points with
+HC1 inference. The author-input build checks the published sample size exactly
+and the coefficient and t-statistic at the precision shown in the paper. The
+update shares Figure 1’s committed daily return cutoff and ends earlier if the
+calendar, return file or eligible Board dates end earlier. Its
+same-period comparison changes only the meeting date source.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Output</p></th>
+<th class="head"><p>Path</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Official standalone Board dates and overlapping date audit</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_data/clean/board_meetings_fed.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">_data/clean/table6_board_audit.csv</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Author-data replication</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table6_replication.{csv,html,tex}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Same-date and same-return comparison</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table6_date_comparison.{csv,html,tex}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Reconstructed estimates for 1994-2016, full sample, and 2017 onward</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_output/table6_update.{csv,html,tex}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>LaTeX report section and generated findings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reports/table6_section.tex</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/table6_summary.tex</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="part-d-figure-4-and-table-9">
+<h3>Part D - Figure 4 and Table 9<a class="headerlink" href="#part-d-figure-4-and-table-9" title="Link to this heading">#</a></h3>
+<p>Run <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">part_d</span></code>. It builds the shared calendar, pulls the fed funds target from
+FRED (<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">part_d_target</span></code>, no API key), and writes Figure 4, Table 9 and their
+underlying CSVs to <code class="docutils literal notranslate"><span class="pre">_output/part_d/</span></code>.</p>
+<p>The daily factor file described for Part B no longer has to be placed by hand.
+If <code class="docutils literal notranslate"><span class="pre">_data/raw/F-F_Research_Data_Factors_daily.csv</span></code> is missing,
+<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">fama_french_factors</span></code> downloads it from the Kenneth R. French Data Library,
+checks it with Part B’s reader, and records the source, download time, checksum
+and date coverage in <code class="docutils literal notranslate"><span class="pre">F-F_Research_Data_Factors_daily_manifest.json</span></code>. doit runs
+this before <code class="docutils literal notranslate"><span class="pre">figure1</span></code> and <code class="docutils literal notranslate"><span class="pre">part_d</span></code>. An existing file is never replaced, so a
+chosen vintage stays fixed; delete it to fetch the current one.</p>
+<p>On the ChartBook site, Figure 4, Table IX, their data and the comparison with
+the paper are registered under the “Part D” tag, and a Part D page sits under
+Project overview. <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">build_chartbook_site</span></code> runs Part D first, so the site
+always shows the current outputs.</p>
+<p>The FRED pull is cached: later runs reuse it, so results stay fixed to one data
+vintage. <code class="docutils literal notranslate"><span class="pre">_data/clean/fed_funds_target_manifest.json</span></code> records when the series
+were pulled, the target’s coverage, and each raw file’s observation range and
+checksum. It is published in the same step as the target it describes. To move
+to a newer vintage, run <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">forget</span> <span class="pre">part_d_target</span></code> and then <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">part_d</span></code>.
+That re-pulls FRED, and Part D is rebuilt whenever the pulled target differs
+from the cached one.</p>
+<p>A pull is rejected, and nothing is written, if any of the following holds:</p>
+<ul class="simple">
+<li><p>a FRED value other than the “.” missing marker is not a number;</p></li>
+<li><p>a series is empty;</p></li>
+<li><p>the point target and the target range do not meet;</p></li>
+<li><p>the target ends more than 31 days before the pull.</p></li>
+</ul>
+<p>Table 9 only uses meetings whose outcome the cached target actually observes,
+meaning at least three days past the meeting. A later meeting is left out
+rather than forward-filled, so an old cache cannot record a zero change.
+<code class="docutils literal notranslate"><span class="pre">part_d_sample_windows.csv</span></code> reports the target’s coverage and the number of
+meetings used.</p>
+<p>Figure 4 sorts each weekday into quintiles of its excess return over days t-5
+to t-1, with breakpoints set over all 1994-2016 days, and compares day-t returns
+in even and odd weeks (Panel A) and in each week separately (Panel B). The
+decomposition sums daily log market returns, as in Table 7 Panel B.</p>
+<p>Table 9 follows Table IX of the published paper (Journal of Finance, 2019),
+the version the course references. Each observation is one of the 120
+scheduled meetings in 1994-2008. The target change since the previous meeting
+is regressed on two lags and on the past-year sum of even-week excess returns on
+days after a market decline. There is one column for each of three decline definitions:
+lowest-quintile return over the past week; past week and past month; past week,
+month and three months, with a month of 22 and three months of 65 weekdays.</p>
+<p>The table note gives Newey-West standard errors with up to 7 lags. The paper
+does not state three other choices; all three columns are reproduced by:</p>
+<ul class="simple">
+<li><p>using the upper limit of the target range after 2008;</p></li>
+<li><p>excluding the meeting day from the look-back;</p></li>
+<li><p>taking the first 1994 meetings’ changes and lags from the late-1993 meetings,
+which gives N = 120.</p></li>
+</ul>
+<p>The one-year look-back also reaches into 1993. Labels for 1993 therefore come
+from Part A’s <code class="docutils literal notranslate"><span class="pre">build_cycle_calendar</span></code>, and the build fails unless they equal the
+published calendar on every overlapping date.</p>
+<p>The February 2018 working-paper draft prints a different Table 9 (N = 117, with
+coefficients on the return sum of -0.731, -1.005 and -1.275). Part D follows
+the published table.</p>
+<p>FRED dates target changes by effective date. Each post-1994 change is re-dated
+to the announcement at most three days earlier. Scheduled meetings are searched
+before conference calls and unscheduled meetings.</p>
+<p>Before publishing, the 1994-2016 replication must meet the predeclared
+<code class="docutils literal notranslate"><span class="pre">ACCEPTANCE</span></code> criteria in <code class="docutils literal notranslate"><span class="pre">src/build_part_d.py</span></code>:</p>
+<ul class="simple">
+<li><p>5,997 days and Table 9 N = 120, exactly;</p></li>
+<li><p>Figure 4A lowest-quintile returns within 1 basis point;</p></li>
+<li><p>the log decomposition within 0.02;</p></li>
+<li><p>the Table 7 decline-day counts within 2 days.</p></li>
+</ul>
+<p>The Table 9 coefficients and t-statistics are reported in <code class="docutils literal notranslate"><span class="pre">part_d_paper_check.csv</span></code>
+against bands of 0.05 and 0.25 but are not enforced, because they depend on the
+FRED vintage.</p>
+<p>There are two kinds of update.</p>
+<ul class="simple">
+<li><p><strong>1994-latest (both exhibits):</strong> reruns the paper’s procedure on the longer
+sample. The paper sets its quintile cutoffs over its own full sample, so the
+cutoffs here are re-estimated over 1994-latest.</p></li>
+<li><p><strong>2017-latest (Figure 4):</strong> an out-of-sample test. It keeps the 1994-2016
+cutoffs fixed, so no post-2016 information enters the sorting.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">part_d_sample_windows.csv</span></code> records which cutoffs each output used.</p>
+<p>The course also asks the update to cover three policy regimes, reported in
+<code class="docutils literal notranslate"><span class="pre">part_d_regimes.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">figure4a_regimes</span></code>:</p>
+<ul class="simple">
+<li><p><strong>zero lower bound:</strong> weekdays on which the upper limit of the target range
+is 0.25%, read from the target itself (2008-12-16 to 2015-12-15 and
+2020-03-16 to 2022-03-15);</p></li>
+<li><p><strong>press-conference era:</strong> from 2011-04-27, the Chair’s first post-meeting
+press conference;</p></li>
+<li><p><strong>2022-2023 hiking cycle:</strong> 2022-03-16 to 2023-07-26, the first and last
+hikes.</p></li>
+</ul>
+<p>All regimes sort with the fixed 1994-2016 cutoffs, so a decline means the same
+thing in each. Table IX is estimated only where there are at least 30 meetings
+and 5 target moves. That holds in the press-conference era
+(<code class="docutils literal notranslate"><span class="pre">table9_press_conference</span></code>). At the zero lower bound the target moved only on
+the way down, so the regression has nothing to explain. The hiking cycle has
+too few meetings. The summary explains each case, and Figure 4 covers all
+three. <code class="docutils literal notranslate"><span class="pre">src/fed_funds_futures.py</span></code> loads
+optional futures prices (see <code class="docutils literal notranslate"><span class="pre">data_manual/data_README.md</span></code>); Table 9 does not
+use them.</p>
+</section>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="right-next"
+       href="project_overview.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Project overview</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-specs">Pipeline Specs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-from-a-clean-clone">Run from a clean clone</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publish-the-chartbook-site">Publish the ChartBook site</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-2-inputs-and-runs">Table 2 inputs and runs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#samples-and-configuration">Samples and configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calendar-conventions-and-shared-interface">Calendar conventions and shared interface</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#independent-data-validation">Independent data validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-and-tests">Pipeline and tests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extension-team-supplied-pitch">Extension (team-supplied pitch)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#team-integration-and-contribution-credit">Team integration and contribution credit</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#part-b-figure-1">Part B - Figure 1</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#part-c-table-6">Part C - Table 6</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#part-d-figure-4-and-table-9">Part D - Figure 4 and Table 9</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By FINM 32800 Project 11 Team
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, FINM 32800 Project 11 Team.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
